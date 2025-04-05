@@ -44,9 +44,9 @@ class AuthActivity : AppCompatActivity() {
         }
 
         CoroutineScope(Dispatchers.Main).launch {
-//            delay(1500)
-//            provider.getActivities(Activities.AuthActivity).navigate(this@SplashActivity)
-//            finish()
+            delay(1500)
+            provider.getActivities(Activities.MainFeatureActivity).navigate(this@AuthActivity)
+            finish()
         }
     }
 }

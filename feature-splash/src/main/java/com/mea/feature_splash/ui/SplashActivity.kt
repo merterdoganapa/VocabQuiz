@@ -53,7 +53,7 @@ class SplashActivity : AppCompatActivity() {
     }
 }
 
-object GoToAuthActivity : Navigator {
+object GoToSplashActivity : Navigator {
     override fun navigate(activity: Activity, bundle: Bundle?) {
         SplashActivity.launchActivity(activity,bundle)
     }
