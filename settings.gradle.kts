@@ -22,3 +22,4 @@ dependencyResolutionManagement {
 rootProject.name = "VocabQuiz"
 include(":app")
 include(":feature-auth")
+include(":feature-splash")

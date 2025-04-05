@@ -63,4 +63,5 @@ dependencies {
     implementation(libs.androidx.navigation.ui.ktx)
 
     implementation(project(":feature-auth"))
+    implementation(project(":feature-splash"))
 }

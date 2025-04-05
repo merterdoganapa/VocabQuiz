@@ -9,4 +9,5 @@ plugins {
     alias(libs.plugins.kotlin.kapt) apply false
     alias(libs.plugins.hilt.plugin) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.navSafeArgs) apply false
 }

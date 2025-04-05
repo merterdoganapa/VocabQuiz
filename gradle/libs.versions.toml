@@ -6,7 +6,7 @@ ksp = "2.0.0-1.0.21"
 androidxActivity = "1.9.1"
 androidxCore = "1.13.1"
 androidxLifecycle = "2.8.4"
-androidxNavigation = "2.8.0-beta04"
+androidxNavigation = "2.8.9"
 hilt = "2.51.1"
 retrofit = "2.11.0"
 okHttp = "4.12.0"
@@ -91,6 +91,7 @@ fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref
 glide = { module = "com.github.bumptech.glide:glide", version.ref = "glide" }
 androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "navigationFragmentKtx" }
 androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "navigationUiKtx" }
+androidx-navigation-safe-args = { group = "androidx.navigation", name = "navigation-safe-args-gradle-plugin", version.ref = "androidxNavigation" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -105,6 +106,7 @@ kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin-kapt" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlytics" }
 firebase-perf = { id = "com.google.firebase.firebase-perf", version.ref = "firebasePerf" }
+navSafeArgs = { id = "androidx.navigation.safeargs.kotlin", version.ref = "androidxNavigation" }
 
 [bundles]
 retrofitBundle = ["retrofit", "retrofit-converter-gson", "retrofit-kotlinx-serialization", "okhttp-logging-interceptor", "gson"]
