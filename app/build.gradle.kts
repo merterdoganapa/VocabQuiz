@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.mea.vocabquiz"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -62,6 +62,7 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
 
+    implementation(project(":common-utils"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
 }

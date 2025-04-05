@@ -23,3 +23,5 @@ rootProject.name = "VocabQuiz"
 include(":app")
 include(":feature-auth")
 include(":feature-splash")
+include(":common-utils")
+include(":feature-main")
