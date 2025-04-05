@@ -44,7 +44,7 @@ class MainFeatureActivity : AppCompatActivity() {
     private fun initBottomNavigation(onCurrentFragmentChange: (String) -> Unit) {
         val bottomNavigationView: BottomNavigationView = findViewById(R.id.bottomNavigationView)
         val firstFragment = HomeFragment.newInstance()
-        val secondFragment = MyRecipesFragment.newInstance()
+        val secondFragment = HomeFragment.newInstance()
 
         setCurrentFragment(firstFragment)
 
@@ -55,10 +55,10 @@ class MainFeatureActivity : AppCompatActivity() {
                     onCurrentFragmentChange(getString(R.string.home))
                 }
 
-                R.id.myRecipes -> {
-                    setCurrentFragment(secondFragment)
-                    onCurrentFragmentChange(getString(R.string.my_recipes))
-                }
+//                R.id.myRecipes -> {
+//                    setCurrentFragment(secondFragment)
+//                    onCurrentFragmentChange(getString(R.string.my_recipes))
+//                }
             }
             true
         }
