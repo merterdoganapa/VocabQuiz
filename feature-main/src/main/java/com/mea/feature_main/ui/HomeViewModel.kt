@@ -2,6 +2,7 @@ package com.mea.feature_main.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mea.common_utils.data.Word
 import com.mea.feature_main.domain.usecase.GetWordsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -20,7 +21,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getWords(): List<String> {
+    private suspend fun getWords(): List<Word>? {
         return getWordsUseCase()
     }
 

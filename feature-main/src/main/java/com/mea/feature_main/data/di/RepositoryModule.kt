@@ -1,10 +1,10 @@
 package com.mea.feature_main.data.di
 
+import com.mea.feature_main.data.repository.MainFeatureRepositoryImpl
 import com.mea.feature_main.data.source.MainFeatureLocalDataSource
 import com.mea.feature_main.data.source.MainFeatureMockDataSource
 import com.mea.feature_main.data.source.MainFeatureRemoteDataSource
 import com.mea.feature_main.domain.repository.MainFeatureRepository
-import com.mea.feature_main.data.repository.MainFeatureRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
