@@ -9,11 +9,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.mea.common_utils.Navigator
 import com.mea.feature_main.R
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+@AndroidEntryPoint
 class MainFeatureActivity : AppCompatActivity() {
 
     @Inject
@@ -37,9 +40,15 @@ class MainFeatureActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        val topAppBar = initAppBarLayout()
         initBottomNavigation { currentFragmentName ->
-            //topAppBar.title = currentFragmentName
+            topAppBar.title = currentFragmentName
         }
+    }
+
+    private fun initAppBarLayout(): MaterialToolbar {
+        val topAppBar: MaterialToolbar = findViewById(R.id.material_toolbar)
+        return topAppBar
     }
 
     private fun initBottomNavigation(onCurrentFragmentChange: (String) -> Unit) {
@@ -58,7 +67,7 @@ class MainFeatureActivity : AppCompatActivity() {
 
                 R.id.profile -> {
                     setCurrentFragment(secondFragment)
-                    onCurrentFragmentChange(getString(R.string.home))
+                    onCurrentFragmentChange(getString(R.string.profile))
                 }
             }
             true

@@ -47,7 +47,6 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.lifecycle.viewModel)
     implementation(libs.fragment.ktx)
-    implementation(project(":feature-main"))
 
     // Testing dependencies
     testImplementation(libs.junit)
@@ -66,4 +65,6 @@ dependencies {
     implementation(project(":common-utils"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
+    implementation(project(":feature-main"))
+
 }
