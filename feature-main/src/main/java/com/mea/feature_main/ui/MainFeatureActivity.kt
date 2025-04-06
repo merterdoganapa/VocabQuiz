@@ -3,6 +3,7 @@ package com.mea.feature_main.ui
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.provider.ContactsContract.Profile
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -44,7 +45,7 @@ class MainFeatureActivity : AppCompatActivity() {
     private fun initBottomNavigation(onCurrentFragmentChange: (String) -> Unit) {
         val bottomNavigationView: BottomNavigationView = findViewById(R.id.bottomNavigationView)
         val firstFragment = HomeFragment.newInstance()
-        val secondFragment = HomeFragment.newInstance()
+        val secondFragment = ProfileFragment.newInstance()
 
         setCurrentFragment(firstFragment)
 
@@ -55,10 +56,10 @@ class MainFeatureActivity : AppCompatActivity() {
                     onCurrentFragmentChange(getString(R.string.home))
                 }
 
-//                R.id.myRecipes -> {
-//                    setCurrentFragment(secondFragment)
-//                    onCurrentFragmentChange(getString(R.string.my_recipes))
-//                }
+                R.id.profile -> {
+                    setCurrentFragment(secondFragment)
+                    onCurrentFragmentChange(getString(R.string.home))
+                }
             }
             true
         }

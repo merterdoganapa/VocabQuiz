@@ -5,7 +5,7 @@
         android:title="@string/home"
         android:icon="@drawable/ic_home"/>
     <item
-        android:id="@+id/myRecipes"
+        android:id="@+id/profile"
         android:title="@string/profile"
         android:icon="@drawable/ic_person"/>
 </menu>
