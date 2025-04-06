@@ -67,5 +67,6 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
 
     implementation(project(":common-utils"))
+    implementation(project(":core-navigation"))
 
 }

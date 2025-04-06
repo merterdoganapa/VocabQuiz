@@ -62,7 +62,7 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     ksp(libs.hilt.compiler)
 
-    implementation(project(":common-utils"))
+    implementation(project(":core-navigation"))
 }
 
 kapt {

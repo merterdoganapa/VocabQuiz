@@ -1,25 +1,20 @@
 package com.mea.vocabquiz
 
 import android.os.Bundle
-import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.mea.common_utils.Activities
-import com.mea.common_utils.Navigator
+import com.mea.core_navigation.Activities
+import com.mea.core_navigation.Navigator
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     @Inject
-    lateinit var provider: Navigator.Provider
+    lateinit var provider: com.mea.core_navigation.Navigator.Provider
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,7 +26,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        provider.getActivities(Activities.SplashActivity).navigate(this)
+        provider.getActivities(com.mea.core_navigation.Activities.SplashActivity).navigate(this)
         finish()
     }
 }

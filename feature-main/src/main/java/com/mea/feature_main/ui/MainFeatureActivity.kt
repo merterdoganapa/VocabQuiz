@@ -3,15 +3,13 @@ package com.mea.feature_main.ui
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.provider.ContactsContract.Profile
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.mea.common_utils.Navigator
+import com.mea.core_navigation.Navigator
 import com.mea.feature_main.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -20,7 +18,7 @@ import javax.inject.Inject
 class MainFeatureActivity : AppCompatActivity() {
 
     @Inject
-    lateinit var provider: Navigator.Provider
+    lateinit var provider: com.mea.core_navigation.Navigator.Provider
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -81,7 +79,7 @@ class MainFeatureActivity : AppCompatActivity() {
         }
 }
 
-object GoToMainFeatureActivity : Navigator {
+object GoToMainFeatureActivity : com.mea.core_navigation.Navigator {
     override fun navigate(activity: Activity, bundle: Bundle?) {
         MainFeatureActivity.launchActivity(activity, bundle)
     }

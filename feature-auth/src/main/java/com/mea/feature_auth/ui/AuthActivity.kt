@@ -7,8 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import com.mea.common_utils.Activities
-import com.mea.common_utils.Navigator
+import com.mea.core_navigation.Activities
+import com.mea.core_navigation.Navigator
 import com.mea.feature_auth.R
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -21,7 +21,7 @@ import javax.inject.Inject
 class AuthActivity : AppCompatActivity() {
 
     @Inject
-    lateinit var provider: Navigator.Provider
+    lateinit var provider: com.mea.core_navigation.Navigator.Provider
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -45,13 +45,13 @@ class AuthActivity : AppCompatActivity() {
 
         CoroutineScope(Dispatchers.Main).launch {
             delay(1500)
-            provider.getActivities(Activities.MainFeatureActivity).navigate(this@AuthActivity)
+            provider.getActivities(com.mea.core_navigation.Activities.MainFeatureActivity).navigate(this@AuthActivity)
             finish()
         }
     }
 }
 
-object GoToAuthActivity : Navigator {
+object GoToAuthActivity : com.mea.core_navigation.Navigator {
     override fun navigate(activity: Activity, bundle: Bundle?) {
         AuthActivity.launchActivity(activity,bundle)
     }

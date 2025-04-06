@@ -1,6 +1,6 @@
 package com.mea.vocabquiz
 
-import com.mea.common_utils.Navigator
+import com.mea.core_navigation.Navigator
 import com.mea.vocabquiz.navigation.DefaultNavigator
 import dagger.Module
 import dagger.Provides
@@ -14,7 +14,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideProvider(): Navigator.Provider {
+    fun provideProvider(): com.mea.core_navigation.Navigator.Provider {
         return DefaultNavigator()
     }
 }

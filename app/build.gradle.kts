@@ -62,6 +62,8 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
 
+    implementation(project(":core-network"))
+    implementation(project(":core-navigation"))
     implementation(project(":common-utils"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))

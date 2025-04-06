@@ -64,4 +64,7 @@ dependencies {
     implementation(libs.fragment.ktx) //  for by viewModels<VM>()
 
     implementation(project(":common-utils"))
+    implementation(project(":core-model"))
+    implementation(project(":core-network"))
+    implementation(project(":core-navigation"))
 }

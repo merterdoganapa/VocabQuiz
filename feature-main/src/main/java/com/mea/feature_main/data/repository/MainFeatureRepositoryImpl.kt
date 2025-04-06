@@ -1,6 +1,5 @@
 package com.mea.feature_main.data.repository
 
-import com.mea.common_utils.data.Word
 import com.mea.feature_main.data.source.MainFeatureLocalDataSource
 import com.mea.feature_main.data.source.MainFeatureMockDataSource
 import com.mea.feature_main.data.source.MainFeatureRemoteDataSource
@@ -12,7 +11,7 @@ class MainFeatureRepositoryImpl @Inject constructor(
     private val mainFeatureRemoteDataSource: MainFeatureRemoteDataSource,
     private val mainFeatureMockDataSource: MainFeatureMockDataSource
 ) : MainFeatureRepository {
-    override suspend fun getWords(): List<Word>? {
+    override suspend fun getWords(): List<com.mea.core_model.model.word.Word>? {
         return mainFeatureMockDataSource.getWords()
     }
 }
