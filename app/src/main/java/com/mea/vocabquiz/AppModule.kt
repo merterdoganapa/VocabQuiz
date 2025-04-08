@@ -14,7 +14,7 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideProvider(): com.mea.core_navigation.Navigator.Provider {
+    fun provideProvider(): Navigator.Provider {
         return DefaultNavigator()
     }
 }

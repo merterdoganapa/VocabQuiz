@@ -1,4 +1,4 @@
-package com.mea.feature_auth
+package com.mea.core_data
 
 import android.content.Context
 import androidx.datastore.core.DataStore

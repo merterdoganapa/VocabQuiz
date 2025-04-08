@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.lifecycle.viewModel)
     implementation(libs.fragment.ktx)
+    implementation(project(":core-data"))
 
     // Testing dependencies
     testImplementation(libs.junit)
@@ -65,6 +66,10 @@ dependencies {
     // Navigation
     implementation(libs.androidx.navigation.ui.ktx)
     implementation(libs.androidx.navigation.fragment.ktx)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
 
     implementation(project(":core-navigation"))
 

@@ -26,8 +26,6 @@ class LoginFragment : Fragment() {
 
     private val viewModel: LoginViewModel by viewModels()
 
-    //private lateinit var signInLauncher: ActivityResultLauncher<ActivityResult>
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -62,7 +60,6 @@ class LoginFragment : Fragment() {
         }
     }
 
-
     private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -80,10 +77,10 @@ class LoginFragment : Fragment() {
                         is LoginUiState.Success -> {
                             binding.progressBar.isVisible = false
                             binding.loginButton.isEnabled = true
-                            // TODO: Navigate to main screen
+
                             Toast.makeText(
                                 requireContext(),
-                                "Login successful: ${state.user}",
+                                "Login successful: ${state.idToken}",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }

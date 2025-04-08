@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.android.gms.auth.api.identity.Identity
 import com.mea.feature_auth.GoogleAuthUiClient
-import com.mea.feature_auth.TokenManager
+import com.mea.core_data.TokenManager
 import com.mea.feature_auth.data.repository.AuthRepositoryImpl
 import com.mea.feature_auth.domain.repository.AuthRepository
 import com.mea.feature_auth.domain.usecase.LoginUseCase
@@ -14,7 +14,6 @@ import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
-import dagger.hilt.android.components.ViewModelComponent
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton

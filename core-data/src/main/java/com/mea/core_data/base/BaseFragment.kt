@@ -1,4 +1,4 @@
-package com.mea.core_model.base
+package com.mea.core_data.base
 
 import android.os.Bundle
 import android.view.LayoutInflater

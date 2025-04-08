@@ -1,4 +1,4 @@
-package com.mea.core_model.model.word
+package com.mea.core_data.model.word
 
 /**
  * Represents a word from the Oxford 3000 list.

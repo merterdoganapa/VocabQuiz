@@ -1,7 +1,5 @@
 package com.mea.vocabquiz.navigation;
 
-import com.mea.core_navigation.Activities
-import com.mea.core_navigation.Navigator
 import com.mea.feature_auth.ui.GoToAuthActivity
 import com.mea.feature_main.ui.GoToMainFeatureActivity
 import com.mea.feature_splash.ui.GoToSplashActivity

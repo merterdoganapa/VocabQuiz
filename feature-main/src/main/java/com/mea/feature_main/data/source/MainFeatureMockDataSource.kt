@@ -1,30 +1,30 @@
 package com.mea.feature_main.data.source
 
-import com.mea.core_model.model.word.Example
-import com.mea.core_model.model.word.Translation
-import com.mea.core_model.model.word.Word
+import com.mea.core_data.model.word.Example
+import com.mea.core_data.model.word.Translation
+import com.mea.core_data.model.word.Word
 import javax.inject.Inject
 
 class MainFeatureMockDataSource @Inject constructor() {
-    suspend fun getWords(): List<com.mea.core_model.model.word.Word>? {
+    suspend fun getWords(): List<com.mea.core_data.model.word.Word>? {
         return listOf(
-            com.mea.core_model.model.word.Word(
+            com.mea.core_data.model.word.Word(
                 word = "run",
                 translations = listOf(
-                    com.mea.core_model.model.word.Translation(
+                    com.mea.core_data.model.word.Translation(
                         languageCode = "tr",
                         text = "koşmak",
                         notes = "Fiil olarak kullanılır"
                     ),
-                    com.mea.core_model.model.word.Translation(languageCode = "es", text = "correr")
+                    com.mea.core_data.model.word.Translation(languageCode = "es", text = "correr")
                 ),
                 examples = listOf(
-                    com.mea.core_model.model.word.Example(
+                    com.mea.core_data.model.word.Example(
                         languageCode = "tr",
                         sentence = "Her sabah parkta koşarım.",
                         englishTranslation = "I run in the park every morning."
                     ),
-                    com.mea.core_model.model.word.Example(
+                    com.mea.core_data.model.word.Example(
                         languageCode = "es",
                         sentence = "Corro en el parque cada mañana.",
                         englishTranslation = "I run in the park every morning."
@@ -41,19 +41,19 @@ class MainFeatureMockDataSource @Inject constructor() {
                 category = "Daily Activities",
                 notes = "Used both literally and metaphorically."
             ),
-            com.mea.core_model.model.word.Word(
+            com.mea.core_data.model.word.Word(
                 word = "happy",
                 translations = listOf(
-                    com.mea.core_model.model.word.Translation(languageCode = "tr", text = "mutlu"),
-                    com.mea.core_model.model.word.Translation(languageCode = "es", text = "feliz")
+                    com.mea.core_data.model.word.Translation(languageCode = "tr", text = "mutlu"),
+                    com.mea.core_data.model.word.Translation(languageCode = "es", text = "feliz")
                 ),
                 examples = listOf(
-                    com.mea.core_model.model.word.Example(
+                    com.mea.core_data.model.word.Example(
                         languageCode = "tr",
                         sentence = "Yeni işi için çok mutlu.",
                         englishTranslation = "She is very happy about her new job."
                     ),
-                    com.mea.core_model.model.word.Example(
+                    com.mea.core_data.model.word.Example(
                         languageCode = "es",
                         sentence = "Está muy feliz por su nuevo trabajo.",
                         englishTranslation = "She is very happy about her new job."
