@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.hilt.plugin)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.perf)
+    alias(libs.plugins.crashlytics)
 }
 
 android {
@@ -64,7 +67,6 @@ dependencies {
 
     implementation(project(":core-network"))
     implementation(project(":core-navigation"))
-    implementation(project(":common-utils"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
     implementation(project(":feature-main"))

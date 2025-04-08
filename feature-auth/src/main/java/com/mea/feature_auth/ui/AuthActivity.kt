@@ -3,6 +3,7 @@ package com.mea.feature_auth.ui
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -21,7 +22,7 @@ import javax.inject.Inject
 class AuthActivity : AppCompatActivity() {
 
     @Inject
-    lateinit var provider: com.mea.core_navigation.Navigator.Provider
+    lateinit var provider: Navigator.Provider
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -43,15 +44,20 @@ class AuthActivity : AppCompatActivity() {
             insets
         }
 
-        CoroutineScope(Dispatchers.Main).launch {
-            delay(1500)
-            provider.getActivities(com.mea.core_navigation.Activities.MainFeatureActivity).navigate(this@AuthActivity)
-            finish()
+        supportFragmentManager.beginTransaction().apply {
+            replace(R.id.flFragment, LoginFragment())
+            commit()
         }
+
+//        CoroutineScope(Dispatchers.Main).launch {
+//            delay(1500)
+//            provider.getActivities(com.mea.core_navigation.Activities.MainFeatureActivity).navigate(this@AuthActivity)
+//            finish()
+//        }
     }
 }
 
-object GoToAuthActivity : com.mea.core_navigation.Navigator {
+object GoToAuthActivity : Navigator {
     override fun navigate(activity: Activity, bundle: Bundle?) {
         AuthActivity.launchActivity(activity,bundle)
     }

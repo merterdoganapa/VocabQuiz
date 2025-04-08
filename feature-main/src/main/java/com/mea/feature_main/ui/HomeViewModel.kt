@@ -8,7 +8,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val getWordsUseCase: GetWordsUseCase
@@ -21,7 +20,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getWords(): List<com.mea.core_model.model.word.Word>? {
+    private suspend fun getWords(): List<Word>? {
         return getWordsUseCase()
     }
 

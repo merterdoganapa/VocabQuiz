@@ -50,6 +50,7 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.lifecycle.viewModel)
     implementation(libs.fragment.ktx)
+    implementation(libs.play.services.auth)
 
     // Testing dependencies
     testImplementation(libs.junit)
@@ -62,7 +63,15 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     ksp(libs.hilt.compiler)
 
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+
+    implementation(libs.bundles.ktorBundle)
+
     implementation(project(":core-navigation"))
+    implementation(project(":core-data"))
+    implementation(project(":core-network"))
 }
 
 kapt {

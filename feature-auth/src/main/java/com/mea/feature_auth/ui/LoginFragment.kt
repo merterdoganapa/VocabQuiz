@@ -1,17 +1,19 @@
 package com.mea.feature_auth.ui
 
+import android.app.Activity.RESULT_OK
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.mea.feature_auth.R
 import com.mea.feature_auth.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -23,6 +25,8 @@ class LoginFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: LoginViewModel by viewModels()
+
+    //private lateinit var signInLauncher: ActivityResultLauncher<ActivityResult>
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,13 +44,24 @@ class LoginFragment : Fragment() {
         observeState()
     }
 
-    private fun setupListeners() {
-        binding.loginButton.setOnClickListener {
-            val email = binding.emailEditText.text.toString()
-            val password = binding.passwordEditText.text.toString()
-            viewModel.login(email, password)
+    private val signInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result: ActivityResult ->
+        if (result.resultCode == RESULT_OK) {
+            // İzin verildi
+            viewModel.onSignInResult(result.data)
+        } else {
+            // İzin reddedildi
+            println("Sign-in failed")
         }
     }
+
+    private fun setupListeners() {
+        binding.loginButton.setOnClickListener {
+            viewModel.onGoogleSignInClick(signInLauncher)
+        }
+    }
+
 
     private fun observeState() {
         viewLifecycleOwner.lifecycleScope.launch {
@@ -56,10 +71,12 @@ class LoginFragment : Fragment() {
                         is LoginUiState.Initial -> {
                             binding.progressBar.isVisible = false
                         }
+
                         is LoginUiState.Loading -> {
                             binding.progressBar.isVisible = true
                             binding.loginButton.isEnabled = false
                         }
+
                         is LoginUiState.Success -> {
                             binding.progressBar.isVisible = false
                             binding.loginButton.isEnabled = true
@@ -70,6 +87,7 @@ class LoginFragment : Fragment() {
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
+
                         is LoginUiState.Error -> {
                             binding.progressBar.isVisible = false
                             binding.loginButton.isEnabled = true

@@ -1,7 +1,11 @@
 package com.mea.feature_auth.ui
 
+import android.content.Intent
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.IntentSenderRequest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.domain.usecase.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,26 +16,66 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val loginUseCase: LoginUseCase
+    private val loginUseCase: LoginUseCase,
+    private val googleAuthUiClient: GoogleAuthUiClient
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
     fun login(email: String, password: String) {
+//        viewModelScope.launch {
+//            _uiState.value = LoginUiState.Loading
+//            try {
+//                loginUseCase(email, password)
+//                    .onSuccess {
+//                        _uiState.value = LoginUiState.Success(it)
+//                    }
+//                    .onFailure {
+//                        _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")
+//                    }
+//            } catch (e: Exception) {
+//                _uiState.value = LoginUiState.Error(e.message ?: "Unknown error occurred")
+//            }
+//        }
+
+
+    }
+
+    fun onGoogleSignInClick(launcher: ActivityResultLauncher<IntentSenderRequest>) {
         viewModelScope.launch {
-            _uiState.value = LoginUiState.Loading
             try {
-                loginUseCase(email, password)
-                    .onSuccess {
-                        _uiState.value = LoginUiState.Success(it)
-                    }
-                    .onFailure {
-                        _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")
-                    }
+                val signInIntentSender = googleAuthUiClient.signIn()
+                launcher.launch(
+                    IntentSenderRequest.Builder(
+                        signInIntentSender ?: return@launch
+                    ).build()
+                )
             } catch (e: Exception) {
-                _uiState.value = LoginUiState.Error(e.message ?: "Unknown error occurred")
+                println(e)
+//                if (!context.isInternetAvailable()) {
+//                    _loginState.value =
+//                        LoginState.Error(context.getString(R.string.internet_connection_error))
+//                } else {
+//                    _loginState.value =
+//                        LoginState.Error(e.localizedMessage ?: "An unexpected error occurred")
+//                }
             }
         }
     }
+
+    fun onSignInResult(intent: Intent?) {
+        viewModelScope.launch {
+            val signInResult = googleAuthUiClient.signInWithIntent(
+                intent = intent ?: return@launch
+            )
+            signInResult.let {
+                //_loginState.value = LoginState.Success(signInResult.data?.idToken ?: "")
+            } ?: run {
+                println("Sign In Result Data is null")
+            }
+        }
+    }
+
+
 } 
