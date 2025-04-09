@@ -18,8 +18,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+interface AuthListener {
+    fun onLoginSuccess()
+}
+
 @AndroidEntryPoint
-class AuthActivity : AppCompatActivity() {
+class AuthActivity : AppCompatActivity(), AuthListener {
 
     @Inject
     lateinit var provider: Navigator.Provider
@@ -45,15 +49,14 @@ class AuthActivity : AppCompatActivity() {
         }
 
         supportFragmentManager.beginTransaction().apply {
-            replace(R.id.flFragment, LoginFragment())
+            replace(R.id.flFragment, LoginFragment.newInstance())
             commit()
         }
+    }
 
-//        CoroutineScope(Dispatchers.Main).launch {
-//            delay(1500)
-//            provider.getActivities(com.mea.core_navigation.Activities.MainFeatureActivity).navigate(this@AuthActivity)
-//            finish()
-//        }
+    override fun onLoginSuccess() {
+        provider.getActivities(Activities.MainFeatureActivity).navigate(this@AuthActivity)
+        finish()
     }
 }
 

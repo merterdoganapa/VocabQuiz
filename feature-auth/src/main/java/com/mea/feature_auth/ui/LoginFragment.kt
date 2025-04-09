@@ -26,6 +26,12 @@ class LoginFragment : Fragment() {
 
     private val viewModel: LoginViewModel by viewModels()
 
+    companion object {
+        fun newInstance(): LoginFragment {
+            return LoginFragment()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -37,7 +43,6 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         setupListeners()
         observeState()
     }
@@ -52,7 +57,9 @@ class LoginFragment : Fragment() {
             // İzin reddedildi
             println("Sign-in failed")
         }
+
     }
+
 
     private fun setupListeners() {
         binding.loginButton.setOnClickListener {
@@ -77,12 +84,7 @@ class LoginFragment : Fragment() {
                         is LoginUiState.Success -> {
                             binding.progressBar.isVisible = false
                             binding.loginButton.isEnabled = true
-
-                            Toast.makeText(
-                                requireContext(),
-                                "Login successful: ${state.idToken}",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            (requireActivity() as? AuthListener)?.onLoginSuccess()
                         }
 
                         is LoginUiState.Error -> {
