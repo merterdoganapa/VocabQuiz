@@ -42,11 +42,6 @@ class AuthActivity : AppCompatActivity(), AuthListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_auth)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-            insets
-        }
 
         supportFragmentManager.beginTransaction().apply {
             replace(R.id.flFragment, LoginFragment.newInstance())

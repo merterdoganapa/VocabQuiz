@@ -8,18 +8,19 @@ import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.mea.core_data.TokenManager
 import com.mea.feature_auth.GoogleAuthUiClient
+import com.mea.feature_auth.domain.usecase.CheckUserUseCase
 import com.mea.feature_auth.domain.usecase.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
+    private val checkUserUseCase: CheckUserUseCase,
     private val tokenManager: TokenManager,
     private val googleAuthUiClient: GoogleAuthUiClient
 ) : ViewModel() {
@@ -34,20 +35,17 @@ class LoginViewModel @Inject constructor(
 
     private fun checkExistingSession() {
         viewModelScope.launch {
+            _uiState.value = LoginUiState.Loading
             try {
-                val currentUser = auth.currentUser
-                if (currentUser != null) {
-                    val idToken = currentUser.getIdToken(true).await().token
-                    if (idToken != null) {
-                        tokenManager.saveTokens(idToken, idToken)
-                        _uiState.value = LoginUiState.Success(idToken)
-                        return@launch
+                checkUserUseCase()
+                    .onSuccess {
+                        _uiState.value = LoginUiState.Success(it)
                     }
-                } else {
-                    _uiState.value = LoginUiState.Error("Not found any user")
-                }
+                    .onFailure {
+                        _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")
+                    }
             } catch (e: Exception) {
-                _uiState.value = LoginUiState.Error(e.message ?: "Kimlik doğrulama başarısız")
+                _uiState.value = LoginUiState.Error(e.message ?: "Unknown error occurred")
             }
         }
     }
@@ -98,11 +96,7 @@ class LoginViewModel @Inject constructor(
             val signInResult = googleAuthUiClient.signInWithIntent(
                 intent = intent ?: return@launch
             )
-            signInResult.let {
-                //_loginState.value = LoginState.Success(signInResult.data?.idToken ?: "")
-            } ?: run {
-                println("Sign In Result Data is null")
-            }
+            _uiState.value = LoginUiState.Success(signInResult.data?.idToken ?: "")
         }
     }
 

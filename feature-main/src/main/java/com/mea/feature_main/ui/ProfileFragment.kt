@@ -11,7 +11,7 @@ import com.mea.feature_main.databinding.FragmentProfileBinding
  * Use the [ProfileFragment.newInstance] factory method to
  * create an instance of this fragment.
  */
-class ProfileFragment : com.mea.core_data.base.BaseFragment<FragmentProfileBinding>() {
+class ProfileFragment : BaseFragment<FragmentProfileBinding>() {
 
     override fun getViewBinding(
         inflater: LayoutInflater,

@@ -5,10 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.android.gms.auth.api.identity.Identity
-import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.core_data.TokenManager
+import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.data.repository.AuthRepositoryImpl
 import com.mea.feature_auth.domain.repository.AuthRepository
+import com.mea.feature_auth.domain.usecase.CheckUserUseCase
 import com.mea.feature_auth.domain.usecase.LoginUseCase
 import dagger.Binds
 import dagger.Module
@@ -37,6 +38,11 @@ object LoginModule {
     @Provides
     fun provideLoginUseCase(repository: AuthRepository): LoginUseCase {
         return LoginUseCase(repository)
+    }
+
+    @Provides
+    fun provideCheckUserUseCase(): CheckUserUseCase {
+        return CheckUserUseCase()
     }
 
     @Provides
