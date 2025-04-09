@@ -45,10 +45,8 @@ class LoginFragment : BaseFragment<FragmentLoginBinding>() {
         ActivityResultContracts.StartIntentSenderForResult()
     ) { result: ActivityResult ->
         if (result.resultCode == RESULT_OK) {
-            // İzin verildi
             viewModel.onSignInResult(result.data)
         } else {
-            // İzin reddedildi
             println("Sign-in failed")
         }
 
