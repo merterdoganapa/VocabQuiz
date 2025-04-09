@@ -1,23 +1,29 @@
 package com.mea.vocabquiz.navigation;
 
+import com.mea.core_navigation.Activities
 import com.mea.feature_auth.ui.GoToAuthActivity
 import com.mea.feature_main.ui.GoToMainFeatureActivity
+import com.mea.feature_quiz.GoToQuizActivity
 import com.mea.feature_splash.ui.GoToSplashActivity
 
 class DefaultNavigator : com.mea.core_navigation.Navigator.Provider {
 
-    override fun getActivities(activities: com.mea.core_navigation.Activities): com.mea.core_navigation.Navigator {
+    override fun getActivities(activities: Activities): com.mea.core_navigation.Navigator {
         return when (activities) {
-            com.mea.core_navigation.Activities.SplashActivity -> {
+            Activities.SplashActivity -> {
                 GoToSplashActivity
             }
 
-            com.mea.core_navigation.Activities.AuthActivity -> {
+            Activities.AuthActivity -> {
                 GoToAuthActivity
             }
 
-            com.mea.core_navigation.Activities.MainFeatureActivity -> {
+            Activities.MainFeatureActivity -> {
                 GoToMainFeatureActivity
+            }
+
+            Activities.QuizActivity -> {
+                GoToQuizActivity
             }
         }
     }

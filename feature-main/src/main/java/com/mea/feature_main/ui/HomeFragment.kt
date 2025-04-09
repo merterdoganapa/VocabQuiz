@@ -31,7 +31,8 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
 
     private fun setupClickListeners() {
         binding.btnLearnToday.setOnClickListener {
-
+            (requireActivity() as? MainFeatureActivityListener)
+                ?.onQuizButtonClicked()
         }
 
         binding.cardWord1.setOnClickListener {

@@ -9,16 +9,21 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.mea.core_navigation.Activities
 import com.mea.core_navigation.Navigator
 import com.mea.feature_main.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
+interface MainFeatureActivityListener {
+    fun onQuizButtonClicked()
+}
+
 @AndroidEntryPoint
-class MainFeatureActivity : AppCompatActivity() {
+class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
 
     @Inject
-    lateinit var provider: com.mea.core_navigation.Navigator.Provider
+    lateinit var provider: Navigator.Provider
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -77,9 +82,13 @@ class MainFeatureActivity : AppCompatActivity() {
             replace(R.id.flFragment, fragment)
             commit()
         }
+
+    override fun onQuizButtonClicked() {
+        provider.getActivities(Activities.QuizActivity).navigate(this)
+    }
 }
 
-object GoToMainFeatureActivity : com.mea.core_navigation.Navigator {
+object GoToMainFeatureActivity : Navigator {
     override fun navigate(activity: Activity, bundle: Bundle?) {
         MainFeatureActivity.launchActivity(activity, bundle)
     }

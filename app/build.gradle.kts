@@ -70,5 +70,6 @@ dependencies {
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
     implementation(project(":feature-main"))
+    implementation(project(":feature-quiz"))
 
 }
