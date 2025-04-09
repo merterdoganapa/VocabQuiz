@@ -20,7 +20,7 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    private suspend fun getWords(): List<com.mea.core_data.model.word.Word>? {
+    private suspend fun getWords(): List<Word>? {
         return getWordsUseCase()
     }
 

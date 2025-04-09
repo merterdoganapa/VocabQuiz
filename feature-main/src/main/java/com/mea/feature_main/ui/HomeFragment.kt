@@ -31,7 +31,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
 
     private fun setupClickListeners() {
         binding.btnLearnToday.setOnClickListener {
-            // Navigate to learn screen
+
         }
 
         binding.cardWord1.setOnClickListener {
