@@ -27,6 +27,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding>() {
         super.onViewCreated(view, savedInstanceState)
         setupClickListeners()
         updateProgress()
+        println(viewModel)
     }
 
     private fun setupClickListeners() {

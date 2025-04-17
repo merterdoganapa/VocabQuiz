@@ -1,5 +1,6 @@
-package com.mea.feature_main.data.di
+package com.mea.feature_main.domain.di
 
+import com.mea.core_network.NetworkRequestable
 import com.mea.feature_main.data.repository.MainFeatureRepositoryImpl
 import com.mea.feature_main.data.source.MainFeatureLocalDataSource
 import com.mea.feature_main.data.source.MainFeatureMockDataSource
@@ -32,8 +33,12 @@ object RepositoryModule {
 
     @Provides
     @Singleton
-    fun provideRemoteDataSource(): MainFeatureRemoteDataSource {
-        return MainFeatureRemoteDataSource()
+    fun provideRemoteDataSource(
+        networkRequestable: NetworkRequestable
+    ): MainFeatureRemoteDataSource {
+        return MainFeatureRemoteDataSource(
+            networkRequestable
+        )
     }
 
     @Provides

@@ -3,7 +3,7 @@ package com.mea.vocabquiz.navigation;
 import com.mea.core_navigation.Activities
 import com.mea.feature_auth.ui.GoToAuthActivity
 import com.mea.feature_main.ui.GoToMainFeatureActivity
-import com.mea.feature_quiz.GoToQuizActivity
+import com.mea.feature_quiz.ui.GoToQuizActivity
 import com.mea.feature_splash.ui.GoToSplashActivity
 
 class DefaultNavigator : com.mea.core_navigation.Navigator.Provider {

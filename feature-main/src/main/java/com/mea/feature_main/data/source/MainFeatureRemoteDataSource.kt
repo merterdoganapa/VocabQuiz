@@ -1,10 +1,38 @@
 package com.mea.feature_main.data.source
 
+import com.google.gson.reflect.TypeToken
 import com.mea.core_data.model.word.Word
+import com.mea.core_network.HttpMethod
+import com.mea.core_network.NetworkRequestable
+import com.mea.core_network.Response
 import javax.inject.Inject
 
-class MainFeatureRemoteDataSource @Inject constructor() {
-    suspend fun getWords(): List<com.mea.core_data.model.word.Word>? {
-        return listOf()
+class GetWordsApiResponse : Response<GetWordsResponse>()
+
+data class GetWordsResponse(
+    val words: List<WordDto>
+)
+
+data class WordDto(
+    val word: String
+)
+
+class MainFeatureRemoteDataSource @Inject constructor(
+    private val networkRequestable: NetworkRequestable
+) {
+    suspend fun getWords(
+    ): List<Word> {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/get-words",
+            method = HttpMethod.GET,
+            headers = mapOf(
+                "Content-Type" to "application/json"
+            ),
+            responseType = object : TypeToken<GetWordsApiResponse>() {}
+        )
+
+        return apiResponse.data?.words?.map {
+            Word(it.word)
+        } ?: emptyList()
     }
 }

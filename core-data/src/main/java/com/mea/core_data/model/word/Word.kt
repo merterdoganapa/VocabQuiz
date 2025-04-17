@@ -6,18 +6,16 @@ package com.mea.core_data.model.word
  */
 data class Word(
     val word: String,
-    val translations: List<Translation>,
-    val examples: List<Example>,
-    val partOfSpeech: String,
-    val level: String,
-    val isLearned: Boolean,
-    val lastReviewDate: String?,
-    val reviewCount: Int,
-    val pronunciation: String?,
-    val synonyms: List<String>,
-    val antonyms: List<String>,
-    val category: String?,
-    val notes: String?
+//    val translations: List<Translation>,
+//    val examples: List<Example>,
+//    val partOfSpeech: String,
+//    val level: String,
+//    val isLearned: Boolean,
+//    val pronunciation: String?,
+//    val synonyms: List<String>,
+//    val antonyms: List<String>,
+//    val category: String?,
+//    val notes: String?
 )
 
 data class Translation(

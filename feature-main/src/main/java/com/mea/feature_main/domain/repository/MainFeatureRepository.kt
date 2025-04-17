@@ -3,7 +3,7 @@ package com.mea.feature_main.domain.repository
 import com.mea.core_data.model.word.Word
 
 interface MainFeatureRepository {
-    suspend fun getWords(): List<com.mea.core_data.model.word.Word>?
+    suspend fun getWords(): List<Word>?
 }
 
 

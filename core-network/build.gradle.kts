@@ -54,5 +54,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.lifecycle.viewModel)
 
-    implementation(libs.bundles.ktorBundle)
+    api(libs.bundles.ktorBundle)
 }

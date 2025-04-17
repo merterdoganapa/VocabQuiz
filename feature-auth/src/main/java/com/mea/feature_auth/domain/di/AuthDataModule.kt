@@ -1,4 +1,4 @@
-package com.mea.feature_auth.data.di
+package com.mea.feature_auth.domain.di
 
 import android.content.Context
 import androidx.datastore.core.DataStore

@@ -3,7 +3,7 @@
 
     <application>
         <activity
-            android:name=".QuizActivity"
+            android:name=".ui.QuizActivity"
             android:exported="false" />
     </application>
 

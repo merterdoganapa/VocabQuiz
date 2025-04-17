@@ -7,7 +7,7 @@ import javax.inject.Inject
 class GetWordsUseCase @Inject constructor(
     private val mainFeatureRepository: MainFeatureRepository
 ) {
-    suspend operator fun invoke(): List<com.mea.core_data.model.word.Word>? {
+    suspend operator fun invoke(): List<Word>? {
         return mainFeatureRepository.getWords()
     }
 }
