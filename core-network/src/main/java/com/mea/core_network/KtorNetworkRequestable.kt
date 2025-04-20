@@ -43,7 +43,7 @@ class KtorNetworkRequestable @Inject constructor(
             }
         }
 
-        var json = response.bodyAsText()
+        val json = response.bodyAsText()
 
         return try {
             gson.fromJson(json, responseType.type)

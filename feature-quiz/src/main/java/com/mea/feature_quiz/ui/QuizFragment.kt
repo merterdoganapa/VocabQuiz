@@ -1,11 +1,11 @@
-package com.mea.feature_main.ui
+package com.mea.feature_quiz.ui
 
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragment
-import com.mea.feature_main.databinding.FragmentQuizBinding
+import com.mea.feature_quiz.databinding.FragmentQuizBinding
 
 class QuizFragment : BaseFragment<FragmentQuizBinding>() {
 

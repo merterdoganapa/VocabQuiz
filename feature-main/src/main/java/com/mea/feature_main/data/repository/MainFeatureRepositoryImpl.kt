@@ -14,6 +14,7 @@ class MainFeatureRepositoryImpl @Inject constructor(
 ) : MainFeatureRepository {
 
     override suspend fun getWords(): List<Word> {
+        mainFeatureRemoteDataSource.saveWords()
         return mainFeatureRemoteDataSource.getWords()
     }
 

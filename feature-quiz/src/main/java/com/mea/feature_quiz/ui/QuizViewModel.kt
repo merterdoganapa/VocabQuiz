@@ -1,4 +1,4 @@
-package com.mea.feature_main.ui
+package com.mea.feature_quiz.ui
 
 import androidx.lifecycle.ViewModel
 

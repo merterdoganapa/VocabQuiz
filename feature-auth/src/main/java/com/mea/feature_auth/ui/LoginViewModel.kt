@@ -27,7 +27,6 @@ class LoginViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
-    private val auth = FirebaseAuth.getInstance()
 
     init {
         checkExistingSession()

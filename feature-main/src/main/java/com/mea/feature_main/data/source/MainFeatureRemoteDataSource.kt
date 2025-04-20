@@ -25,14 +25,23 @@ class MainFeatureRemoteDataSource @Inject constructor(
         val apiResponse = networkRequestable.request(
             endpoint = "/api/get-words",
             method = HttpMethod.GET,
-            headers = mapOf(
-                "Content-Type" to "application/json"
-            ),
             responseType = object : TypeToken<GetWordsApiResponse>() {}
         )
 
         return apiResponse.data?.words?.map {
             Word(it.word)
         } ?: emptyList()
+    }
+
+    suspend fun saveWords() {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/mark-word-learned",
+            method = HttpMethod.POST,
+            body = mapOf(
+                "wordId" to "asdasdasd555",
+                "userId" to "1231asf2345"
+            ),
+            responseType = object : TypeToken<Any>() {}
+        )
     }
 }
