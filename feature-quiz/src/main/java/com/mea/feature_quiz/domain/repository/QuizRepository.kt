@@ -1,7 +1,7 @@
 package com.mea.feature_quiz.domain.repository
 
-import com.mea.core_data.model.word.Word
+import com.mea.feature_quiz.data.source.Question
 
 interface QuizRepository {
-    suspend fun getRandomWords(): List<Word>
+    suspend fun getQuestions(userId: String): List<Question>?
 }

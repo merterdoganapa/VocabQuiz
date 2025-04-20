@@ -7,29 +7,42 @@ import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
 import javax.inject.Inject
 
-class GetWordsApiResponse : Response<GetWordsResponse>()
+class GetQuestionsApiResponse : Response<GetQuestionsResponse>()
 
-data class GetWordsResponse(
-    val words: List<WordDto>
+data class GetQuestionsResponse(
+    val questions: List<Question>
 )
 
-data class WordDto(
-    val word: String
+data class Question(
+    val questionId: String,
+    val questionWord: String,
+    val partOfSpeech: String,
+    val level: String,
+    val answers: List<Answer>,
+    val correctAnswerIndex: Int
+)
+
+data class Answer(
+    val id: String,
+    val word: String,
+    val translation: String
 )
 
 class QuizRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable
 ) {
-    suspend fun getRandomWords(
-    ): List<Word> {
+    suspend fun getQuestions(
+        userId: String
+    ): List<Question> {
         val apiResponse = networkRequestable.request(
             endpoint = "/api/get-random-words",
             method = HttpMethod.POST,
-            responseType = object : TypeToken<GetWordsApiResponse>() {}
+            body = mapOf(
+                "userId" to userId
+            ),
+            responseType = object : TypeToken<GetQuestionsApiResponse>() {}
         )
 
-        return apiResponse.data?.words?.map {
-            Word(it.word)
-        } ?: emptyList()
+        return apiResponse.data?.questions ?: emptyList()
     }
 }

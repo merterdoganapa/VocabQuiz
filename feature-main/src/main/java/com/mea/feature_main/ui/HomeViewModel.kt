@@ -14,10 +14,6 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     init {
-        viewModelScope.launch {
-            val xd = getWords()
-            println(xd)
-        }
     }
 
     private suspend fun getWords(): List<Word>? {

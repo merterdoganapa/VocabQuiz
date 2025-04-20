@@ -66,4 +66,8 @@ dependencies {
     implementation(project(":core-data"))
     implementation(project(":core-network"))
     implementation(project(":core-navigation"))
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.perf)
 }

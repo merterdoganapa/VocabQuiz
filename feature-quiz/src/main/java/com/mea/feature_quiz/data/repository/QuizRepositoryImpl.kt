@@ -1,6 +1,6 @@
 package com.mea.feature_quiz.data.repository
 
-import com.mea.core_data.model.word.Word
+import com.mea.feature_quiz.data.source.Question
 import com.mea.feature_quiz.data.source.QuizLocalDataSource
 import com.mea.feature_quiz.data.source.QuizMockDataSource
 import com.mea.feature_quiz.data.source.QuizRemoteDataSource
@@ -13,8 +13,8 @@ class QuizRepositoryImpl @Inject constructor(
     private val quizMockDataSource: QuizMockDataSource
 ) : QuizRepository {
 
-    override suspend fun getRandomWords(): List<Word> {
-        return quizRemoteDataSource.getRandomWords()
+    override suspend fun getQuestions(userId: String): List<Question> {
+        return quizRemoteDataSource.getQuestions(userId)
     }
 
 }
