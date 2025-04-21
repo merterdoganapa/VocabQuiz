@@ -1,54 +1,50 @@
 package com.mea.feature_quiz.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.databinding.DataBindingUtil
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.mea.core_data.base.BaseFragmentTest
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class QuizFragment : Fragment() {
+class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
 
     companion object {
         fun newInstance() = QuizFragment()
     }
 
-    private val viewModel: QuizViewModel by viewModels()
+    override val bindingVariable: Int
+        get() = com.mea.feature_quiz.BR.viewModel
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        DataBindingUtil.inflate<FragmentQuizBinding>(
-            inflater,
-            R.layout.fragment_quiz,
-            container,
-            false
-        ).apply {
-            lifecycleOwner = this@QuizFragment
-            setVariable(com.mea.feature_quiz.BR.viewModel, this@QuizFragment.viewModel)
-        }.also { return it.root }
+    override fun getLayoutRes(): Int {
+        return R.layout.fragment_quiz
     }
 
+    override val viewModel: QuizViewModel by viewModels()
 
-//    override fun getViewDataBinding(
-//        inflater: LayoutInflater,
-//        container: ViewGroup?
-//    ): FragmentQuizBinding {
-//        return DataBindingUtil.inflate(inflater, R.layout.fragment_quiz, container, false)
-//    }
-//
-//    override fun getBindingVariable(): Int {
-//        return BR.viewModel
-//    }
-//
-//    override fun getViewModel(): BaseViewModel {
-//        return viewModel
-//    }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.btnNextQuestion.setOnClickListener {
+            viewModel.nextQuestion()
+        }
+        binding.rbOption1.setOnClickListener {
+            viewModel.selectAnswer(0)
+        }
+        binding.rbOption2.setOnClickListener {
+            viewModel.selectAnswer(1)
+        }
+        binding.rbOption3.setOnClickListener {
+            viewModel.selectAnswer(2)
+        }
+        binding.rbOption4.setOnClickListener {
+            viewModel.selectAnswer(3)
+        }
+        viewModel.currentQuestion.observe(viewLifecycleOwner) { question ->
+//            binding.questionTextView.text = question?.questionText
+//            binding.answerOptionsRecyclerView.adapter =
+//                AnswerOptionsAdapter(question?.answerOptions ?: emptyList())
+        }
+    }
 }

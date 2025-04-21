@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
         <variable
             name="viewModel"
             type="com.mea.feature_quiz.ui.QuizViewModel" />
@@ -38,7 +40,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="16dp"
-                    android:text="@{viewModel.currentQuestionIndex}"
+                    android:text="00:30"
                     android:textSize="20sp"
                     android:textStyle="bold"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -78,10 +80,11 @@
 
         <TextView
             android:id="@+id/tvQuestion"
+            tools:text="English word"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="32dp"
-            android:text="@{viewModel.currentQuestionIndex}"
+            android:text="@{viewModel.questionData.questionWord}"
             android:textSize="20sp"
             android:textStyle="bold"
             app:layout_constraintTop_toBottomOf="@id/divider" />
@@ -113,7 +116,8 @@
                 android:background="@android:color/white"
                 android:elevation="2dp"
                 android:padding="16dp"
-                android:text="Paris" />
+                tools:text="Answer 1"
+                android:text="@{viewModel.questionData.answers.get(0)}" />
 
             <RadioButton
                 android:id="@+id/rbOption2"
@@ -123,7 +127,8 @@
                 android:background="@android:color/white"
                 android:elevation="2dp"
                 android:padding="16dp"
-                android:text="London" />
+                tools:text="Answer 2"
+                android:text="@{viewModel.questionData.answers.get(1)}" />
 
             <RadioButton
                 android:id="@+id/rbOption3"
@@ -133,7 +138,8 @@
                 android:background="@android:color/white"
                 android:elevation="2dp"
                 android:padding="16dp"
-                android:text="Berlin" />
+                tools:text="Answer 3"
+                android:text="@{viewModel.questionData.answers.get(2)}" />
 
             <RadioButton
                 android:id="@+id/rbOption4"
@@ -142,7 +148,8 @@
                 android:background="@android:color/white"
                 android:elevation="2dp"
                 android:padding="16dp"
-                android:text="Madrid" />
+                tools:text="Answer 4"
+                android:text="@{viewModel.questionData.answers.get(3)}" />
 
         </RadioGroup>
 

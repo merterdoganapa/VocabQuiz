@@ -5,8 +5,7 @@
     tools:context=".ui.QuizActivity"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
     <FrameLayout
         android:id="@+id/flFragment"

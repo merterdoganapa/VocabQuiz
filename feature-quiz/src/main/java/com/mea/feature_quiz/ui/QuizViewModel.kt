@@ -17,25 +17,58 @@ class QuizViewModel @Inject constructor(
     private val userManager: UserManager
 ) : BaseViewModel() {
 
-    private var _myData = MutableLiveData<QuestionScreenData>()
-    var myData: LiveData<QuestionScreenData> = _myData
+    private var _questionData = MutableLiveData<QuestionScreenData>()
+    val questionData: LiveData<QuestionScreenData> = _questionData
 
-    private var _currentQuestionIndex = MutableLiveData<String>()
-    var currentQuestionIndex: LiveData<String> = _currentQuestionIndex
+    private var _currentQuestionIndex = MutableLiveData(0)
+    val currentQuestionIndex: LiveData<Int> = _currentQuestionIndex
 
+    private var _currentQuestion = MutableLiveData<Question>()
+    val currentQuestion: LiveData<Question> = _currentQuestion
+
+    private var _selectedAnswerIndex = MutableLiveData<Int?>()
+    val selectedAnswerIndex: LiveData<Int?> = _selectedAnswerIndex
+
+    private var _isAnswerCorrect = MutableLiveData<Boolean?>()
+    val isAnswerCorrect: LiveData<Boolean?> = _isAnswerCorrect
+
+    private var questions: List<Question> = emptyList()
 
     init {
         viewModelScope.launch {
-            val questions = getQuestions(userManager.getUserData()?.userId ?: "")
-            _myData.value = QuestionScreenData(
-                currentQuestionIndex = 0,
-                totalQuestionCount = questions?.size ?: 0,
-                questions = questions ?: emptyList()
-            )
-            println(questions)
+            questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
+            updateQuestionScreenData(0)
         }
+    }
 
-        _currentQuestionIndex.value = "Test123"
+    private fun updateQuestionScreenData(currentQuestionIndex: Int) {
+        _questionData.value = QuestionScreenData(
+            currentQuestionIndex = currentQuestionIndex,
+            totalQuestionCount = questions.size,
+            questionWord = questions[currentQuestionIndex].questionWord,
+            answers = questions[currentQuestionIndex].answers.map {
+                it.translation["tr"]?.firstOrNull() ?: ""
+            }
+        )
+        _currentQuestion.value = questions[currentQuestionIndex]
+    }
+
+    fun selectAnswer(index: Int) {
+        val correctAnswer = currentQuestion.value?.correctAnswerIndex
+        _selectedAnswerIndex.value = index
+        _isAnswerCorrect.value = index == correctAnswer
+    }
+
+    fun nextQuestion() {
+        val nextIndex = (_currentQuestionIndex.value ?: 0) + 1
+        if (nextIndex < questions.size) {
+            _currentQuestionIndex.value = nextIndex
+            _selectedAnswerIndex.value = null
+            _isAnswerCorrect.value = null
+            updateQuestionScreenData(nextIndex)
+        } else {
+            // Quiz bitti – UI’ye bu durumu da haber verebilirsin
+        }
     }
 
     private suspend fun getQuestions(userId: String): List<Question>? {
@@ -47,5 +80,6 @@ class QuizViewModel @Inject constructor(
 data class QuestionScreenData(
     val currentQuestionIndex: Int,
     val totalQuestionCount: Int,
-    val questions: List<Question>,
+    val questionWord: String,
+    val answers: List<String>,
 )
