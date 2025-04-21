@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.android.gms.auth.api.identity.Identity
 import com.mea.core_data.TokenManager
+import com.mea.core_data.UserManager
 import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.data.repository.AuthRepositoryImpl
 import com.mea.feature_auth.domain.repository.AuthRepository
@@ -49,11 +50,13 @@ object LoginModule {
     @Singleton
     fun provideGoogleAuthUiClient(
         @ApplicationContext context: Context,
-        tokenManager: TokenManager
+        tokenManager: TokenManager,
+        userManager: UserManager
     ): GoogleAuthUiClient {
         return GoogleAuthUiClient(
             oneTapClient = Identity.getSignInClient(context),
-            tokenManager = tokenManager
+            tokenManager = tokenManager,
+            userManager = userManager
         )
     }
 

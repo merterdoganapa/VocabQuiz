@@ -5,8 +5,8 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.firebase.auth.FirebaseAuth
 import com.mea.core_data.TokenManager
+import com.mea.core_data.UserManager
 import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.domain.usecase.CheckUserUseCase
 import com.mea.feature_auth.domain.usecase.LoginUseCase
@@ -22,6 +22,7 @@ class LoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
     private val checkUserUseCase: CheckUserUseCase,
     private val tokenManager: TokenManager,
+    private val userManager: UserManager,
     private val googleAuthUiClient: GoogleAuthUiClient
 ) : ViewModel() {
 
@@ -38,7 +39,8 @@ class LoginViewModel @Inject constructor(
             try {
                 checkUserUseCase()
                     .onSuccess {
-                        _uiState.value = LoginUiState.Success(it)
+                        userManager.setUserData(it)
+                        _uiState.value = LoginUiState.Success(it.idToken)
                     }
                     .onFailure {
                         _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")

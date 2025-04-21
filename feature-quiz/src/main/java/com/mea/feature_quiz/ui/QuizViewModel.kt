@@ -2,7 +2,7 @@ package com.mea.feature_quiz.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.model.word.Word
+import com.mea.core_data.UserManager
 import com.mea.feature_quiz.data.source.Question
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -11,13 +11,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class QuizViewModel @Inject constructor(
-    private val getQuestionsUseCase: GetQuestionsUseCase
+    private val getQuestionsUseCase: GetQuestionsUseCase,
+    private val userManager: UserManager
 ) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            val xd = getQuestions("test")
-            println(xd)
+            val questions = getQuestions(userManager.getUserData()?.userId ?: "")
+            println(questions)
         }
     }
 

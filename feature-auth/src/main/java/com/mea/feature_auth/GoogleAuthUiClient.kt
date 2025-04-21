@@ -8,6 +8,8 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.auth.auth
 import com.mea.core_data.TokenManager
+import com.mea.core_data.UserData
+import com.mea.core_data.UserManager
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,7 +18,8 @@ import kotlin.coroutines.cancellation.CancellationException
 @Singleton
 class GoogleAuthUiClient @Inject constructor(
     private val oneTapClient: SignInClient,
-    private val tokenManager: TokenManager
+    private val tokenManager: TokenManager,
+    private val userManager: UserManager
 ) {
     private val auth = Firebase.auth
     private var idToken: String? = null
@@ -44,15 +47,17 @@ class GoogleAuthUiClient @Inject constructor(
             idToken?.let {
                 tokenManager.saveTokens(it, it)
             }
+            val userData = user?.run {
+                UserData(
+                    userId = uid,
+                    username = displayName,
+                    profilePictureUrl = photoUrl?.toString(),
+                    idToken = googleIdToken ?: ""
+                )
+            }
+            userManager.setUserData(userData)
             SignInResult(
-                data = user?.run {
-                    UserData(
-                        userId = uid,
-                        username = displayName,
-                        profilePictureUrl = photoUrl?.toString(),
-                        idToken = googleIdToken ?: ""
-                    )
-                },
+                data = userData,
                 errorMessage = null
             )
         } catch (e: Exception) {
@@ -103,9 +108,3 @@ data class SignInResult(
     val errorMessage: String?
 )
 
-data class UserData(
-    val idToken: String,
-    val userId: String,
-    val username: String?,
-    val profilePictureUrl: String?
-)
