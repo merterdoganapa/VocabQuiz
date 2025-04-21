@@ -4,13 +4,17 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.viewModels
-import com.mea.core_data.base.BaseFragment
+import com.mea.core_data.base.BaseFragmentTest
+import com.mea.core_data.base.BaseViewModel
+import com.mea.feature_quiz.BR
+import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class QuizFragment : BaseFragment<FragmentQuizBinding>() {
+class QuizFragment : BaseFragmentTest<FragmentQuizBinding>() {
 
     companion object {
         fun newInstance() = QuizFragment()
@@ -27,10 +31,18 @@ class QuizFragment : BaseFragment<FragmentQuizBinding>() {
         println(viewModel)
     }
 
-    override fun getViewBinding(
+    override fun getViewDataBinding(
         inflater: LayoutInflater,
         container: ViewGroup?
     ): FragmentQuizBinding {
-        return FragmentQuizBinding.inflate(inflater, container, false)
+        return DataBindingUtil.inflate(inflater, R.layout.fragment_quiz, container, false)
+    }
+
+    override fun getBindingVariable(): Int {
+        return BR.viewModel
+    }
+
+    override fun getViewModel(): BaseViewModel {
+        return viewModel
     }
 }
