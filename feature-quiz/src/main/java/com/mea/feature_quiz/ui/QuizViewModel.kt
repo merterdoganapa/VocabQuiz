@@ -29,8 +29,8 @@ class QuizViewModel @Inject constructor(
     private var _selectedAnswerIndex = MutableLiveData<Int?>()
     val selectedAnswerIndex: LiveData<Int?> = _selectedAnswerIndex
 
-    private var _isAnswerCorrect = MutableLiveData<Boolean?>()
-    val isAnswerCorrect: LiveData<Boolean?> = _isAnswerCorrect
+    private var _correctAnswerIndex = MutableLiveData<Int?>()
+    val correctAnswerIndex: LiveData<Int?> = _correctAnswerIndex
 
     private var questions: List<Question> = emptyList()
 
@@ -51,12 +51,12 @@ class QuizViewModel @Inject constructor(
             }
         )
         _currentQuestion.value = questions[currentQuestionIndex]
+        _correctAnswerIndex.value = questions[currentQuestionIndex].correctAnswerIndex
     }
 
     fun selectAnswer(index: Int) {
-        val correctAnswer = currentQuestion.value?.correctAnswerIndex
+        if (_selectedAnswerIndex.value != null) return
         _selectedAnswerIndex.value = index
-        _isAnswerCorrect.value = index == correctAnswer
     }
 
     fun nextQuestion() {
@@ -64,17 +64,16 @@ class QuizViewModel @Inject constructor(
         if (nextIndex < questions.size) {
             _currentQuestionIndex.value = nextIndex
             _selectedAnswerIndex.value = null
-            _isAnswerCorrect.value = null
+            _correctAnswerIndex.value = null
             updateQuestionScreenData(nextIndex)
         } else {
-            // Quiz bitti – UI’ye bu durumu da haber verebilirsin
+            // Quiz bitti – UI'ye bu durumu da haber verebilirsin
         }
     }
 
     private suspend fun getQuestions(userId: String): List<Question>? {
         return getQuestionsUseCase(userId)
     }
-
 }
 
 data class QuestionScreenData(

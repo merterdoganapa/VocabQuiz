@@ -2,6 +2,7 @@ package com.mea.feature_quiz.ui
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragmentTest
 import com.mea.feature_quiz.R
@@ -26,25 +27,115 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.btnNextQuestion.setOnClickListener {
-            viewModel.nextQuestion()
+        setupClickListeners()
+        observeViewModel()
+    }
+
+    private fun setupClickListeners() {
+        binding.apply {
+            btnNextQuestion.setOnClickListener {
+                this@QuizFragment.viewModel.nextQuestion()
+                resetAnswerBackgrounds()
+            }
+
+            rbOption1.setOnClickListener {
+                this@QuizFragment.viewModel.selectAnswer(0)
+            }
+
+            rbOption2.setOnClickListener {
+                this@QuizFragment.viewModel.selectAnswer(1)
+            }
+
+            rbOption3.setOnClickListener {
+                this@QuizFragment.viewModel.selectAnswer(2)
+            }
+
+            rbOption4.setOnClickListener {
+                this@QuizFragment.viewModel.selectAnswer(3)
+            }
+
         }
-        binding.rbOption1.setOnClickListener {
-            viewModel.selectAnswer(0)
+    }
+
+    private fun observeViewModel() {
+        viewModel.selectedAnswerIndex.observe(viewLifecycleOwner) { index ->
+            if (index != null) {
+                disableAnswerOptions()
+                updateAnswerBackgrounds(index)
+            }
         }
-        binding.rbOption2.setOnClickListener {
-            viewModel.selectAnswer(1)
+
+        viewModel.questionData.observe(viewLifecycleOwner) { questionData ->
+            resetAnswerBackgrounds()
+            binding.radioGroup.clearCheck()
+            setAnswerOptionsEnabled(true)
         }
-        binding.rbOption3.setOnClickListener {
-            viewModel.selectAnswer(2)
+    }
+
+    private fun updateAnswerBackgrounds(selectedIndex: Int) {
+        val correctIndex = viewModel.correctAnswerIndex.value
+        val isCorrect = selectedIndex == correctIndex
+
+        // Reset all backgrounds first
+        resetAnswerBackgrounds()
+
+        // Set background for selected answer
+        val selectedView = when (selectedIndex) {
+            0 -> binding.rbOption1
+            1 -> binding.rbOption2
+            2 -> binding.rbOption3
+            3 -> binding.rbOption4
+            else -> null
         }
-        binding.rbOption4.setOnClickListener {
-            viewModel.selectAnswer(3)
+
+        // Set background for correct answer
+        val correctView = when (correctIndex) {
+            0 -> binding.rbOption1
+            1 -> binding.rbOption2
+            2 -> binding.rbOption3
+            3 -> binding.rbOption4
+            else -> null
         }
-        viewModel.currentQuestion.observe(viewLifecycleOwner) { question ->
-//            binding.questionTextView.text = question?.questionText
-//            binding.answerOptionsRecyclerView.adapter =
-//                AnswerOptionsAdapter(question?.answerOptions ?: emptyList())
+
+        selectedView?.setBackgroundColor(
+            ContextCompat.getColor(
+                requireContext(),
+                if (isCorrect == true) R.color.green else R.color.red
+            )
+        )
+
+        if (!isCorrect && correctView != null) {
+            correctView.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.green)
+            )
+        }
+    }
+
+    private fun resetAnswerBackgrounds() {
+        binding.rbOption1.setBackgroundColor(
+            ContextCompat.getColor(requireContext(), R.color.white)
+        )
+        binding.rbOption2.setBackgroundColor(
+            ContextCompat.getColor(requireContext(), R.color.white)
+        )
+        binding.rbOption3.setBackgroundColor(
+            ContextCompat.getColor(requireContext(), R.color.white)
+        )
+        binding.rbOption4.setBackgroundColor(
+            ContextCompat.getColor(requireContext(), R.color.white)
+        )
+    }
+
+    private fun disableAnswerOptions() {
+        setAnswerOptionsEnabled(false)
+    }
+
+    private fun setAnswerOptionsEnabled(enabled: Boolean) {
+        binding.apply {
+            rbOption1.isEnabled = enabled
+            rbOption2.isEnabled = enabled
+            rbOption3.isEnabled = enabled
+            rbOption4.isEnabled = enabled
         }
     }
 }
