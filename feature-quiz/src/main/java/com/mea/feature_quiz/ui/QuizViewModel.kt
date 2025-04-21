@@ -20,6 +20,10 @@ class QuizViewModel @Inject constructor(
     private var _myData = MutableLiveData<QuestionScreenData>()
     var myData: LiveData<QuestionScreenData> = _myData
 
+    private var _currentQuestionIndex = MutableLiveData<String>()
+    var currentQuestionIndex: LiveData<String> = _currentQuestionIndex
+
+
     init {
         viewModelScope.launch {
             val questions = getQuestions(userManager.getUserData()?.userId ?: "")
@@ -30,6 +34,8 @@ class QuizViewModel @Inject constructor(
             )
             println(questions)
         }
+
+        _currentQuestionIndex.value = "Test123"
     }
 
     private suspend fun getQuestions(userId: String): List<Question>? {
