@@ -65,6 +65,18 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             }
         }
 
+        viewModel.userAnswered.observe(viewLifecycleOwner) { pair ->
+            val greenIndex = pair.first
+            val redIndex = pair.second
+
+            if (greenIndex != null) {
+                updateAnswerBackgrounds(greenIndex)
+            }
+            if (redIndex != null) {
+                updateAnswerBackgrounds(redIndex)
+            }
+        }
+
         viewModel.questionData.observe(viewLifecycleOwner) { questionData ->
             resetAnswerBackgrounds()
             binding.radioGroup.clearCheck()
@@ -73,7 +85,7 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
     }
 
     private fun updateAnswerBackgrounds(selectedIndex: Int) {
-        val correctIndex = viewModel.correctAnswerIndex.value
+        val correctIndex = viewModel.questionData.value?.correctAnswerIndex ?: -1
         val isCorrect = selectedIndex == correctIndex
 
         // Reset all backgrounds first
@@ -100,7 +112,7 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
         selectedView?.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (isCorrect == true) R.color.green else R.color.red
+                if (isCorrect) R.color.green else R.color.red
             )
         )
 
@@ -112,18 +124,20 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
     }
 
     private fun resetAnswerBackgrounds() {
-        binding.rbOption1.setBackgroundColor(
-            ContextCompat.getColor(requireContext(), R.color.white)
-        )
-        binding.rbOption2.setBackgroundColor(
-            ContextCompat.getColor(requireContext(), R.color.white)
-        )
-        binding.rbOption3.setBackgroundColor(
-            ContextCompat.getColor(requireContext(), R.color.white)
-        )
-        binding.rbOption4.setBackgroundColor(
-            ContextCompat.getColor(requireContext(), R.color.white)
-        )
+        binding.apply {
+            rbOption1.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+            rbOption2.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+            rbOption3.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+            rbOption4.setBackgroundColor(
+                ContextCompat.getColor(requireContext(), R.color.white)
+            )
+        }
     }
 
     private fun disableAnswerOptions() {
