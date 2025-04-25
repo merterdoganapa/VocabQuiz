@@ -1,3 +1,5 @@
 <resources>
     <string name="question_index_info">Question %1s of %1s</string>
+    <string name="next_question">Next Question</string>
+    <string name="complete_quiz">Complete Quiz</string>
 </resources>

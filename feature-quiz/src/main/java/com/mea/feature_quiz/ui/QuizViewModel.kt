@@ -9,6 +9,7 @@ import com.mea.core_data.base.BaseViewModel
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.data.source.Question
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
+import com.mea.feature_quiz.domain.usecase.MarkWordsAsLearnedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
+    private val markWordsAsLearnedUseCase: MarkWordsAsLearnedUseCase,
     private val userManager: UserManager,
     @ApplicationContext private val context: Context
 ) : BaseViewModel() {
@@ -32,9 +34,13 @@ class QuizViewModel @Inject constructor(
 
     private var learnedWords: MutableSet<String> = mutableSetOf()
 
+    private var _isLastQuestion = MutableLiveData<Boolean>()
+    val isLastQuestion: LiveData<Boolean> = _isLastQuestion
+
     init {
         viewModelScope.launch {
             questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
+            _isLastQuestion.value = questions.size <= 1
             updateQuestionScreenData(0)
         }
     }
@@ -68,9 +74,11 @@ class QuizViewModel @Inject constructor(
         if (nextIndex < questions.size) {
             currentQuestionIndex = nextIndex
             _selectedAnswerIndex.value = null
+            _isLastQuestion.value = nextIndex == questions.size - 1
             updateQuestionScreenData(nextIndex)
         } else {
-            // Quiz bitti – UI'ye bu durumu da haber verebilirsin
+            // Quiz completed
+            _isLastQuestion.value = true
         }
     }
 

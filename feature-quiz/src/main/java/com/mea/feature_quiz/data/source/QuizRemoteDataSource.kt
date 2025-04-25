@@ -44,4 +44,18 @@ class QuizRemoteDataSource @Inject constructor(
 
         return apiResponse.data?.questions ?: emptyList()
     }
+
+    suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/mark-word-learned",
+            method = HttpMethod.POST,
+            body = mapOf(
+                "userId" to userId,
+                "wordIds" to wordIds
+            ),
+            responseType = object : TypeToken<Response<List<String>>>() {}
+        )
+
+        return apiResponse.data
+    }
 }

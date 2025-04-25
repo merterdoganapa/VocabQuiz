@@ -65,15 +65,11 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             }
         }
 
-        viewModel.userAnswered.observe(viewLifecycleOwner) { pair ->
-            val greenIndex = pair.first
-            val redIndex = pair.second
-
-            if (greenIndex != null) {
-                updateAnswerBackgrounds(greenIndex)
-            }
-            if (redIndex != null) {
-                updateAnswerBackgrounds(redIndex)
+        viewModel.isLastQuestion.observe(viewLifecycleOwner) { isLast ->
+            binding.btnNextQuestion.text = if (isLast) {
+                getString(R.string.complete_quiz)
+            } else {
+                getString(R.string.next_question)
             }
         }
 
