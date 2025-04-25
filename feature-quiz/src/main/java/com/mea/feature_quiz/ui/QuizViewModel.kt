@@ -37,9 +37,6 @@ class QuizViewModel @Inject constructor(
     private var _isLastQuestion = MutableLiveData<Boolean>()
     val isLastQuestion: LiveData<Boolean> = _isLastQuestion
 
-    private var _quizState = MutableLiveData<QuizState>()
-    val quizState: LiveData<QuizState> = _quizState
-
     init {
         viewModelScope.launch {
             questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
@@ -82,7 +79,6 @@ class QuizViewModel @Inject constructor(
         } else {
             // Quiz completed
             _isLastQuestion.value = true
-            _quizState.value = QuizState.Completed
         }
     }
 
@@ -96,7 +92,6 @@ class QuizViewModel @Inject constructor(
                 userManager.getUserData()?.userId ?: "",
                 learnedWords.toList()
             )
-            _quizState.value = QuizState.Completed
         }
     }
 }
@@ -107,8 +102,3 @@ data class QuestionScreenData(
     val answers: List<String>,
     val correctAnswerIndex: Int? = null
 )
-
-sealed class QuizState {
-    object InProgress : QuizState()
-    object Completed : QuizState()
-}

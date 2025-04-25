@@ -71,16 +71,13 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             }
         }
 
-        viewModel.quizState.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is QuizState.Completed -> {
-                    binding.btnNextQuestion.visibility = View.GONE
-                    binding.btnCompleteQuiz.visibility = View.VISIBLE
-                }
-                is QuizState.InProgress -> {
-                    binding.btnNextQuestion.visibility = View.VISIBLE
-                    binding.btnCompleteQuiz.visibility = View.GONE
-                }
+        viewModel.isLastQuestion.observe(viewLifecycleOwner) { isLast ->
+            if (isLast) {
+                binding.btnNextQuestion.visibility = View.GONE
+                binding.btnCompleteQuiz.visibility = View.VISIBLE
+            } else {
+                binding.btnNextQuestion.visibility = View.VISIBLE
+                binding.btnCompleteQuiz.visibility = View.GONE
             }
         }
 

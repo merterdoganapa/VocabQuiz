@@ -27,6 +27,12 @@ data class Answer(
     val translation: HashMap<String, List<String>>,
 )
 
+class MarkWordsAsLearnedApiResponse : Response<MarkWordsAsLearnedResponse>()
+
+data class MarkWordsAsLearnedResponse(
+    val wordIds: List<String>
+)
+
 class QuizRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable
 ) {
@@ -47,15 +53,15 @@ class QuizRemoteDataSource @Inject constructor(
 
     suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
         val apiResponse = networkRequestable.request(
-            endpoint = "/api/mark-word-learned",
+            endpoint = "/api/mark-words-learned",
             method = HttpMethod.POST,
             body = mapOf(
                 "userId" to userId,
                 "wordIds" to wordIds
             ),
-            responseType = object : TypeToken<Response<List<String>>>() {}
+            responseType = object : TypeToken<MarkWordsAsLearnedApiResponse>() {}
         )
 
-        return apiResponse.data
+        return apiResponse.data?.wordIds
     }
 }
