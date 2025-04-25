@@ -2,6 +2,7 @@ package com.mea.feature_quiz.ui
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragmentTest
@@ -38,6 +39,11 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
                 resetAnswerBackgrounds()
             }
 
+            btnCompleteQuiz.setOnClickListener {
+                // Handle quiz completion
+                onQuizCompleted()
+            }
+
             rbOption1.setOnClickListener {
                 this@QuizFragment.viewModel.selectAnswer(0)
             }
@@ -65,11 +71,16 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             }
         }
 
-        viewModel.isLastQuestion.observe(viewLifecycleOwner) { isLast ->
-            binding.btnNextQuestion.text = if (isLast) {
-                getString(R.string.complete_quiz)
-            } else {
-                getString(R.string.next_question)
+        viewModel.quizState.observe(viewLifecycleOwner) { state ->
+            when (state) {
+                is QuizState.Completed -> {
+                    binding.btnNextQuestion.visibility = View.GONE
+                    binding.btnCompleteQuiz.visibility = View.VISIBLE
+                }
+                is QuizState.InProgress -> {
+                    binding.btnNextQuestion.visibility = View.VISIBLE
+                    binding.btnCompleteQuiz.visibility = View.GONE
+                }
             }
         }
 
@@ -147,5 +158,10 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             rbOption3.isEnabled = enabled
             rbOption4.isEnabled = enabled
         }
+    }
+
+    private fun onQuizCompleted() {
+        viewModel.onQuizCompleted()
+        Toast.makeText(requireContext(), "Quiz completed!", Toast.LENGTH_SHORT).show()
     }
 }
