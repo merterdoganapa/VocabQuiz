@@ -15,6 +15,19 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class QuizResult(
+    val totalQuestions: Int,
+    val correctAnswers: Int,
+    val accuracy: Int,
+    val incorrectAnswers: List<QuestionReview>
+)
+
+data class QuestionReview(
+    val question: String,
+    val userAnswer: String,
+    val correctAnswer: String
+)
+
 @HiltViewModel
 class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
@@ -29,8 +42,13 @@ class QuizViewModel @Inject constructor(
     private var _selectedAnswerIndex = MutableLiveData<Int?>()
     val selectedAnswerIndex: LiveData<Int?> = _selectedAnswerIndex
 
+    private var _quizResult = MutableLiveData<QuizResult>()
+    val quizResult: LiveData<QuizResult> = _quizResult
+
     private var questions: List<Question> = emptyList()
     private var currentQuestionIndex: Int = 0
+    private var incorrectAnswers = mutableListOf<QuestionReview>()
+    private var answeredQuestions = mutableSetOf<Int>() // Track answered questions
 
     private var learnedWords: MutableSet<String> = mutableSetOf()
 
@@ -61,11 +79,24 @@ class QuizViewModel @Inject constructor(
     }
 
     fun selectAnswer(index: Int) {
-        if (_selectedAnswerIndex.value != null) return
+        if (_selectedAnswerIndex.value != null || answeredQuestions.contains(currentQuestionIndex)) return
+        
+        answeredQuestions.add(currentQuestionIndex)
         _selectedAnswerIndex.value = index
         val correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
+        
         if (index == correctAnswerIndex) {
             learnedWords.add(questions[currentQuestionIndex].questionId)
+        } else {
+            // Track incorrect answer
+            val currentQuestion = questions[currentQuestionIndex]
+            incorrectAnswers.add(
+                QuestionReview(
+                    question = "What is the meaning of '${currentQuestion.questionWord}'?",
+                    userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull() ?: "",
+                    correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull() ?: ""
+                )
+            )
         }
     }
 
@@ -76,10 +107,20 @@ class QuizViewModel @Inject constructor(
             _selectedAnswerIndex.value = null
             _isLastQuestion.value = nextIndex == questions.size - 1
             updateQuestionScreenData(nextIndex)
-        } else {
-            // Quiz completed
-            _isLastQuestion.value = true
         }
+    }
+
+    private fun calculateQuizResult() {
+        val totalQuestions = questions.size
+        val correctAnswers = learnedWords.size
+        val accuracy = ((correctAnswers.toFloat() / totalQuestions.toFloat()) * 100).toInt()
+        
+        _quizResult.value = QuizResult(
+            totalQuestions = totalQuestions,
+            correctAnswers = correctAnswers,
+            accuracy = accuracy,
+            incorrectAnswers = incorrectAnswers.toList()
+        )
     }
 
     private suspend fun getQuestions(userId: String): List<Question>? {
@@ -92,6 +133,7 @@ class QuizViewModel @Inject constructor(
                 userManager.getUserData()?.userId ?: "",
                 learnedWords.toList()
             )
+            calculateQuizResult()
         }
     }
 }

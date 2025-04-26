@@ -1,5 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="question_index_info">Question %1s of %1s</string>
     <string name="next_question">Next Question</string>
     <string name="complete_quiz">Complete Quiz</string>
+    
+    <!-- Quiz Result Screen -->
+    <string name="quiz_score_text">You got %1$d out of %2$d correct</string>
+    <string name="review_this_word">Review this word</string>
+    <string name="your_answer">Your answer: %s</string>
+    <string name="correct_answer">Correct answer: %s</string>
+    <string name="great_effort">Great effort!</string>
+    <string name="performance_chart">Performance Chart</string>
+    <string name="accuracy">Accuracy</string>
+    <string name="correct">Correct</string>
+    <string name="incorrect">Incorrect</string>
+    <string name="questions_review">Questions Review</string>
 </resources>

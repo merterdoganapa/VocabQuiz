@@ -1,0 +1,75 @@
+package com.mea.feature_quiz.ui
+
+import android.os.Bundle
+import android.view.View
+import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.mea.core_data.base.BaseFragmentTest
+import com.mea.feature_quiz.R
+import com.mea.feature_quiz.databinding.FragmentQuizResultBinding
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class QuizResultFragment : BaseFragmentTest<FragmentQuizResultBinding, QuizViewModel>() {
+
+    companion object {
+        fun newInstance() = QuizResultFragment()
+    }
+
+    override val bindingVariable: Int
+        get() = com.mea.feature_quiz.BR.viewModel
+
+    override fun getLayoutRes(): Int {
+        return R.layout.fragment_quiz_result
+    }
+
+    // Share ViewModel with QuizFragment
+    override val viewModel: QuizViewModel by activityViewModels()
+
+    private lateinit var questionReviewAdapter: QuestionReviewAdapter
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupRecyclerView()
+        setupClickListeners()
+        observeViewModel()
+        println(viewModel)
+    }
+
+    private fun setupRecyclerView() {
+        questionReviewAdapter = QuestionReviewAdapter()
+        binding.rvQuestionsReview.apply {
+            adapter = questionReviewAdapter
+            layoutManager = LinearLayoutManager(context)
+        }
+    }
+
+    private fun setupClickListeners() {
+        binding.btnBack.setOnClickListener {
+            requireActivity().finish()
+        }
+    }
+
+    private fun observeViewModel() {
+        viewModel.quizResult.observe(viewLifecycleOwner) { result ->
+            binding.apply {
+                tvScore.text = getString(
+                    R.string.quiz_score_text,
+                    result.correctAnswers,
+                    result.totalQuestions
+                )
+            }
+            
+            // Update review section visibility
+            if (result.incorrectAnswers.isEmpty()) {
+                binding.tvQuestionsReview.visibility = View.GONE
+                binding.rvQuestionsReview.visibility = View.GONE
+            } else {
+                binding.tvQuestionsReview.visibility = View.VISIBLE
+                binding.rvQuestionsReview.visibility = View.VISIBLE
+                questionReviewAdapter.submitList(result.incorrectAnswers)
+            }
+        }
+    }
+} 

@@ -1,9 +1,11 @@
 package com.mea.feature_quiz.ui
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragmentTest
 import com.mea.feature_quiz.R
@@ -24,7 +26,7 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
         return R.layout.fragment_quiz
     }
 
-    override val viewModel: QuizViewModel by viewModels()
+    override val viewModel: QuizViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -40,7 +42,6 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             }
 
             btnCompleteQuiz.setOnClickListener {
-                // Handle quiz completion
                 onQuizCompleted()
             }
 
@@ -59,7 +60,6 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
             rbOption4.setOnClickListener {
                 this@QuizFragment.viewModel.selectAnswer(3)
             }
-
         }
     }
 
@@ -157,8 +157,12 @@ class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
         }
     }
 
+    @SuppressLint("CommitTransaction")
     private fun onQuizCompleted() {
         viewModel.onQuizCompleted()
-        Toast.makeText(requireContext(), "Quiz completed!", Toast.LENGTH_SHORT).show()
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.flFragment, QuizResultFragment.newInstance())
+            .addToBackStack(null)
+            .commit()
     }
 }
