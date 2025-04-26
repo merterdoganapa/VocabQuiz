@@ -15,11 +15,21 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+data class QuestionAttempt(
+    val questionId: String,
+    val questionWord: String,
+    val userAnswer: String?,
+    val correctAnswer: String,
+    val isCorrect: Boolean,
+    val isSkipped: Boolean
+)
+
 data class QuizResult(
     val totalQuestions: Int,
     val correctAnswers: Int,
     val accuracy: Int,
-    val incorrectAnswers: List<QuestionReview>
+    val incorrectAnswers: List<QuestionReview>,
+    val questionAttempts: List<QuestionAttempt>
 )
 
 data class QuestionReview(
@@ -49,6 +59,7 @@ class QuizViewModel @Inject constructor(
     private var currentQuestionIndex: Int = 0
     private var incorrectAnswers = mutableListOf<QuestionReview>()
     private var answeredQuestions = mutableSetOf<Int>() // Track answered questions
+    private var questionAttempts = mutableListOf<QuestionAttempt>() // Track all question attempts
 
     private var learnedWords: MutableSet<String> = mutableSetOf()
 
@@ -85,16 +96,31 @@ class QuizViewModel @Inject constructor(
         _selectedAnswerIndex.value = index
         val correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
         
-        if (index == correctAnswerIndex) {
-            learnedWords.add(questions[currentQuestionIndex].questionId)
+        val currentQuestion = questions[currentQuestionIndex]
+        val userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull() ?: ""
+        val correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull() ?: ""
+        val isCorrect = index == correctAnswerIndex
+
+        // Add question attempt
+        questionAttempts.add(
+            QuestionAttempt(
+                questionId = currentQuestion.questionId,
+                questionWord = currentQuestion.questionWord,
+                userAnswer = userAnswer,
+                correctAnswer = correctAnswer,
+                isCorrect = isCorrect,
+                isSkipped = false
+            )
+        )
+        
+        if (isCorrect) {
+            learnedWords.add(currentQuestion.questionId)
         } else {
-            // Track incorrect answer
-            val currentQuestion = questions[currentQuestionIndex]
             incorrectAnswers.add(
                 QuestionReview(
                     question = "What is the meaning of '${currentQuestion.questionWord}'?",
-                    userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull() ?: "",
-                    correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull() ?: ""
+                    userAnswer = userAnswer,
+                    correctAnswer = correctAnswer
                 )
             )
         }
@@ -103,6 +129,21 @@ class QuizViewModel @Inject constructor(
     fun nextQuestion() {
         val nextIndex = currentQuestionIndex + 1
         if (nextIndex < questions.size) {
+            // Add skipped question attempt if current question wasn't answered
+            if (!answeredQuestions.contains(currentQuestionIndex)) {
+                val currentQuestion = questions[currentQuestionIndex]
+                questionAttempts.add(
+                    QuestionAttempt(
+                        questionId = currentQuestion.questionId,
+                        questionWord = currentQuestion.questionWord,
+                        userAnswer = null,
+                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull() ?: "",
+                        isCorrect = false,
+                        isSkipped = true
+                    )
+                )
+            }
+
             currentQuestionIndex = nextIndex
             _selectedAnswerIndex.value = null
             _isLastQuestion.value = nextIndex == questions.size - 1
@@ -119,7 +160,8 @@ class QuizViewModel @Inject constructor(
             totalQuestions = totalQuestions,
             correctAnswers = correctAnswers,
             accuracy = accuracy,
-            incorrectAnswers = incorrectAnswers.toList()
+            incorrectAnswers = incorrectAnswers.toList(),
+            questionAttempts = questionAttempts.toList()
         )
     }
 
@@ -128,6 +170,21 @@ class QuizViewModel @Inject constructor(
     }
 
     fun onQuizCompleted() {
+        // Handle last question if not answered
+        if (!answeredQuestions.contains(currentQuestionIndex)) {
+            val currentQuestion = questions[currentQuestionIndex]
+            questionAttempts.add(
+                QuestionAttempt(
+                    questionId = currentQuestion.questionId,
+                    questionWord = currentQuestion.questionWord,
+                    userAnswer = null,
+                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull() ?: "",
+                    isCorrect = false,
+                    isSkipped = true
+                )
+            )
+        }
+
         viewModelScope.launch {
             markWordsAsLearnedUseCase(
                 userManager.getUserData()?.userId ?: "",

@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.mea.core_data.base.BaseFragmentTest
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizResultBinding
+import com.mea.feature_quiz.ui.adapters.QuestionReviewAdapter
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -34,7 +35,6 @@ class QuizResultFragment : BaseFragmentTest<FragmentQuizResultBinding, QuizViewM
         setupRecyclerView()
         setupClickListeners()
         observeViewModel()
-        println(viewModel)
     }
 
     private fun setupRecyclerView() {
@@ -62,13 +62,13 @@ class QuizResultFragment : BaseFragmentTest<FragmentQuizResultBinding, QuizViewM
             }
             
             // Update review section visibility
-            if (result.incorrectAnswers.isEmpty()) {
+            if (result.questionAttempts.isEmpty()) {
                 binding.tvQuestionsReview.visibility = View.GONE
                 binding.rvQuestionsReview.visibility = View.GONE
             } else {
                 binding.tvQuestionsReview.visibility = View.VISIBLE
                 binding.rvQuestionsReview.visibility = View.VISIBLE
-                questionReviewAdapter.submitList(result.incorrectAnswers)
+                questionReviewAdapter.submitList(result.questionAttempts)
             }
         }
     }

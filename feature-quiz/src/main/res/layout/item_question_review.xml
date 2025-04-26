@@ -4,18 +4,20 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
+        <import type="android.view.View" />
+
         <variable
-            name="review"
-            type="com.mea.feature_quiz.ui.QuestionReview" />
+            name="attempt"
+            type="com.mea.feature_quiz.ui.QuestionAttempt" />
     </data>
 
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="4dp"
-        android:layout_marginVertical="4dp"
+        android:layout_margin="8dp"
         app:cardCornerRadius="8dp"
-        app:cardElevation="2dp">
+        app:cardElevation="4dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,66 +29,42 @@
                 android:id="@+id/tvQuestion"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@{review.question}"
+                android:text="@{`What is the meaning of '` + attempt.questionWord + `'?`}"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                tools:text="What is the meaning of 'ephemeral'?" />
+                tools:text="What is the meaning of 'example'?" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_delete"
-                    android:tint="@color/red" />
-
-                <TextView
-                    android:id="@+id/tvUserAnswer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@{`Your answer: ` + review.userAnswer}"
-                    android:textColor="@color/red"
-                    tools:text="Your answer: Unique and rare" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@android:drawable/ic_input_add"
-                    android:tint="@color/green" />
-
-                <TextView
-                    android:id="@+id/tvCorrectAnswer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@{`Correct answer: ` + review.correctAnswer}"
-                    android:textColor="@color/green"
-                    tools:text="Correct answer: Present everywhere" />
-
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btnReviewWord"
+            <TextView
+                android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
                 android:layout_marginTop="8dp"
-                android:text="Review this word"
-                android:textAllCaps="false"
-                style="@style/Widget.MaterialComponents.Button.TextButton" />
+                android:text="@{attempt.isSkipped ? `Skipped` : (attempt.isCorrect ? `Correct` : `Incorrect`)}"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Correct" />
+
+            <TextView
+                android:id="@+id/tvUserAnswer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@{attempt.userAnswer != null ? `Your answer: ` + attempt.userAnswer : ``}"
+                android:textSize="14sp"
+                android:visibility="@{attempt.isSkipped ? View.GONE : View.VISIBLE}"
+                tools:text="Your answer: Example answer"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvCorrectAnswer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@{`Correct answer: ` + attempt.correctAnswer}"
+                android:textSize="14sp"
+                android:visibility="@{attempt.isCorrect ? View.GONE : View.VISIBLE}"
+                tools:text="Correct answer: Example correct answer"
+                tools:visibility="visible" />
 
         </LinearLayout>
 
