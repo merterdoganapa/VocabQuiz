@@ -66,6 +66,17 @@
                 tools:text="Correct answer: Example correct answer"
                 tools:visibility="visible" />
 
+            <Button
+                android:id="@+id/btnRetry"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:text="Retry"
+                android:visibility="@{attempt.isCorrect ? View.GONE : View.VISIBLE}"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                tools:visibility="visible" />
+
         </LinearLayout>
 
     </androidx.cardview.widget.CardView>

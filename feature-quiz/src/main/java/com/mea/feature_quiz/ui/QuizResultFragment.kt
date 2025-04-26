@@ -37,7 +37,10 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
     }
 
     private fun setupRecyclerView() {
-        questionReviewAdapter = QuestionReviewAdapter()
+        questionReviewAdapter = QuestionReviewAdapter { attempt ->
+            // Navigate back to quiz with the selected question
+            viewModel.setRetryQuestion(attempt.questionId)
+        }
         binding.rvQuestionsReview.apply {
             adapter = questionReviewAdapter
             layoutManager = LinearLayoutManager(context)
@@ -59,7 +62,7 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
                     result.totalQuestions
                 )
             }
-            
+
             // Update review section visibility
             if (result.questionAttempts.isEmpty()) {
                 binding.tvQuestionsReview.visibility = View.GONE

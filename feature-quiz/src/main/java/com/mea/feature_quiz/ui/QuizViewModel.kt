@@ -66,6 +66,9 @@ class QuizViewModel @Inject constructor(
     private var _isLastQuestion = MutableLiveData<Boolean>()
     val isLastQuestion: LiveData<Boolean> = _isLastQuestion
 
+    private var _retryQuestionId = MutableLiveData<String?>()
+    val retryQuestionId: LiveData<String?> = _retryQuestionId
+
     init {
         viewModelScope.launch {
             questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
@@ -192,6 +195,14 @@ class QuizViewModel @Inject constructor(
             )
             calculateQuizResult()
         }
+    }
+
+    fun setRetryQuestion(questionId: String) {
+        _retryQuestionId.value = questionId
+    }
+
+    fun clearRetryQuestion() {
+        _retryQuestionId.value = null
     }
 }
 

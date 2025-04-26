@@ -10,7 +10,9 @@ import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.ItemQuestionReviewBinding
 import com.mea.feature_quiz.ui.QuestionAttempt
 
-class QuestionReviewAdapter : ListAdapter<QuestionAttempt, QuestionReviewAdapter.QuestionReviewViewHolder>(
+class QuestionReviewAdapter(
+    private val onRetryClick: (QuestionAttempt) -> Unit
+) : ListAdapter<QuestionAttempt, QuestionReviewAdapter.QuestionReviewViewHolder>(
     QuestionAttemptDiffCallback()
 ) {
 
@@ -20,7 +22,7 @@ class QuestionReviewAdapter : ListAdapter<QuestionAttempt, QuestionReviewAdapter
             parent,
             false
         )
-        return QuestionReviewViewHolder(binding)
+        return QuestionReviewViewHolder(binding, onRetryClick)
     }
 
     override fun onBindViewHolder(holder: QuestionReviewViewHolder, position: Int) {
@@ -28,7 +30,8 @@ class QuestionReviewAdapter : ListAdapter<QuestionAttempt, QuestionReviewAdapter
     }
 
     class QuestionReviewViewHolder(
-        private val binding: ItemQuestionReviewBinding
+        private val binding: ItemQuestionReviewBinding,
+        private val onRetryClick: (QuestionAttempt) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(attempt: QuestionAttempt) {
@@ -46,6 +49,11 @@ class QuestionReviewAdapter : ListAdapter<QuestionAttempt, QuestionReviewAdapter
                 tvStatus.setTextColor(
                     ContextCompat.getColor(root.context, statusColorRes)
                 )
+
+                // Set retry button click listener
+                btnRetry.setOnClickListener {
+                    onRetryClick(attempt)
+                }
                 
                 // Ensure pending bindings are executed
                 executePendingBindings()
