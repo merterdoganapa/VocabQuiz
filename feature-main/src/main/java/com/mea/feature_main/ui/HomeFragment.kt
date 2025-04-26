@@ -1,33 +1,28 @@
 package com.mea.feature_main.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragment
 import com.mea.feature_main.databinding.FragmentHomeBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class HomeFragment : BaseFragment<FragmentHomeBinding>() {
+class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
-    private val viewModel by viewModels<HomeViewModel>()
+    override val viewModel: HomeViewModel by viewModels()
 
-    override fun getViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentHomeBinding {
-        return FragmentHomeBinding.inflate(inflater, container, false)
+    override val bindingVariable: Int
+        get() = com.mea.feature_main.BR.viewModel
+
+    override fun getLayoutRes(): Int {
+        return com.mea.feature_main.R.layout.fragment_home
     }
-
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupClickListeners()
         updateProgress()
-        println(viewModel)
     }
 
     private fun setupClickListeners() {

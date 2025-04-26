@@ -2,9 +2,7 @@ package com.mea.feature_auth.ui
 
 import android.app.Activity.RESULT_OK
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,22 +16,20 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class LoginFragment : BaseFragment<FragmentLoginBinding>() {
-
-    private val viewModel: LoginViewModel by viewModels()
+class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     companion object {
-        fun newInstance(): LoginFragment {
-            return LoginFragment()
-        }
+        fun newInstance() = LoginFragment()
     }
 
-    override fun getViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): FragmentLoginBinding {
-        return FragmentLoginBinding.inflate(inflater, container, false)
+    override val bindingVariable: Int
+        get() = com.mea.feature_auth.BR.viewModel
+
+    override fun getLayoutRes(): Int {
+        return com.mea.feature_auth.R.layout.fragment_login
     }
+
+    override val viewModel: LoginViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)

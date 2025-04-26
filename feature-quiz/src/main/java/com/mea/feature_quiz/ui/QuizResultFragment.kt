@@ -3,16 +3,15 @@ package com.mea.feature_quiz.ui
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.mea.core_data.base.BaseFragmentTest
+import com.mea.core_data.base.BaseFragment
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizResultBinding
 import com.mea.feature_quiz.ui.adapters.QuestionReviewAdapter
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class QuizResultFragment : BaseFragmentTest<FragmentQuizResultBinding, QuizViewModel>() {
+class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel>() {
 
     companion object {
         fun newInstance() = QuizResultFragment()

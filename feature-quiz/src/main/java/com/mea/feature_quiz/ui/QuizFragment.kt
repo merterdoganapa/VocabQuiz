@@ -3,17 +3,15 @@ package com.mea.feature_quiz.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
-import com.mea.core_data.base.BaseFragmentTest
+import com.mea.core_data.base.BaseFragment
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizBinding
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class QuizFragment : BaseFragmentTest<FragmentQuizBinding, QuizViewModel>() {
+class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
 
     companion object {
         fun newInstance() = QuizFragment()

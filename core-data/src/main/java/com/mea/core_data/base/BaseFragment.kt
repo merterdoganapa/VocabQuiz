@@ -4,31 +4,29 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.annotation.LayoutRes
+import androidx.databinding.DataBindingUtil
+import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
-import androidx.viewbinding.ViewBinding
 
-abstract class BaseFragment<VB : ViewBinding> : Fragment() {
-    private var _binding: VB? = null
+abstract class BaseFragment<Binding : ViewDataBinding, VM : BaseViewModel> : Fragment() {
+
+    private var _binding: Binding? = null
     protected val binding get() = _binding!!
+    protected abstract val viewModel: VM
 
-    abstract fun getViewBinding(
-        inflater: LayoutInflater,
-        container: ViewGroup?
-    ): VB
+    abstract val bindingVariable: Int
+
+    @LayoutRes
+    protected abstract fun getLayoutRes(): Int
 
     override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
-        _binding = getViewBinding(inflater, container)
-        return binding.root
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        setupUI()
-        observeData()
+        _binding = DataBindingUtil.inflate(inflater, getLayoutRes(), container, false)
+        _binding!!.lifecycleOwner = viewLifecycleOwner
+        _binding!!.setVariable(bindingVariable, viewModel)
+        return _binding!!.root
     }
 
     override fun onDestroyView() {
@@ -49,5 +47,4 @@ abstract class BaseFragment<VB : ViewBinding> : Fragment() {
     protected open fun observeData() {
         // Optional implementation in child classes
     }
-
 }

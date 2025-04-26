@@ -3,10 +3,10 @@ package com.mea.feature_auth.ui
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.TokenManager
 import com.mea.core_data.UserManager
+import com.mea.core_data.base.BaseViewModel
 import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.domain.usecase.CheckUserUseCase
 import com.mea.feature_auth.domain.usecase.LoginUseCase
@@ -24,7 +24,7 @@ class LoginViewModel @Inject constructor(
     private val tokenManager: TokenManager,
     private val userManager: UserManager,
     private val googleAuthUiClient: GoogleAuthUiClient
-) : ViewModel() {
+) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
