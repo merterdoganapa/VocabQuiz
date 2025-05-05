@@ -99,50 +99,22 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     // Creates a list of Spot objects to show in the cards
-    private fun createSpots(): List<Spot> {
-        val spots = ArrayList<Spot>()
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "Kyoto",
-                url = "https://images.pexels.com/photos/8361426/pexels-photo-8361426.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
+    private fun createSpots(): List<Flashcard> {
+        val flashcards = ArrayList<Flashcard>()
+        flashcards.add(
+            Flashcard(
+                word = "Example",
+                translation = "Kyoto",
+                exampleSentence = "This is an example sentence."
             )
         )
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "Kyoto",
-                url = "https://images.pexels.com/photos/18301868/pexels-photo-18301868/free-photo-of-traveler-in-a-headscarf-with-a-backpack-on-the-subway-platform.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"
+        flashcards.add(
+            Flashcard(
+                word = "Test",
+                translation = "Test2",
+                exampleSentence = "This is a test sentence."
             )
         )
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "Kyoto",
-                url = "https://images.pexels.com/photos/30652095/pexels-photo-30652095/free-photo-of-elegant-woman-in-white-dress-outdoors.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"
-            )
-        )
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "New York",
-                url = "https://images.pexels.com/photos/30800337/pexels-photo-30800337/free-photo-of-playful-border-collie-enjoying-snowy-winter-day.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"
-            )
-        )
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "New York",
-                url = "https://images.pexels.com/photos/31102315/pexels-photo-31102315/free-photo-of-casa-batllo-architectural-detail-in-barcelona.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"
-            )
-        )
-        spots.add(
-            Spot(
-                name = "Example",
-                city = "New York",
-                url = "https://images.pexels.com/photos/31049335/pexels-photo-31049335/free-photo-of-majestic-longhorn-cow-grazing-in-wisconsin-field.jpeg?auto=compress&cs=tinysrgb&w=600&lazy=load"
-            )
-        )
-        return spots
+        return flashcards
     }
 }

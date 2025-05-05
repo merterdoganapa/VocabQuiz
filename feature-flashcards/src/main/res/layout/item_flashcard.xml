@@ -1,59 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/flashcardView"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    app:cardUseCompatPadding="true"
+    app:cardPreventCornerOverlap="false"
+    app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="@android:color/white"
+    app:cardElevation="10dp">
 
-    <androidx.cardview.widget.CardView
-        android:id="@+id/flashcardView"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="10dp"
-        android:layout_margin="32dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:background="#FFF">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="32dp">
 
-        <LinearLayout
+        <TextView
+            android:id="@+id/tvWord"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="32dp"
-            android:gravity="center_horizontal">
+            android:gravity="center"
+            android:text="Serendipity"
+            android:textColor="#222"
+            android:textSize="28sp"
+            android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/tvWord"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Serendipity"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#222"
-                android:gravity="center" />
+        <TextView
+            android:id="@+id/tvTranslation"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="幸運な偶然"
+            android:textColor="#4CAF50"
+            android:textSize="20sp" />
 
-            <TextView
-                android:id="@+id/tvTranslation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="幸運な偶然"
-                android:textSize="20sp"
-                android:textColor="#4CAF50"
-                android:layout_marginTop="8dp"
-                android:gravity="center" />
-
-            <TextView
-                android:id="@+id/tvExample"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="It was pure serendipity that we met at the coffee shop that day."
-                android:textSize="15sp"
-                android:textColor="#666"
-                android:layout_marginTop="20dp"
-                android:gravity="center" />
-        </LinearLayout>
-    </androidx.cardview.widget.CardView>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        <TextView
+            android:id="@+id/tvExample"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="It was pure serendipity that we met at the coffee shop that day."
+            android:textColor="#666"
+            android:textSize="15sp" />
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

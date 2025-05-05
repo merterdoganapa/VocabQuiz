@@ -47,12 +47,11 @@
         android:id="@+id/top_overlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
-    </FrameLayout>
 
-    <FrameLayout
-        android:id="@+id/bottom_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        <FrameLayout
+            android:id="@+id/bottom_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"></FrameLayout>
     </FrameLayout>
 
 </androidx.cardview.widget.CardView>
