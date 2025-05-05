@@ -49,7 +49,6 @@ dependencies {
     implementation(libs.recyclerview)
     implementation(libs.androidx.legacy.support.v4)
     implementation(libs.androidx.lifecycle.livedata.ktx)
-    implementation(project(":core-navigation"))
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso)
@@ -64,4 +63,11 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewModel)
 
     implementation(libs.fragment.ktx) //  for by viewModels<VM>()
+    //implementation(libs.cardStackView)
+    implementation ("com.github.yuyakaido:CardStackView:v2.3.4")
+    implementation ("com.github.bumptech.glide:glide:4.13.2")
+
+    implementation(project(":core-navigation"))
+    implementation(project(":core-data"))
+    implementation(project(":core-network"))
 }

@@ -84,7 +84,7 @@ class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
         }
 
     override fun onQuizButtonClicked() {
-        provider.getActivities(Activities.QuizActivity).navigate(this)
+        provider.getActivities(Activities.FlashcardsActivity).navigate(this)
     }
 }
 

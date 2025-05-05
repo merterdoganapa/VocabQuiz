@@ -75,5 +75,6 @@ dependencies {
     implementation(project(":feature-splash"))
     implementation(project(":feature-main"))
     implementation(project(":feature-quiz"))
+    implementation(project(":feature-flashcards"))
 
 }
