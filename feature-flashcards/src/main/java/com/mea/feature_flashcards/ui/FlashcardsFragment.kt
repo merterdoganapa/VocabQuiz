@@ -1,15 +1,15 @@
 package com.mea.feature_flashcards.ui
 
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.mea.core_data.base.BaseFragment
 import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.databinding.FragmentFlashcardsBinding
+import com.mea.feature_flashcards.ui.adapter.CardStackAdapter
+import com.mea.feature_flashcards.ui.adapter.Flashcard
 import com.yuyakaido.android.cardstackview.CardStackLayoutManager
 import com.yuyakaido.android.cardstackview.CardStackListener
 import com.yuyakaido.android.cardstackview.CardStackView

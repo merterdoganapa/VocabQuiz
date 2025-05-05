@@ -1,4 +1,4 @@
-package com.mea.feature_flashcards.ui
+package com.mea.feature_flashcards.ui.adapter
 
 import android.view.LayoutInflater
 import android.view.View
