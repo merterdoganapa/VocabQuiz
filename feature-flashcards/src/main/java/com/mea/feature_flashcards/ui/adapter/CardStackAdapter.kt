@@ -4,15 +4,19 @@ import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.Animation
+import android.view.animation.AnimationUtils
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.domain.model.Flashcard
 
-
 class CardStackAdapter(
     private var flashcards: List<Flashcard> = emptyList()
 ) : RecyclerView.Adapter<CardStackAdapter.ViewHolder>() {
+
+    private val flippedStates = mutableMapOf<Int, Boolean>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -24,6 +28,39 @@ class CardStackAdapter(
         holder.word.text = flashcard.word
         holder.translation.text = flashcard.translations["tr"]?.get(0) ?: "No translation available"
         holder.exampleSentence.text = flashcard.exampleSentence ?: "No example sentence available"
+
+        // Reset flip state when binding
+        flippedStates[position] = false
+        holder.frontView.visibility = View.VISIBLE
+        holder.backView.visibility = View.GONE
+
+        // Set click listener for the entire card
+        holder.itemView.setOnClickListener {
+            val isFlipped = flippedStates[position] ?: false
+            if (isFlipped) {
+                flipCard(holder.frontView, holder.backView, false)
+            } else {
+                flipCard(holder.backView, holder.frontView, true)
+            }
+            flippedStates[position] = !isFlipped
+        }
+    }
+
+    private fun flipCard(showView: View, hideView: View, isFlippingToBack: Boolean) {
+        val flipIn = AnimationUtils.loadAnimation(showView.context, R.anim.flip_in)
+        val flipOut = AnimationUtils.loadAnimation(hideView.context, R.anim.flip_out)
+
+        flipOut.setAnimationListener(object : Animation.AnimationListener {
+            override fun onAnimationStart(animation: Animation?) {}
+            override fun onAnimationRepeat(animation: Animation?) {}
+            override fun onAnimationEnd(animation: Animation?) {
+                hideView.visibility = View.GONE
+                showView.visibility = View.VISIBLE
+                showView.startAnimation(flipIn)
+            }
+        })
+
+        hideView.startAnimation(flipOut)
     }
 
     override fun getItemCount(): Int {
@@ -32,13 +69,16 @@ class CardStackAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val word: TextView = view.findViewById(R.id.tvWord)
-        var translation: TextView = view.findViewById(R.id.tvTranslation)
-        var exampleSentence: TextView = view.findViewById(R.id.tvExample)
+        val translation: TextView = view.findViewById(R.id.tvTranslation)
+        val exampleSentence: TextView = view.findViewById(R.id.tvExample)
+        val frontView: LinearLayout = view.findViewById(R.id.frontView)
+        val backView: LinearLayout = view.findViewById(R.id.backView)
     }
 
     @SuppressLint("NotifyDataSetChanged")
     fun updateFlashcards(newFlashcards: List<Flashcard>) {
         flashcards = newFlashcards
+        flippedStates.clear()
         notifyDataSetChanged()
     }
 }
