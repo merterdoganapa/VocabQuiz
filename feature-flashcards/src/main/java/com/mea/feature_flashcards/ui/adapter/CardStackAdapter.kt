@@ -38,15 +38,15 @@ class CardStackAdapter(
         holder.itemView.setOnClickListener {
             val isFlipped = flippedStates[position] ?: false
             if (isFlipped) {
-                flipCard(holder.frontView, holder.backView, false)
+                flipCard(holder.frontView, holder.backView)
             } else {
-                flipCard(holder.backView, holder.frontView, true)
+                flipCard(holder.backView, holder.frontView)
             }
             flippedStates[position] = !isFlipped
         }
     }
 
-    private fun flipCard(showView: View, hideView: View, isFlippingToBack: Boolean) {
+    private fun flipCard(showView: View, hideView: View) {
         val flipIn = AnimationUtils.loadAnimation(showView.context, R.anim.flip_in)
         val flipOut = AnimationUtils.loadAnimation(hideView.context, R.anim.flip_out)
 
