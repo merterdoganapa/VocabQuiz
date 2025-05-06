@@ -4,13 +4,14 @@ import com.google.gson.reflect.TypeToken
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
-import com.mea.feature_flashcards.ui.adapter.Flashcard
+import com.mea.feature_flashcards.data.model.FlashcardDto
+import com.mea.feature_flashcards.domain.model.Flashcard
 import javax.inject.Inject
 
-class GetQuestionsApiResponse : Response<GetFlashcardsResponse>()
+class GetFlashcardsApiResponse : Response<GetFlashcardsResponse>()
 
 data class GetFlashcardsResponse(
-    val flashcards: List<Flashcard>
+    val flashcards: List<FlashcardDto>
 )
 
 class MarkWordsAsLearnedApiResponse : Response<MarkWordsAsLearnedResponse>()
@@ -25,14 +26,14 @@ class FlashcardsRemoteDataSource @Inject constructor(
 
     suspend fun getFlashcards(
         userId: String
-    ): List<Flashcard> {
+    ): List<FlashcardDto> {
         val apiResponse = networkRequestable.request(
             endpoint = "/api/get-random-flashcards",
             method = HttpMethod.POST,
             body = mapOf(
                 "userId" to userId
             ),
-            responseType = object : TypeToken<GetQuestionsApiResponse>() {}
+            responseType = object : TypeToken<GetFlashcardsApiResponse>() {}
         )
 
         return apiResponse.data?.flashcards ?: emptyList()

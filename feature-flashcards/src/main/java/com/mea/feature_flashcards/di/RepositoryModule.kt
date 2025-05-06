@@ -1,11 +1,11 @@
 package com.mea.feature_flashcards.di
 
 import com.mea.core_network.NetworkRequestable
+import com.mea.feature_flashcards.data.repository.FlashcardsRepositoryImpl
 import com.mea.feature_flashcards.data.source.FlashcardsLocalDataSource
 import com.mea.feature_flashcards.data.source.FlashcardsMockDataSource
 import com.mea.feature_flashcards.data.source.FlashcardsRemoteDataSource
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
-import com.mea.feature_quiz.data.repository.FlashcardsRepositoryImpl
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

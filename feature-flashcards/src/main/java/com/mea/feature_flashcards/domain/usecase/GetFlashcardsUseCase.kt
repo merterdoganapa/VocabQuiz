@@ -1,7 +1,7 @@
 package com.mea.feature_flashcards.domain.usecase
 
+import com.mea.feature_flashcards.domain.model.Flashcard
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
-import com.mea.feature_flashcards.ui.adapter.Flashcard
 import javax.inject.Inject
 
 class GetFlashcardsUseCase @Inject constructor(

@@ -1,23 +1,13 @@
 package com.mea.feature_flashcards.ui.adapter
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.mea.feature_flashcards.R
-
-data class Flashcard(
-    val id: Long = counter++,
-    val word: String,
-    val translation: String,
-    val exampleSentence: String?,
-) {
-    companion object {
-        // Counter to generate unique IDs
-        private var counter = 0L
-    }
-}
+import com.mea.feature_flashcards.domain.model.Flashcard
 
 
 class CardStackAdapter(
@@ -34,7 +24,7 @@ class CardStackAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val flashcard = flashcards[position]
         holder.word.text = flashcard.word
-        holder.translation.text = flashcard.translation
+        holder.translation.text = flashcard.translations["tr"]?.get(0) ?: "No translation available"
         holder.exampleSentence.text = flashcard.exampleSentence ?: "No example sentence available"
     }
 
@@ -48,5 +38,11 @@ class CardStackAdapter(
         val word: TextView = view.findViewById(R.id.tvWord)
         var translation: TextView = view.findViewById(R.id.tvTranslation)
         var exampleSentence: TextView = view.findViewById(R.id.tvExample)
+    }
+
+    @SuppressLint("NotifyDataSetChanged")
+    fun updateFlashcards(newFlashcards: List<Flashcard>) {
+        flashcards = newFlashcards
+        notifyDataSetChanged()
     }
 }

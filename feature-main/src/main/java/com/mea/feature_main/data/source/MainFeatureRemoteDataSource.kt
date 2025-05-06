@@ -29,8 +29,9 @@ class MainFeatureRemoteDataSource @Inject constructor(
         )
 
         return apiResponse.data?.words?.map {
-            Word(it.word)
+            Word(it.word,)
         } ?: emptyList()
+
     }
 
     suspend fun saveWords() {

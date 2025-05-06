@@ -1,6 +1,7 @@
 package com.mea.feature_flashcards.domain.repository
 
-import com.mea.feature_flashcards.ui.adapter.Flashcard
+import com.mea.feature_flashcards.data.model.FlashcardDto
+import com.mea.feature_flashcards.domain.model.Flashcard
 
 interface FlashcardsRepository {
     suspend fun getRandomFlashcards(userId: String): List<Flashcard>

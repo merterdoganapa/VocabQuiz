@@ -9,14 +9,15 @@ import com.mea.core_data.base.BaseFragment
 import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.databinding.FragmentFlashcardsBinding
 import com.mea.feature_flashcards.ui.adapter.CardStackAdapter
-import com.mea.feature_flashcards.ui.adapter.Flashcard
 import com.yuyakaido.android.cardstackview.CardStackLayoutManager
 import com.yuyakaido.android.cardstackview.CardStackListener
 import com.yuyakaido.android.cardstackview.CardStackView
 import com.yuyakaido.android.cardstackview.Direction
 import com.yuyakaido.android.cardstackview.StackFrom
 import com.yuyakaido.android.cardstackview.SwipeableMethod
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsViewModel>(),
     CardStackListener {
 
@@ -41,8 +42,15 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         super.onViewCreated(view, savedInstanceState)
         cardStackView = binding.cardStackView
         manager = CardStackLayoutManager(context, this)
-        adapter = CardStackAdapter(createSpots())
+        adapter = CardStackAdapter(emptyList())
         setupCardStackView()
+        observeViewModel()
+    }
+
+    private fun observeViewModel() {
+        viewModel.flashcardsData.observe(viewLifecycleOwner) { flashcardsData ->
+            adapter.updateFlashcards(flashcardsData.flashCards)
+        }
     }
 
     // Called when a card is being dragged
@@ -96,25 +104,5 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
                 supportsChangeAnimations = false
             }
         }
-    }
-
-    // Creates a list of Spot objects to show in the cards
-    private fun createSpots(): List<Flashcard> {
-        val flashcards = ArrayList<Flashcard>()
-        flashcards.add(
-            Flashcard(
-                word = "Example",
-                translation = "Kyoto",
-                exampleSentence = "This is an example sentence."
-            )
-        )
-        flashcards.add(
-            Flashcard(
-                word = "Test",
-                translation = "Test2",
-                exampleSentence = "This is a test sentence."
-            )
-        )
-        return flashcards
     }
 }
