@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
+
         <variable
             name="viewModel"
             type="com.mea.feature_main.ui.HomeViewModel" />
@@ -161,6 +162,18 @@
             android:layout_marginBottom="16dp"
             android:padding="16dp"
             android:text="Learn Today"
+            android:textAllCaps="false"
+            app:icon="@drawable/ic_education"
+            app:layout_constraintBottom_toTopOf="@id/btnStartQuiz" />
+
+        <!-- Learn Today Button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStartQuiz"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:padding="16dp"
+            android:text="Start Quiz"
             android:textAllCaps="false"
             app:icon="@drawable/ic_education"
             app:layout_constraintBottom_toBottomOf="parent" />

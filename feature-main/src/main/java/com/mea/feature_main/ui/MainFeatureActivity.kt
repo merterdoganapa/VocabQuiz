@@ -17,6 +17,7 @@ import javax.inject.Inject
 
 interface MainFeatureActivityListener {
     fun onQuizButtonClicked()
+    fun onLearnButtonClicked()
 }
 
 @AndroidEntryPoint
@@ -84,6 +85,10 @@ class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
         }
 
     override fun onQuizButtonClicked() {
+        provider.getActivities(Activities.QuizActivity).navigate(this)
+    }
+
+    override fun onLearnButtonClicked() {
         provider.getActivities(Activities.FlashcardsActivity).navigate(this)
     }
 }

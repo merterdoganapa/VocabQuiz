@@ -28,6 +28,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     private fun setupClickListeners() {
         binding.btnLearnToday.setOnClickListener {
             (requireActivity() as? MainFeatureActivityListener)
+                ?.onLearnButtonClicked()
+        }
+
+        binding.btnStartQuiz.setOnClickListener {
+            (requireActivity() as? MainFeatureActivityListener)
                 ?.onQuizButtonClicked()
         }
 

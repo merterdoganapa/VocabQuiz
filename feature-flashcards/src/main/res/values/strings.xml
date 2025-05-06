@@ -1,4 +1,5 @@
 <resources>
     <string name="i_know">I know</string>
     <string name="i_dont_know">I don\'t know</string>
+    <string name="flashcards">Flashcards</string>
 </resources>

@@ -2,7 +2,6 @@ package com.mea.feature_flashcards.ui
 
 import android.os.Bundle
 import android.view.View
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.LinearInterpolator
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -52,6 +51,10 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     private fun setupClickListeners() {
+        binding.topAppBar.setNavigationOnClickListener {
+            requireActivity().finish()
+        }
+
         binding.btnKnow.setOnClickListener {
             viewModel.onKnowButtonClicked()
             val setting = SwipeAnimationSetting.Builder()
