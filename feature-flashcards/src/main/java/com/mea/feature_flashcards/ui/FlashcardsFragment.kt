@@ -2,6 +2,7 @@ package com.mea.feature_flashcards.ui
 
 import android.os.Bundle
 import android.view.View
+import android.view.animation.AccelerateInterpolator
 import android.view.animation.LinearInterpolator
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
@@ -13,7 +14,9 @@ import com.yuyakaido.android.cardstackview.CardStackLayoutManager
 import com.yuyakaido.android.cardstackview.CardStackListener
 import com.yuyakaido.android.cardstackview.CardStackView
 import com.yuyakaido.android.cardstackview.Direction
+import com.yuyakaido.android.cardstackview.Duration
 import com.yuyakaido.android.cardstackview.StackFrom
+import com.yuyakaido.android.cardstackview.SwipeAnimationSetting
 import com.yuyakaido.android.cardstackview.SwipeableMethod
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -44,12 +47,41 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         manager = CardStackLayoutManager(context, this)
         adapter = CardStackAdapter(emptyList())
         setupCardStackView()
+        setupClickListeners()
         observeViewModel()
+    }
+
+    private fun setupClickListeners() {
+        binding.btnKnow.setOnClickListener {
+            viewModel.onKnowButtonClicked()
+            val setting = SwipeAnimationSetting.Builder()
+                .setDirection(Direction.Right)
+                .setDuration(Duration.Normal.duration)
+                .setInterpolator(LinearInterpolator())
+                .build()
+            manager.setSwipeAnimationSetting(setting)
+            cardStackView.swipe()
+        }
+
+        binding.btnDontKnow.setOnClickListener {
+            viewModel.onDontKnowButtonClicked()
+            val setting = SwipeAnimationSetting.Builder()
+                .setDirection(Direction.Left)
+                .setDuration(Duration.Normal.duration)
+                .setInterpolator(LinearInterpolator())
+                .build()
+            manager.setSwipeAnimationSetting(setting)
+            cardStackView.swipe()
+        }
     }
 
     private fun observeViewModel() {
         viewModel.flashcardsData.observe(viewLifecycleOwner) { flashcardsData ->
             adapter.updateFlashcards(flashcardsData.flashCards)
+        }
+
+        viewModel.progress.observe(viewLifecycleOwner) { progress ->
+            binding.progressBar.progress = progress
         }
     }
 
@@ -58,11 +90,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
 
     // Called when a card is swiped
     override fun onCardSwiped(direction: Direction) {
-        if (direction == Direction.Right) {
-            //Toast.makeText(this@FlashcardsFragment, "Swiped right", Toast.LENGTH_SHORT).show()
-        } else if (direction == Direction.Left) {
-            //Toast.makeText(this, "Swiped left", Toast.LENGTH_SHORT).show()
-        }
+        viewModel.onCardSwiped(direction)
     }
 
     // Called when a card is rewound
@@ -93,7 +121,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         manager.setDirections(Direction.HORIZONTAL)
         manager.setCanScrollHorizontal(true)
         manager.setCanScrollVertical(false)
-        manager.setSwipeableMethod(SwipeableMethod.Manual)
+        manager.setSwipeableMethod(SwipeableMethod.AutomaticAndManual)
         manager.setOverlayInterpolator(LinearInterpolator())
 
         cardStackView.layoutManager = manager

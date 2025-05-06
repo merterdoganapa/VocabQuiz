@@ -6,6 +6,7 @@ import com.mea.feature_flashcards.domain.model.Flashcard
 
 fun FlashcardDto.toDomain(): Flashcard {
     return Flashcard(
+        id = id,
         word = word,
         translations = translations,
         exampleSentence = example
