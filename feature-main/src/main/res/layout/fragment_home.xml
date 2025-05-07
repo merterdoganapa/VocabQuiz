@@ -45,6 +45,14 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/progressBar" />
 
+        <!-- Weekly Streak Section -->
+        <include
+            layout="@layout/view_weekly_streak"
+            android:id="@+id/includeWeeklyStreak"
+            app:layout_constraintTop_toBottomOf="@id/tvGoalProgress"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
         <!-- Recommended Words Section -->
         <TextView
             android:id="@+id/tvRecommendedTitle"
@@ -55,7 +63,7 @@
             android:textSize="20sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvGoalProgress" />
+            app:layout_constraintTop_toBottomOf="@id/includeWeeklyStreak" />
 
         <!-- Word Cards -->
         <androidx.cardview.widget.CardView

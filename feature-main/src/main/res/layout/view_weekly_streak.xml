@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="#FFF4D1"
+    android:padding="16dp"
+    android:layout_marginTop="24dp"
+    android:layout_marginBottom="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/tvStreakTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="5 günlük kazanma serisi"
+            android:textColor="#B8860B"
+            android:textStyle="bold"
+            android:textSize="20sp" />
+
+        <ImageView
+            android:id="@+id/imgStreakFire"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:src="@drawable/ic_fire"
+            android:contentDescription="Streak Fire" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginTop="12dp">
+
+        <!-- Günler ve daireler -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center">
+            <TextView  android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pz" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day0" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_checked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pzt" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day1" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_checked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="S" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day2" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_checked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ça" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day3" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_unchecked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Pr" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day4" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_unchecked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cu" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day5" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_unchecked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:layout_marginStart="8dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Cts" android:textSize="12sp" android:textColor="#8C7B5A" android:gravity="center" />
+            <ImageView android:id="@+id/day6" android:layout_width="32dp" android:layout_height="32dp" android:src="@drawable/bg_circle_unchecked" android:layout_marginTop="2dp" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout> 
