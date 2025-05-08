@@ -33,12 +33,14 @@ class FlashcardsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            showLoader()
             val flashcards = getFlashcardsUseCase(userManager.getUserData()?.userId ?: "")
             _flashcardsData.value = FlashcardsScreenData(
                 flashCards = flashcards
             )
             _currentFlashcardIndex.value = 0
             _progress.value = 0
+            hideLoader()
         }
     }
 

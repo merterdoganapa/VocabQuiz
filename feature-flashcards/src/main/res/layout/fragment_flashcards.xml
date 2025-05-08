@@ -35,7 +35,7 @@
             android:id="@+id/tvWordProgress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="12/20 words"
+            android:text="-"
             android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
             android:textColor="#444"
             android:layout_marginTop="16dp"
@@ -52,7 +52,7 @@
             android:layout_marginEnd="8dp"
             android:layout_marginTop="4dp"
             android:max="20"
-            android:progress="12"
+            android:progress="0"
             android:progressDrawable="@android:drawable/progress_horizontal"
             app:layout_constraintTop_toBottomOf="@id/tvWordProgress"
             app:layout_constraintStart_toStartOf="parent"
@@ -107,6 +107,24 @@
                 android:textColor="@color/green"
                 app:icon="@drawable/ic_thumb_up" />
         </LinearLayout>
+
+        <!-- Fullscreen Loader -->
+        <FrameLayout
+            android:id="@+id/fullscreenLoader"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#80000000"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

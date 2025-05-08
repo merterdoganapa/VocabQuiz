@@ -87,7 +87,11 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         viewModel.currentFlashcardIndex.observe(viewLifecycleOwner) { current ->
             val total = viewModel.flashcardsData.value?.flashCards?.size ?: 0
             binding.tvWordProgress.text = "${current + 1}/$total words"
-            binding.wordProgressBar.progress = current
+            binding.wordProgressBar.progress = current + 1
+        }
+
+        viewModel.fullscreenLoaderState.observe(viewLifecycleOwner) { show ->
+            binding.fullscreenLoader.visibility = if (show == true) View.VISIBLE else View.GONE
         }
     }
 
