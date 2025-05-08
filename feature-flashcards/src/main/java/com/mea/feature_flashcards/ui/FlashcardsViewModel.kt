@@ -31,7 +31,6 @@ class FlashcardsViewModel @Inject constructor(
 
     private val userResponses = mutableListOf<FlashcardResponse>()
 
-
     init {
         viewModelScope.launch {
             val flashcards = getFlashcardsUseCase(userManager.getUserData()?.userId ?: "")

@@ -81,10 +81,13 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     private fun observeViewModel() {
         viewModel.flashcardsData.observe(viewLifecycleOwner) { flashcardsData ->
             adapter.updateFlashcards(flashcardsData.flashCards)
+            binding.wordProgressBar.max = flashcardsData.flashCards.size
         }
 
-        viewModel.progress.observe(viewLifecycleOwner) { progress ->
-            binding.progressBar.progress = progress
+        viewModel.currentFlashcardIndex.observe(viewLifecycleOwner) { current ->
+            val total = viewModel.flashcardsData.value?.flashCards?.size ?: 0
+            binding.tvWordProgress.text = "${current + 1}/$total words"
+            binding.wordProgressBar.progress = current
         }
     }
 
