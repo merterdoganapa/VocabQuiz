@@ -63,7 +63,7 @@
             android:id="@+id/card_stack_view"
             android:layout_width="0dp"
             android:layout_height="300dp"
-            android:layout_margin="36dp"
+            android:layout_marginVertical="36dp"
             app:layout_constraintBottom_toTopOf="@+id/flashcard_buttons_group"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
