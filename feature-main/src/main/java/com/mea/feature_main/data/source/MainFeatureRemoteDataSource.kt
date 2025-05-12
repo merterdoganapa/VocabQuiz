@@ -5,6 +5,8 @@ import com.mea.core_data.model.word.Word
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
+import com.mea.feature_main.data.model.UpdateUserActivityApiResponse
+import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import javax.inject.Inject
 
 class GetWordsApiResponse : Response<GetWordsResponse>()
@@ -29,20 +31,22 @@ class MainFeatureRemoteDataSource @Inject constructor(
         )
 
         return apiResponse.data?.words?.map {
-            Word(it.word,)
+            Word(it.word)
         } ?: emptyList()
 
     }
 
-    suspend fun saveWords() {
+    suspend fun updateUserActivity(userId: String, loginDate: String): UpdateUserActivityResponse? {
         val apiResponse = networkRequestable.request(
-            endpoint = "/api/mark-word-learned",
+            endpoint = "/api/update-user-activity",
             method = HttpMethod.POST,
             body = mapOf(
-                "wordId" to "asdasdasd555",
-                "userId" to "1231asf2345"
+                "userId" to userId,
+                "loginDate" to loginDate
             ),
-            responseType = object : TypeToken<Any>() {}
+            responseType = object : TypeToken<UpdateUserActivityApiResponse>() {}
         )
+
+        return apiResponse.data
     }
 }

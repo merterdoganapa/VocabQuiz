@@ -1,6 +1,7 @@
 package com.mea.feature_main.data.repository
 
 import com.mea.core_data.model.word.Word
+import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import com.mea.feature_main.data.source.MainFeatureLocalDataSource
 import com.mea.feature_main.data.source.MainFeatureMockDataSource
 import com.mea.feature_main.data.source.MainFeatureRemoteDataSource
@@ -17,4 +18,10 @@ class MainFeatureRepositoryImpl @Inject constructor(
         return mainFeatureRemoteDataSource.getWords()
     }
 
+    override suspend fun updateUserLoginActivity(userId: String, loginDate: String) : UpdateUserActivityResponse? {
+        return mainFeatureRemoteDataSource.updateUserActivity(
+            userId = userId,
+            loginDate = loginDate
+        )
+    }
 }

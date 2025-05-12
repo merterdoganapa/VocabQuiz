@@ -11,3 +11,4 @@ class GetWordsUseCase @Inject constructor(
         return mainFeatureRepository.getWords()
     }
 }
+
