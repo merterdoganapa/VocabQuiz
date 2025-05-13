@@ -23,6 +23,15 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         super.onViewCreated(view, savedInstanceState)
         setupClickListeners()
         updateProgress()
+        observeViewModel()
+    }
+
+    private fun observeViewModel() {
+        viewModel.updateUserActivityResponse.observe(viewLifecycleOwner) { userActivity ->
+            userActivity?.let {
+                binding.weeklyStreakView.setUserActivity(it)
+            }
+        }
     }
 
     private fun setupClickListeners() {
@@ -39,6 +48,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         binding.cardWord1.setOnClickListener {
             // Navigate to word details
         }
+
     }
 
     private fun updateProgress() {

@@ -15,12 +15,51 @@
         android:padding="16dp">
 
         <!-- Weekly Streak Section -->
-        <include
-            layout="@layout/view_weekly_streak"
-            android:id="@+id/includeWeeklyStreak"
-            app:layout_constraintTop_toTopOf="parent"
+        <LinearLayout
+            android:id="@+id/weeklyStreak"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_weekly_streak"
+            android:orientation="vertical"
+            android:padding="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvStreakTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="5 günlük kazanma serisi"
+                    android:textColor="#B8860B"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:id="@+id/imgStreakFire"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:contentDescription="Streak Fire"
+                    android:src="@drawable/ic_fire" />
+            </LinearLayout>
+
+            <com.mea.feature_main.ui.WeeklyStreakView
+                android:id="@+id/weeklyStreakView"
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="8dp"
+                android:paddingHorizontal="5dp" />
+
+        </LinearLayout>
 
         <!-- Recommended Words Section -->
         <TextView
@@ -32,7 +71,7 @@
             android:textSize="20sp"
             android:textStyle="bold"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/includeWeeklyStreak" />
+            app:layout_constraintTop_toBottomOf="@id/weeklyStreak" />
 
         <!-- Word Cards -->
         <androidx.cardview.widget.CardView

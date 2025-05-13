@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.UserManager
 import com.mea.core_data.base.BaseViewModel
@@ -20,10 +22,14 @@ class HomeViewModel @Inject constructor(
     private val userManager: UserManager
 ) : BaseViewModel() {
 
+    private var _updateUserActivityResponse = MutableLiveData<UpdateUserActivityResponse?>()
+    val updateUserActivityResponse: LiveData<UpdateUserActivityResponse?> = _updateUserActivityResponse
+
+
     init {
         viewModelScope.launch {
             val userActivity = updateUserActivity()
-            println(userActivity)
+            _updateUserActivityResponse.value = userActivity
         }
     }
 

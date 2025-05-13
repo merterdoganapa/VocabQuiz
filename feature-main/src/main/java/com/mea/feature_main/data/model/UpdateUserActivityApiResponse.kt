@@ -7,4 +7,5 @@ class UpdateUserActivityApiResponse : Response<UpdateUserActivityResponse>()
 data class UpdateUserActivityResponse(
     val streak: Int,
     val lastLogin: String,
+    val weekActivity: List<Boolean>
 )

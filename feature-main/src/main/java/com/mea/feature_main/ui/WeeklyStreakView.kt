@@ -7,8 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.content.ContextCompat
-import com.mea.feature_main.R
+import com.mea.feature_main.data.model.UpdateUserActivityResponse
 
 class WeeklyStreakView @JvmOverloads constructor(
     context: Context,
@@ -17,7 +16,7 @@ class WeeklyStreakView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val days = listOf("Pz", "Pzt", "S", "Ça", "Pr", "Cu", "Cts")
-    var checked: BooleanArray = BooleanArray(7) { true }
+    var checked: BooleanArray = BooleanArray(7) { false }
         set(value) {
             field = value
             invalidate()
@@ -25,8 +24,13 @@ class WeeklyStreakView @JvmOverloads constructor(
 
     private val circleRadius = 32f
     private val circleSpacing = 36f
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    private val checkedLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#FFD54F")
+        strokeWidth = 8f
+        style = Paint.Style.STROKE
+    }
+    private val uncheckedLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#55C3C3C3")
         strokeWidth = 8f
         style = Paint.Style.STROKE
     }
@@ -67,16 +71,17 @@ class WeeklyStreakView @JvmOverloads constructor(
         val centerY = paddingTop + 80f + circleRadius
         val step = (totalWidth - 2 * circleRadius) / (days.size - 1)
 
-        // Çizgiyi çiz
-        canvas.drawLine(
-            startX,
-            centerY,
-            startX + step * (days.size - 1),
-            centerY,
-            linePaint
-        )
+        for (i in 0 until days.size - 1) {
+            val cx = startX + i * step
+            canvas.drawLine(
+                cx,
+                centerY,
+                cx + step,
+                centerY,
+                if (checked[i] && checked[i + 1]) checkedLinePaint else uncheckedLinePaint
+            )
+        }
 
-        // Daireleri ve gün isimlerini çiz
         for (i in days.indices) {
             val cx = startX + i * step
             val cy = centerY
@@ -94,9 +99,27 @@ class WeeklyStreakView @JvmOverloads constructor(
             // Tik işareti
             if (checked[i]) {
                 val tickSize = circleRadius * 0.8f
-                canvas.drawLine(cx - tickSize/2, cy, cx, cy + tickSize/2, checkPaint)
-                canvas.drawLine(cx, cy + tickSize/2, cx + tickSize/2, cy - tickSize/3, checkPaint)
+                canvas.drawLine(cx - tickSize / 2, cy, cx, cy + tickSize / 2, checkPaint)
+                canvas.drawLine(
+                    cx,
+                    cy + tickSize / 2,
+                    cx + tickSize / 2,
+                    cy - tickSize / 3,
+                    checkPaint
+                )
             }
         }
     }
+
+    fun setUserActivity(updateUserActivity: UpdateUserActivityResponse) {
+        if (updateUserActivity.streak < 0 || updateUserActivity.streak > 7) {
+            throw IllegalArgumentException("Streak must be between 0 and 7")
+        }
+
+        checked = updateUserActivity.weekActivity.toBooleanArray()
+
+        // Redraw the view
+        invalidate()
+    }
+
 } 
