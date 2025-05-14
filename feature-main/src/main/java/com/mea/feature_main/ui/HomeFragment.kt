@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.viewModels
 import com.mea.core_data.base.BaseFragment
+import com.mea.feature_main.R
 import com.mea.feature_main.databinding.FragmentHomeBinding
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -16,7 +17,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         get() = com.mea.feature_main.BR.viewModel
 
     override fun getLayoutRes(): Int {
-        return com.mea.feature_main.R.layout.fragment_home
+        return R.layout.fragment_home
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -30,6 +31,10 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         viewModel.updateUserActivityResponse.observe(viewLifecycleOwner) { userActivity ->
             userActivity?.let {
                 binding.weeklyStreakView.setUserActivity(it)
+                binding.tvStreakTitle.text = getString(
+                    R.string.streak_title,
+                    it.streak
+                )
             }
         }
     }

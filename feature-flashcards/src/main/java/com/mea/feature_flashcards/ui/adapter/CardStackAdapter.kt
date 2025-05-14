@@ -8,6 +8,7 @@ import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.cardview.widget.CardView
 import androidx.recyclerview.widget.RecyclerView
 import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.domain.model.Flashcard
@@ -17,6 +18,13 @@ class CardStackAdapter(
 ) : RecyclerView.Adapter<CardStackAdapter.ViewHolder>() {
 
     private val flippedStates = mutableMapOf<Int, Boolean>()
+    private val bgColors = listOf(
+        R.color.bg_color_1,
+        R.color.bg_color_2,
+        R.color.bg_color_3,
+        R.color.bg_color_4,
+        R.color.bg_color_5,
+    )
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
@@ -25,6 +33,11 @@ class CardStackAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val flashcard = flashcards[position]
+        holder.flashcardView.setCardBackgroundColor(
+            holder.flashcardView.context.getColor(
+                bgColors[position % bgColors.size]
+            )
+        )
         holder.word.text = flashcard.word
         holder.translation.text = flashcard.translations["tr"]?.get(0) ?: "No translation available"
         holder.exampleSentence.text = flashcard.exampleSentence ?: "No example sentence available"
@@ -73,6 +86,7 @@ class CardStackAdapter(
         val exampleSentence: TextView = view.findViewById(R.id.tvExample)
         val frontView: LinearLayout = view.findViewById(R.id.frontView)
         val backView: LinearLayout = view.findViewById(R.id.backView)
+        val flashcardView: CardView = view.findViewById(R.id.flashcardView)
     }
 
     @SuppressLint("NotifyDataSetChanged")

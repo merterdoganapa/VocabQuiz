@@ -43,13 +43,6 @@
                     android:textColor="#B8860B"
                     android:textSize="20sp"
                     android:textStyle="bold" />
-
-                <ImageView
-                    android:id="@+id/imgStreakFire"
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:contentDescription="Streak Fire"
-                    android:src="@drawable/ic_fire" />
             </LinearLayout>
 
             <com.mea.feature_main.ui.WeeklyStreakView
