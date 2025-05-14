@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+    xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
 
@@ -75,32 +74,41 @@
             android:layout_marginTop="8dp"
             android:paddingVertical="8dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvRecommendedTitle"
-            tools:listitem="@layout/item_recommended_word" />
+            app:layout_constraintTop_toBottomOf="@id/tvRecommendedTitle" />
 
-        <!-- Learn Today Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnLearnToday"
+        <LinearLayout
+            android:id="@+id/bottomButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:padding="16dp"
-            android:text="Learn Today"
-            android:textAllCaps="false"
-            app:icon="@drawable/ic_education"
-            app:layout_constraintBottom_toTopOf="@id/btnStartQuiz" />
+            android:orientation="horizontal"
+            android:weightSum="2"
 
-        <!-- Learn Today Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStartQuiz"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:padding="16dp"
-            android:text="Start Quiz"
-            android:textAllCaps="false"
-            app:icon="@drawable/ic_education"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/rvRecommendedWords">
+
+            <!-- Learn Today Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLearnToday"
+                style="@style/HomeBottomButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/learn_today"
+                app:icon="@drawable/ic_learn" />
+
+            <!-- Learn Today Button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStartQuiz"
+                style="@style/HomeBottomButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/start_quiz"
+                app:icon="@drawable/ic_quiz" />
+
+        </LinearLayout>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

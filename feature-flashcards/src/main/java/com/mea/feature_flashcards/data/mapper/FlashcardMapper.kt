@@ -8,6 +8,7 @@ fun FlashcardDto.toDomain(): Flashcard {
     return Flashcard(
         id = id,
         word = word,
-        translations = HashMap(translations.mapValues { it.value.toDomain() }),
+        translations = HashMap(translations.mapValues { it.value.map { v -> v.toDomain() } })
+
     )
 }

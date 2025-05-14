@@ -4,4 +4,13 @@
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
+
+    <style name="HomeBottomButton" parent="Widget.MaterialComponents.Button">,
+        <item name="android:background">@drawable/gradient_button_background</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:layout_margin">8dp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
 </resources> 

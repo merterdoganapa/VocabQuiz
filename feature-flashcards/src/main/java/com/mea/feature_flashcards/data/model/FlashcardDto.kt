@@ -7,5 +7,5 @@ data class FlashcardDto(
     val word: String,
     val partOfSpeech: String?,
     val level: String?,
-    val translations: HashMap<String, WordTranslationDto>
+    val translations: HashMap<String, List<WordTranslationDto>>
 )
