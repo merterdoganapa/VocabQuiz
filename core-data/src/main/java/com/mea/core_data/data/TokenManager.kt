@@ -1,4 +1,4 @@
-package com.mea.core_data
+package com.mea.core_data.data
 
 import android.content.Context
 import androidx.datastore.core.DataStore

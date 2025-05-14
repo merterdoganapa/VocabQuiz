@@ -1,6 +1,6 @@
 package com.mea.feature_main.domain.usecase
 
-import com.mea.core_data.model.word.Word
+import com.mea.core_data.data.model.Word
 import com.mea.feature_main.domain.repository.MainFeatureRepository
 import javax.inject.Inject
 

@@ -40,7 +40,11 @@ class CardStackAdapter(
         )
         holder.word.text = flashcard.word
         holder.translation.text = flashcard.translations["tr"]?.get(0) ?: "No translation available"
-        holder.exampleSentence.text = flashcard.exampleSentence ?: "No example sentence available"
+        flashcard.examples?.let {
+            if (it.isNotEmpty()) {
+                holder.exampleSentence.text = it[0].sentence
+            }
+        }
 
         // Reset flip state when binding
         flippedStates[position] = false

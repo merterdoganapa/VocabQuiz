@@ -1,7 +1,7 @@
 package com.mea.feature_auth.domain.usecase
 
 import com.google.firebase.auth.FirebaseAuth
-import com.mea.core_data.UserData
+import com.mea.core_data.data.UserData
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 

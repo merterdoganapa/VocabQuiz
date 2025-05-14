@@ -1,10 +1,13 @@
 package com.mea.feature_main.data.source
 
 import com.google.gson.reflect.TypeToken
-import com.mea.core_data.model.word.Word
+import com.mea.core_data.data.mapper.toDomain
+import com.mea.core_data.data.model.Word
+import com.mea.core_data.domain.WordDto
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
+import com.mea.feature_main.data.model.RecommendedWordsApiResponse
 import com.mea.feature_main.data.model.UpdateUserActivityApiResponse
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import javax.inject.Inject
@@ -15,9 +18,6 @@ data class GetWordsResponse(
     val words: List<WordDto>
 )
 
-data class WordDto(
-    val word: String
-)
 
 class MainFeatureRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable
@@ -31,7 +31,7 @@ class MainFeatureRemoteDataSource @Inject constructor(
         )
 
         return apiResponse.data?.words?.map {
-            Word(it.word)
+            it.toDomain()
         } ?: emptyList()
 
     }
@@ -48,5 +48,19 @@ class MainFeatureRemoteDataSource @Inject constructor(
         )
 
         return apiResponse.data
+    }
+
+    suspend fun getRecommendedWords(userId: String): List<Word>? {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/get-recommended-words",
+            method = HttpMethod.POST,
+            body = mapOf(
+                "userId" to userId
+            ),
+            responseType = object : TypeToken<RecommendedWordsApiResponse>() {}
+        )
+        return apiResponse.data?.recommended?.map {
+            it.toDomain()
+        }
     }
 }

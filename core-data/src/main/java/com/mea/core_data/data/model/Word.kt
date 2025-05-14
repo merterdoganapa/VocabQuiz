@@ -1,13 +1,14 @@
-package com.mea.core_data.model.word
+package com.mea.core_data.data.model
 
 /**
  * Represents a word from the Oxford 3000 list.
  * This model is used for both flashcards and quizzes.
  */
 data class Word(
+    val id: String,
     val word: String,
-//    val translations: List<Translation>,
-//    val examples: List<Example>,
+    val translations: HashMap<String, List<String>>,
+    val examples: List<Example>,
 //    val partOfSpeech: String,
 //    val level: String,
 //    val isLearned: Boolean,
@@ -18,14 +19,7 @@ data class Word(
 //    val notes: String?
 )
 
-data class Translation(
-    val languageCode: String,
-    val text: String,
-    val notes: String? = null
-)
-
 data class Example(
-    val languageCode: String,
     val sentence: String,
-    val englishTranslation: String
+    val translations: HashMap<String, List<String>>
 )

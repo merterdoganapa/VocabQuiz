@@ -1,4 +1,4 @@
-package com.mea.core_data
+package com.mea.core_data.data
 
 import javax.inject.Inject
 import javax.inject.Singleton

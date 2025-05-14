@@ -3,9 +3,11 @@ package com.mea.feature_main.ui
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.viewModels
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.mea.core_data.base.BaseFragment
 import com.mea.feature_main.R
 import com.mea.feature_main.databinding.FragmentHomeBinding
+import com.mea.feature_main.ui.adapter.RecommendedWordsAdapter
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -20,11 +22,26 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
         return R.layout.fragment_home
     }
 
+    private lateinit var adapter: RecommendedWordsAdapter
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupClickListeners()
         updateProgress()
         observeViewModel()
+    }
+
+    override fun setupUI() {
+        super.setupUI()
+        adapter = RecommendedWordsAdapter()
+        binding.rvRecommendedWords.apply {
+            adapter = this@HomeFragment.adapter
+            layoutManager = LinearLayoutManager(
+                requireContext(),
+                LinearLayoutManager.VERTICAL,
+                false
+            )
+        }
     }
 
     private fun observeViewModel() {
@@ -35,6 +52,12 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
                     R.string.streak_title,
                     it.streak
                 )
+            }
+        }
+
+        viewModel.recommendedWordsResponse.observe(viewLifecycleOwner) { words ->
+            words?.let {
+                adapter.updateWords(it)
             }
         }
     }
@@ -49,11 +72,6 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             (requireActivity() as? MainFeatureActivityListener)
                 ?.onQuizButtonClicked()
         }
-
-        binding.cardWord1.setOnClickListener {
-            // Navigate to word details
-        }
-
     }
 
     private fun updateProgress() {

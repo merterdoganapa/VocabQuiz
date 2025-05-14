@@ -1,6 +1,6 @@
 package com.mea.feature_quiz.data.source
 
-import com.mea.core_data.model.word.Word
+import com.mea.core_data.data.model.Word
 import javax.inject.Inject
 
 class QuizLocalDataSource @Inject constructor() {

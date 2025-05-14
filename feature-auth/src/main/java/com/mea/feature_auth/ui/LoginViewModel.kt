@@ -4,8 +4,8 @@ import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.TokenManager
-import com.mea.core_data.UserManager
+import com.mea.core_data.data.TokenManager
+import com.mea.core_data.data.UserManager
 import com.mea.core_data.base.BaseViewModel
 import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.domain.usecase.CheckUserUseCase

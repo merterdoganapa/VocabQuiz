@@ -1,10 +1,10 @@
 package com.mea.feature_main.data.source
 
-import com.mea.core_data.model.word.Word
+import com.mea.core_data.data.model.Word
 import javax.inject.Inject
 
 class MainFeatureLocalDataSource @Inject constructor() {
-    suspend fun getWords(): List<com.mea.core_data.model.word.Word>? {
+    suspend fun getWords(): List<Word>? {
         return listOf()
     }
 }

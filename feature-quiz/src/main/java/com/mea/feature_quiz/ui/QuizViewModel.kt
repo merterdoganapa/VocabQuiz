@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.UserManager
+import com.mea.core_data.data.UserManager
 import com.mea.core_data.base.BaseViewModel
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.data.source.Question
