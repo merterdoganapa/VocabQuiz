@@ -86,7 +86,7 @@ class QuizViewModel @Inject constructor(
             ),
             questionWord = questions[currentQuestionIndex].questionWord,
             answers = questions[currentQuestionIndex].answers.map {
-                it.translation["tr"]?.firstOrNull() ?: ""
+                it.translation["tr"]?.firstOrNull()?.translation ?: ""
             },
             correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
         )
@@ -100,8 +100,8 @@ class QuizViewModel @Inject constructor(
         val correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
         
         val currentQuestion = questions[currentQuestionIndex]
-        val userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull() ?: ""
-        val correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull() ?: ""
+        val userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull()?.translation ?: ""
+        val correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: ""
         val isCorrect = index == correctAnswerIndex
 
         // Add question attempt
@@ -140,7 +140,7 @@ class QuizViewModel @Inject constructor(
                         questionId = currentQuestion.questionId,
                         questionWord = currentQuestion.questionWord,
                         userAnswer = null,
-                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull() ?: "",
+                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: "",
                         isCorrect = false,
                         isSkipped = true
                     )
@@ -181,7 +181,7 @@ class QuizViewModel @Inject constructor(
                     questionId = currentQuestion.questionId,
                     questionWord = currentQuestion.questionWord,
                     userAnswer = null,
-                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull() ?: "",
+                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: "",
                     isCorrect = false,
                     isSkipped = true
                 )

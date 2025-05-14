@@ -1,6 +1,7 @@
 package com.mea.feature_quiz.data.source
 
 import com.google.gson.reflect.TypeToken
+import com.mea.core_data.data.model.WordTranslation
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
@@ -24,7 +25,7 @@ data class Question(
 data class Answer(
     val id: String,
     val word: String,
-    val translation: HashMap<String, List<String>>,
+    val translation: HashMap<String, List<WordTranslation>>,
 )
 
 class MarkWordsAsLearnedApiResponse : Response<MarkWordsAsLearnedResponse>()
