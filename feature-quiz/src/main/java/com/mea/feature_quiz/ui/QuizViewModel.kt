@@ -4,10 +4,10 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.data.UserManager
 import com.mea.core_data.base.BaseViewModel
+import com.mea.core_data.data.UserManager
 import com.mea.feature_quiz.R
-import com.mea.feature_quiz.data.source.Question
+import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
 import com.mea.feature_quiz.domain.usecase.MarkWordsAsLearnedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -94,14 +94,17 @@ class QuizViewModel @Inject constructor(
 
     fun selectAnswer(index: Int) {
         if (_selectedAnswerIndex.value != null || answeredQuestions.contains(currentQuestionIndex)) return
-        
+
         answeredQuestions.add(currentQuestionIndex)
         _selectedAnswerIndex.value = index
         val correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
-        
+
         val currentQuestion = questions[currentQuestionIndex]
-        val userAnswer = currentQuestion.answers[index].translation["tr"]?.firstOrNull()?.translation ?: ""
-        val correctAnswer = currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: ""
+        val userAnswer =
+            currentQuestion.answers[index].translation["tr"]?.firstOrNull()?.translation ?: ""
+        val correctAnswer =
+            currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
+                ?: ""
         val isCorrect = index == correctAnswerIndex
 
         // Add question attempt
@@ -115,7 +118,7 @@ class QuizViewModel @Inject constructor(
                 isSkipped = false
             )
         )
-        
+
         if (isCorrect) {
             learnedWords.add(currentQuestion.questionId)
         } else {
@@ -140,7 +143,8 @@ class QuizViewModel @Inject constructor(
                         questionId = currentQuestion.questionId,
                         questionWord = currentQuestion.questionWord,
                         userAnswer = null,
-                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: "",
+                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
+                            ?: "",
                         isCorrect = false,
                         isSkipped = true
                     )
@@ -158,7 +162,7 @@ class QuizViewModel @Inject constructor(
         val totalQuestions = questions.size
         val correctAnswers = learnedWords.size
         val accuracy = ((correctAnswers.toFloat() / totalQuestions.toFloat()) * 100).toInt()
-        
+
         _quizResult.value = QuizResult(
             totalQuestions = totalQuestions,
             correctAnswers = correctAnswers,
@@ -181,7 +185,8 @@ class QuizViewModel @Inject constructor(
                     questionId = currentQuestion.questionId,
                     questionWord = currentQuestion.questionWord,
                     userAnswer = null,
-                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation ?: "",
+                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
+                        ?: "",
                     isCorrect = false,
                     isSkipped = true
                 )

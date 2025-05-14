@@ -1,6 +1,6 @@
 package com.mea.feature_quiz.data.repository
 
-import com.mea.feature_quiz.data.source.Question
+import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.data.source.QuizLocalDataSource
 import com.mea.feature_quiz.data.source.QuizMockDataSource
 import com.mea.feature_quiz.data.source.QuizRemoteDataSource

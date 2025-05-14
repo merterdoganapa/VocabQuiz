@@ -1,38 +1,13 @@
 package com.mea.feature_quiz.data.source
 
 import com.google.gson.reflect.TypeToken
-import com.mea.core_data.data.model.WordTranslation
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
-import com.mea.core_network.Response
+import com.mea.feature_quiz.data.model.GetQuestionsApiResponse
+import com.mea.feature_quiz.data.model.MarkWordsAsLearnedApiResponse
+import com.mea.feature_quiz.data.model.Question
 import javax.inject.Inject
 
-class GetQuestionsApiResponse : Response<GetQuestionsResponse>()
-
-data class GetQuestionsResponse(
-    val questions: List<Question>
-)
-
-data class Question(
-    val questionId: String,
-    val questionWord: String,
-    val partOfSpeech: String,
-    val level: String,
-    val answers: List<Answer>,
-    val correctAnswerIndex: Int
-)
-
-data class Answer(
-    val id: String,
-    val word: String,
-    val translation: HashMap<String, List<WordTranslation>>,
-)
-
-class MarkWordsAsLearnedApiResponse : Response<MarkWordsAsLearnedResponse>()
-
-data class MarkWordsAsLearnedResponse(
-    val wordIds: List<String>
-)
 
 class QuizRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable

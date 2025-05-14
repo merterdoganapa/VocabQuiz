@@ -1,6 +1,6 @@
 package com.mea.feature_quiz.domain.repository
 
-import com.mea.feature_quiz.data.source.Question
+import com.mea.feature_quiz.data.model.Question
 
 interface QuizRepository {
     suspend fun getQuestions(userId: String): List<Question>?

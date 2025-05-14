@@ -1,6 +1,6 @@
 package com.mea.feature_quiz.domain.usecase
 
-import com.mea.feature_quiz.data.source.Question
+import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.repository.QuizRepository
 import javax.inject.Inject
 
