@@ -39,8 +39,8 @@ class CardStackAdapter(
             )
         )
         holder.word.text = flashcard.word
-        holder.translation.text = flashcard.translations["tr"]?.get(0) ?: "No translation available"
-        flashcard.examples?.let {
+        holder.translation.text = flashcard.translations["tr"]?.translation ?: "No translation available"
+        flashcard.translations["tr"]?.examples?.let {
             if (it.isNotEmpty()) {
                 holder.exampleSentence.text = it[0].sentence
             }

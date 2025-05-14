@@ -21,9 +21,12 @@ class RecommendedWordsAdapter(
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         val word = words[position]
         holder.word.text = word.word
-        word.examples.firstOrNull()
-            ?.let { example ->
-                holder.exampleSentence.text = example.sentence
+        word.translations
+            .values
+            .firstOrNull()
+            ?.let { translation ->
+                holder.exampleSentence.text = translation.firstOrNull { it.examples.isNotEmpty() }
+                    ?.examples?.get(0)?.sentence
             }
     }
 

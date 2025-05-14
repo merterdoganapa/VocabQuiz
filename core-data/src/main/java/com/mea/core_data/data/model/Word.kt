@@ -7,19 +7,17 @@ package com.mea.core_data.data.model
 data class Word(
     val id: String,
     val word: String,
-    val translations: HashMap<String, List<String>>,
-    val examples: List<Example>,
-//    val partOfSpeech: String,
-//    val level: String,
-//    val isLearned: Boolean,
-//    val pronunciation: String?,
-//    val synonyms: List<String>,
-//    val antonyms: List<String>,
-//    val category: String?,
-//    val notes: String?
+    val level: String,
+    val partOfSpeech: String,
+    val translations: HashMap<String, List<WordTranslation>>,
+)
+
+data class WordTranslation(
+    val translation: String,
+    val examples: List<Example>
 )
 
 data class Example(
     val sentence: String,
-    val translations: HashMap<String, List<String>>
+    val translation: String
 )

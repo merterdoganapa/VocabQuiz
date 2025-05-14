@@ -34,8 +34,8 @@ class HomeViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val userActivity = updateUserActivity()
-            val recommendedWords = getRecommendedWords()
             _updateUserActivityResponse.value = userActivity
+            val recommendedWords = getRecommendedWords()
             _recommendedWordsResponse.value = recommendedWords
         }
     }
