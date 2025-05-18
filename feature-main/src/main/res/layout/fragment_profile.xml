@@ -35,27 +35,16 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:text="Sarah Johnson"
+                android:text="@{viewModel.userData.username}"
                 android:textColor="@color/black"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                app:layout_constraintBottom_toTopOf="@+id/tvUserHandle"
+                app:layout_constraintBottom_toBottomOf="@+id/ivProfile"
                 app:layout_constraintStart_toEndOf="@+id/ivProfile"
                 app:layout_constraintTop_toTopOf="@+id/ivProfile" />
 
-            <TextView
-                android:id="@+id/tvUserHandle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="\@sarahj"
-                android:textColor="@color/gray"
-                android:textSize="14sp"
-                app:layout_constraintBottom_toBottomOf="@+id/ivProfile"
-                app:layout_constraintStart_toStartOf="@+id/tvUsername"
-                app:layout_constraintTop_toBottomOf="@+id/tvUsername" />
-
             <!-- Level Section -->
-            <TextView
+            <!--<TextView
                 android:id="@+id/tvLevel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -89,42 +78,7 @@
                 android:textSize="12sp"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/progressLevel" />
-
-            <!-- Achievements Section -->
-            <LinearLayout
-                android:id="@+id/layoutAchievements"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:orientation="horizontal"
-                android:weightSum="4"
-                app:layout_constraintTop_toBottomOf="@+id/tvXpToNextLevel">
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:src="@drawable/ic_achievement_beginner" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:src="@drawable/ic_achievement_streak" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:src="@drawable/ic_achievement_crown" />
-
-                <ImageView
-                    android:layout_width="0dp"
-                    android:layout_height="48dp"
-                    android:layout_weight="1"
-                    android:src="@drawable/ic_achievement_trophy" />
-
-            </LinearLayout>
+-->
 
             <!-- Menu Items -->
             <LinearLayout
@@ -132,7 +86,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:orientation="vertical"
-                app:layout_constraintTop_toBottomOf="@+id/layoutAchievements">
+                app:layout_constraintTop_toBottomOf="@+id/ivProfile">
 
                 <!-- My Words -->
                 <com.google.android.material.card.MaterialCardView

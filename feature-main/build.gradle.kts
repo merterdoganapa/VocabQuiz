@@ -78,4 +78,6 @@ dependencies {
     implementation(libs.firebase.perf)
     implementation(libs.firebase.app.check)
     implementation(libs.firebase.app.check.debug)
+
+    implementation(libs.glide)
 }
