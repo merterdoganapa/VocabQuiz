@@ -18,6 +18,7 @@ import javax.inject.Inject
 interface MainFeatureActivityListener {
     fun onQuizButtonClicked()
     fun onLearnButtonClicked()
+    fun onLogoutButtonClicked()
 }
 
 @AndroidEntryPoint
@@ -90,6 +91,13 @@ class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
 
     override fun onLearnButtonClicked() {
         provider.getActivities(Activities.FlashcardsActivity).navigate(this)
+    }
+
+    override fun onLogoutButtonClicked() {
+        val bundle = Bundle().apply { putBoolean("isLogout", true) }
+        provider.getActivities(Activities.AuthActivity)
+            .navigate(this, bundle)
+        finish()
     }
 }
 

@@ -15,11 +15,17 @@ import com.mea.feature_auth.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
+private const val ARG_IS_LOGOUT = "isLogout"
+
 @AndroidEntryPoint
 class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     companion object {
-        fun newInstance() = LoginFragment()
+        fun newInstance(isLogout : Boolean) = LoginFragment().apply {
+            arguments = Bundle().apply {
+                putBoolean(ARG_IS_LOGOUT, isLogout)
+            }
+        }
     }
 
     override val bindingVariable: Int
@@ -35,6 +41,18 @@ class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
         super.onViewCreated(view, savedInstanceState)
         setupListeners()
         observeState()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.let {
+            val isLogout = it.getBoolean(ARG_IS_LOGOUT, false)
+            if (isLogout) {
+                viewModel.signOut()
+            } else {
+                viewModel.checkExistingSession()
+            }
+        }
     }
 
     private val signInLauncher = registerForActivityResult(

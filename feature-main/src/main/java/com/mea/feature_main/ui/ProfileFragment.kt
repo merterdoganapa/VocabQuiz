@@ -23,7 +23,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding, ProfileViewModel>()
         get() = com.mea.feature_main.BR.viewModel
 
     override fun getLayoutRes(): Int {
-        return com.mea.feature_main.R.layout.fragment_profile
+        return R.layout.fragment_profile
     }
 
     override val viewModel: ProfileViewModel by viewModels()
@@ -36,6 +36,16 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding, ProfileViewModel>()
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         observeViewModel()
+        setupClickListeners()
+    }
+
+    private fun setupClickListeners() {
+        binding.apply {
+            cardLogout.setOnClickListener {
+                (requireActivity() as? MainFeatureActivityListener)
+                    ?.onLogoutButtonClicked()
+            }
+        }
     }
 
     private fun observeViewModel() {

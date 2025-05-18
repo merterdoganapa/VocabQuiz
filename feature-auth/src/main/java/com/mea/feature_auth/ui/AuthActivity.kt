@@ -42,9 +42,9 @@ class AuthActivity : AppCompatActivity(), AuthListener {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_auth)
-
+        val isLogout = intent.getBooleanExtra("isLogout", false)
         supportFragmentManager.beginTransaction().apply {
-            replace(R.id.flFragment, LoginFragment.newInstance())
+            replace(R.id.flFragment, LoginFragment.newInstance(isLogout = isLogout))
             commit()
         }
     }

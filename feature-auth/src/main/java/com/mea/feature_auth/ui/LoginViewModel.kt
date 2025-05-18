@@ -29,11 +29,7 @@ class LoginViewModel @Inject constructor(
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    init {
-        checkExistingSession()
-    }
-
-    private fun checkExistingSession() {
+    fun checkExistingSession() {
         viewModelScope.launch {
             _uiState.value = LoginUiState.Loading
             try {
@@ -98,6 +94,18 @@ class LoginViewModel @Inject constructor(
                 intent = intent ?: return@launch
             )
             _uiState.value = LoginUiState.Success(signInResult.data?.idToken ?: "")
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            try {
+                googleAuthUiClient.signOut()
+                tokenManager.clearTokens()
+                userManager.clearUserData()
+            } catch (e: Exception) {
+                println(e)
+            }
         }
     }
 

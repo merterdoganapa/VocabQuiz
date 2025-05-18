@@ -126,7 +126,7 @@
                 </com.google.android.material.card.MaterialCardView>
 
                 <!-- Statistics -->
-                <com.google.android.material.card.MaterialCardView
+                <!--<com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardStatistics"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -161,10 +161,10 @@
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
-
-                <!-- Settings -->
+-->
+                <!-- Logout -->
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardSettings"
+                    android:id="@+id/cardLogout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:cardCornerRadius="12dp"
@@ -186,14 +186,10 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="16dp"
                             android:layout_weight="1"
-                            android:text="Settings"
+                            android:text="Logout"
                             android:textColor="@color/black"
                             android:textSize="16sp" />
 
-                        <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
-                            android:src="@drawable/ic_arrow_right" />
                     </LinearLayout>
 
                 </com.google.android.material.card.MaterialCardView>
