@@ -18,6 +18,9 @@
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/material_toolbar"
             style="@style/Widget.MaterialComponents.Toolbar.Primary"
+            android:background="@color/white"
+            android:elevation="4dp"
+            app:titleTextColor="@color/black"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:title="@string/home" />
@@ -32,7 +35,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/appBarLayout" />
+        app:layout_constraintTop_toBottomOf="@+id/appBarLayout" />
 
     <View
         android:id="@+id/divider"

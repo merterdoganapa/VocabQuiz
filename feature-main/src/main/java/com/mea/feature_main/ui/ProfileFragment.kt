@@ -41,7 +41,7 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding, ProfileViewModel>()
 
     private fun setupClickListeners() {
         binding.apply {
-            cardLogout.setOnClickListener {
+            logoutButton.setOnClickListener {
                 (requireActivity() as? MainFeatureActivityListener)
                     ?.onLogoutButtonClicked()
             }
