@@ -41,18 +41,6 @@ class MyWordsFragment : BaseFragment<FragmentMyWordsBinding, MyWordsViewModel>()
         binding.rvWords.apply {
             layoutManager = LinearLayoutManager(requireContext())
             adapter = wordAdapter
-            addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
-                    super.onScrolled(recyclerView, dx, dy)
-                    val layoutManager = recyclerView.layoutManager as LinearLayoutManager
-                    val lastVisibleItem = layoutManager.findLastVisibleItemPosition()
-                    val totalItemCount = layoutManager.itemCount
-
-                    if (lastVisibleItem >= totalItemCount - 5) {
-                        viewModel.loadMoreWords()
-                    }
-                }
-            })
         }
     }
 

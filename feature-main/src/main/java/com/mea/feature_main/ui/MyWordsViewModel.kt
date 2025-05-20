@@ -23,50 +23,19 @@ class MyWordsViewModel @Inject constructor(
     private val _isLoading = MutableLiveData<Boolean>()
     val isLoading: LiveData<Boolean> = _isLoading
 
-    private var currentPage = 0
-    private var isLastPage = false
     private var searchJob: Job? = null
-    private var currentQuery = ""
+    private var allWords: List<Word> = emptyList()
 
     init {
-        loadInitialWords()
+        loadWords()
     }
 
-    private fun loadInitialWords() {
+    private fun loadWords() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                getWordsUseCase.invoke()
-                val result = getWordsUseCase.invoke() ?: emptyList()
-                _words.value = result
-                currentPage = 0
-                isLastPage = result.size < PAGE_SIZE
-            } catch (e: Exception) {
-                // Handle error
-            } finally {
-                _isLoading.value = false
-            }
-        }
-    }
-
-    fun loadMoreWords() {
-        if (_isLoading.value == true || isLastPage) return
-
-        viewModelScope.launch {
-            _isLoading.value = true
-            try {
-                val nextPage = currentPage + 1
-                //val result = wordRepository.getWords(nextPage, PAGE_SIZE)
-                val result = getWordsUseCase.invoke() ?: emptyList()
-
-                if (result.isEmpty()) {
-                    isLastPage = true
-                } else {
-                    val currentList = _words.value?.toMutableList() ?: mutableListOf()
-                    currentList.addAll(result)
-                    _words.value = currentList
-                    currentPage = nextPage
-                }
+                allWords = getWordsUseCase.invoke() ?: emptyList()
+                _words.value = allWords
             } catch (e: Exception) {
                 // Handle error
             } finally {
@@ -77,18 +46,19 @@ class MyWordsViewModel @Inject constructor(
 
     fun searchWords(query: String) {
         searchJob?.cancel()
-        currentQuery = query
 
         searchJob = viewModelScope.launch {
             delay(300) // Debounce search
             _isLoading.value = true
             try {
                 if (query.isEmpty()) {
-                    loadInitialWords()
+                    _words.value = allWords
                 } else {
-                    //val result = wordRepository.searchWords(query)
-                    val result = getWordsUseCase.invoke() ?: emptyList()
-                    _words.value = result
+                    val filteredList = allWords.filter { word ->
+                        word.word.contains(query, ignoreCase = true)
+//                                || word.meaning.contains(query, ignoreCase = true)
+                    }
+                    _words.value = filteredList
                 }
             } catch (e: Exception) {
                 // Handle error
@@ -96,9 +66,5 @@ class MyWordsViewModel @Inject constructor(
                 _isLoading.value = false
             }
         }
-    }
-
-    companion object {
-        private const val PAGE_SIZE = 20
     }
 } 
