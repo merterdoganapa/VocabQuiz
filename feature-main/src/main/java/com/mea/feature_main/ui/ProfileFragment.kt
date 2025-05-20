@@ -45,7 +45,18 @@ class ProfileFragment : BaseFragment<FragmentProfileBinding, ProfileViewModel>()
                 (requireActivity() as? MainFeatureActivityListener)
                     ?.onLogoutButtonClicked()
             }
+            
+            myWordsButton.setOnClickListener {
+                navigateToMyWords()
+            }
         }
+    }
+
+    private fun navigateToMyWords() {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.flFragment, MyWordsFragment.newInstance())
+            .addToBackStack(null)
+            .commit()
     }
 
     private fun observeViewModel() {
