@@ -7,16 +7,14 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.mea.core_data.base.BaseActivity
 import com.mea.core_navigation.Navigator
 import com.mea.feature_flashcards.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
-@AndroidEntryPoint
-class FlashcardsActivity : AppCompatActivity() {
 
-    @Inject
-    lateinit var provider: Navigator.Provider
+class FlashcardsActivity : BaseActivity() {
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -31,11 +29,6 @@ class FlashcardsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_flashcards)
-//        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-//            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
-//            insets
-//        }
         supportFragmentManager.beginTransaction().apply {
             replace(R.id.flFragment, FlashcardsFragment.newInstance())
             commit()

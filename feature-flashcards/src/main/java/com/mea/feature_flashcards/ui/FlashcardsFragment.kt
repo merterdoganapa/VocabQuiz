@@ -51,9 +51,9 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     private fun setupClickListeners() {
-        binding.topAppBar.setNavigationOnClickListener {
-            requireActivity().finish()
-        }
+//        binding.topAppBar.setNavigationOnClickListener {
+//            requireActivity().finish()
+//        }
 
         binding.btnKnow.setOnClickListener {
             viewModel.onKnowButtonClicked()

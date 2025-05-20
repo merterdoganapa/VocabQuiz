@@ -70,4 +70,5 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(project(":core-network"))
+    implementation(project(":core-navigation"))
 }

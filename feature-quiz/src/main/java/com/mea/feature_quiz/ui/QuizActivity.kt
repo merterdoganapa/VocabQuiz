@@ -4,16 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import com.mea.core_data.base.BaseActivity
 import com.mea.core_navigation.Navigator
 import com.mea.feature_quiz.R
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class QuizActivity : AppCompatActivity() {
-
-    @Inject
-    lateinit var provider: Navigator.Provider
+class QuizActivity : BaseActivity() {
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
