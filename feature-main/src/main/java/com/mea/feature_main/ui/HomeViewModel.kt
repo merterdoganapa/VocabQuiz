@@ -24,6 +24,9 @@ class HomeViewModel @Inject constructor(
     private val userManager: UserManager
 ) : BaseViewModel() {
 
+    private val _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+
     private var _updateUserActivityResponse = MutableLiveData<UpdateUserActivityResponse?>()
     val updateUserActivityResponse: LiveData<UpdateUserActivityResponse?> =
         _updateUserActivityResponse
@@ -32,11 +35,20 @@ class HomeViewModel @Inject constructor(
     val recommendedWordsResponse: LiveData<List<Word>?> = _recommendedWordsResponse
 
     init {
+        loadData()
+    }
+
+    private fun loadData() {
         viewModelScope.launch {
-            val userActivity = updateUserActivity()
-            _updateUserActivityResponse.value = userActivity
-            val recommendedWords = getRecommendedWords()
-            _recommendedWordsResponse.value = recommendedWords
+            _isLoading.value = true
+            try {
+                val userActivity = updateUserActivity()
+                _updateUserActivityResponse.value = userActivity
+                val recommendedWords = getRecommendedWords()
+                _recommendedWordsResponse.value = recommendedWords
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 

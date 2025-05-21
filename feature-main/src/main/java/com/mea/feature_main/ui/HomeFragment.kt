@@ -45,6 +45,11 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
     }
 
     private fun observeViewModel() {
+        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            binding.loadingContainer.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.contentContainer.visibility = if (isLoading) View.GONE else View.VISIBLE
+        }
+
         viewModel.updateUserActivityResponse.observe(viewLifecycleOwner) { userActivity ->
             userActivity?.let {
                 binding.weeklyStreakView.setUserActivity(it)

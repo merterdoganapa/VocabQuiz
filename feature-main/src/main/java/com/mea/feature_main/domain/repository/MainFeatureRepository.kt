@@ -5,6 +5,7 @@ import com.mea.feature_main.data.model.UpdateUserActivityResponse
 
 interface MainFeatureRepository {
     suspend fun getWords(): List<Word>?
+    suspend fun getMyWords(userId: String): List<Word>?
     suspend fun updateUserLoginActivity(
         userId: String,
         loginDate: String

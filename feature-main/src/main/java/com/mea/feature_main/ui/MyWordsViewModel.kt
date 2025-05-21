@@ -4,8 +4,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.base.BaseViewModel
+import com.mea.core_data.data.UserManager
 import com.mea.core_data.data.model.Word
-import com.mea.feature_main.domain.usecase.GetWordsUseCase
+import com.mea.feature_main.domain.usecase.GetMyWordsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,7 +15,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MyWordsViewModel @Inject constructor(
-    private val getWordsUseCase: GetWordsUseCase,
+    private val getMyWordsUseCase: GetMyWordsUseCase,
+    private val userManager: UserManager
 ) : BaseViewModel() {
 
     private val _words = MutableLiveData<List<Word>>()
@@ -34,7 +36,7 @@ class MyWordsViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                allWords = getWordsUseCase.invoke() ?: emptyList()
+                allWords = getMyWordsUseCase.invoke(userManager.getUserData()?.userId ?: "") ?: emptyList()
                 _words.value = allWords
             } catch (e: Exception) {
                 // Handle error

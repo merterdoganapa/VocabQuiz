@@ -1,6 +1,7 @@
 package com.mea.feature_main.domain.di
 
 import com.mea.feature_main.domain.repository.MainFeatureRepository
+import com.mea.feature_main.domain.usecase.GetMyWordsUseCase
 import com.mea.feature_main.domain.usecase.GetRecommendedWordsUseCase
 import com.mea.feature_main.domain.usecase.GetWordsUseCase
 import com.mea.feature_main.domain.usecase.UpdateUserActivityUseCase
@@ -20,6 +21,14 @@ object UseCaseModule {
         repository: MainFeatureRepository
     ): GetWordsUseCase {
         return GetWordsUseCase(repository)
+    }
+
+    @Provides
+    @Singleton
+    fun provideGetMyWordsUseCase(
+        repository: MainFeatureRepository
+    ): GetMyWordsUseCase {
+        return GetMyWordsUseCase(repository)
     }
 
     @Provides

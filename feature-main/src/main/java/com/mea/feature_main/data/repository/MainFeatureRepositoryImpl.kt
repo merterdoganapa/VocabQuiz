@@ -1,7 +1,6 @@
 package com.mea.feature_main.data.repository
 
 import com.mea.core_data.data.model.Word
-import com.mea.feature_main.data.model.RecommendedWords
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import com.mea.feature_main.data.source.MainFeatureLocalDataSource
 import com.mea.feature_main.data.source.MainFeatureMockDataSource
@@ -17,6 +16,10 @@ class MainFeatureRepositoryImpl @Inject constructor(
 
     override suspend fun getWords(): List<Word> {
         return mainFeatureRemoteDataSource.getWords()
+    }
+
+    override suspend fun getMyWords(userId: String): List<Word> {
+        return mainFeatureRemoteDataSource.getMyWords(userId)
     }
 
     override suspend fun updateUserLoginActivity(

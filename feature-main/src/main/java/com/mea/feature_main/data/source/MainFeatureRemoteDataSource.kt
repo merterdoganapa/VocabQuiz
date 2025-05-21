@@ -36,6 +36,21 @@ class MainFeatureRemoteDataSource @Inject constructor(
 
     }
 
+    suspend fun getMyWords(userId: String): List<Word> {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/get-my-words",
+            method = HttpMethod.GET,
+            body = mapOf(
+                "userId" to userId
+            ),
+            responseType = object : TypeToken<GetWordsApiResponse>() {}
+        )
+
+        return apiResponse.data?.words?.map {
+            it.toDomain()
+        } ?: emptyList()
+    }
+
     suspend fun updateUserActivity(userId: String, loginDate: String): UpdateUserActivityResponse? {
         val apiResponse = networkRequestable.request(
             endpoint = "/api/update-user-activity",
