@@ -29,7 +29,13 @@ class FlashcardsViewModel @Inject constructor(
     private var _progress = MutableLiveData<Int>()
     val progress: LiveData<Int> = _progress
 
-    private val userResponses = mutableListOf<FlashcardResponse>()
+    private var _userResponses = MutableLiveData<List<FlashcardResponse>>()
+    val userResponses: LiveData<List<FlashcardResponse>> = _userResponses
+
+    private var _navigateToResult = MutableLiveData<Boolean>()
+    val navigateToResult: LiveData<Boolean> = _navigateToResult
+
+    private val responses = mutableListOf<FlashcardResponse>()
 
     init {
         viewModelScope.launch {
@@ -88,7 +94,9 @@ class FlashcardsViewModel @Inject constructor(
     }
 
     private fun handleResponse(flashcardResponse: FlashcardResponse) {
-        userResponses.add(flashcardResponse)
+        responses.add(flashcardResponse)
+        _userResponses.value = responses.toList()
+        
         val currentData = _flashcardsData.value ?: return
         val nextIndex = (_currentFlashcardIndex.value ?: 0) + 1
 
@@ -100,8 +108,8 @@ class FlashcardsViewModel @Inject constructor(
         if (nextIndex < currentData.flashCards.size) {
             _currentFlashcardIndex.value = nextIndex
         } else {
-            // All cards completed, mark words as learned
-            val learnedWordIds = userResponses
+            // All cards completed, mark words as learned and navigate to result
+            val learnedWordIds = responses
                 .filter { it.response == Response.Know }
                 .map { it.flashcard.id }
 
@@ -110,8 +118,13 @@ class FlashcardsViewModel @Inject constructor(
                     userId = userManager.getUserData()?.userId ?: "",
                     wordIds = learnedWordIds
                 )
+                _navigateToResult.value = true
             }
         }
+    }
+
+    fun onNavigatedToResult() {
+        _navigateToResult.value = false
     }
 }
 

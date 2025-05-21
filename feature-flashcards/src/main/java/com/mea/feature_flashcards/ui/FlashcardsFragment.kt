@@ -3,6 +3,7 @@ package com.mea.feature_flashcards.ui
 import android.os.Bundle
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.mea.core_data.base.BaseFragment
@@ -38,7 +39,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         return R.layout.fragment_flashcards
     }
 
-    override val viewModel: FlashcardsViewModel by viewModels()
+    override val viewModel: FlashcardsViewModel by activityViewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -93,6 +94,19 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         viewModel.fullscreenLoaderState.observe(viewLifecycleOwner) { show ->
             binding.fullscreenLoader.visibility = if (show == true) View.VISIBLE else View.GONE
         }
+
+        viewModel.navigateToResult.observe(viewLifecycleOwner) { shouldNavigate ->
+            if (shouldNavigate) {
+                navigateToResult()
+                viewModel.onNavigatedToResult()
+            }
+        }
+    }
+
+    private fun navigateToResult() {
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.flFragment, FlashcardsResultFragment.newInstance())
+            .commit()
     }
 
     // Called when a card is being dragged
