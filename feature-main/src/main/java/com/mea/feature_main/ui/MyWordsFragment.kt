@@ -3,12 +3,12 @@ package com.mea.feature_main.ui
 import android.os.Bundle
 import android.view.View
 import androidx.core.widget.addTextChangedListener
-import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.mea.core_data.base.BaseFragment
 import com.mea.feature_main.R
 import com.mea.feature_main.databinding.FragmentMyWordsBinding
+import com.mea.feature_main.ui.adapter.WordAdapter
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

@@ -1,4 +1,4 @@
-package com.mea.feature_main.ui
+package com.mea.feature_main.ui.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -30,8 +30,8 @@ class WordAdapter : ListAdapter<Word, WordAdapter.WordViewHolder>(WordDiffCallba
         fun bind(word: Word) {
             binding.apply {
                 tvWord.text = word.word
-                tvMeaning.text = word.word
-                tvExample.text = word.word
+                tvMeaning.text = word.translations["tr"]?.get(0)?.translation ?: "No translation available"
+                tvExample.text = word.translations["tr"]?.get(0)?.examples?.get(0)?.sentence ?: "No example available"
             }
         }
     }

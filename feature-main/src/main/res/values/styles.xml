@@ -5,12 +5,13 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <style name="HomeBottomButton" parent="Widget.MaterialComponents.Button">,
-        <item name="android:background">@drawable/gradient_button_background</item>
+    <style name="HomeBottomButton" parent="Widget.MaterialComponents.Button">
+        <item name="android:backgroundTint">@color/primary</item>
         <item name="android:textColor">#FFFFFF</item>
         <item name="android:padding">16dp</item>
         <item name="android:textSize">12sp</item>
         <item name="android:layout_margin">8dp</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="cornerRadius">12dp</item>
     </style>
 </resources> 

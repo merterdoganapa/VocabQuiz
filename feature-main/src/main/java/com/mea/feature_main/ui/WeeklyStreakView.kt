@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.View
+import com.mea.feature_main.R
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 
 class WeeklyStreakView @JvmOverloads constructor(
@@ -15,7 +16,15 @@ class WeeklyStreakView @JvmOverloads constructor(
     defStyleAttr: Int = 0
 ) : View(context, attrs, defStyleAttr) {
 
-    private val days = listOf("Pz", "Pzt", "S", "Ça", "Pr", "Cu", "Cts")
+    private val days = listOf(
+        context.getString(com.mea.core_data.R.string.sun),
+        context.getString(com.mea.core_data.R.string.mon),
+        context.getString(com.mea.core_data.R.string.tue),
+        context.getString(com.mea.core_data.R.string.wed),
+        context.getString(com.mea.core_data.R.string.thu),
+        context.getString(com.mea.core_data.R.string.fri),
+        context.getString(com.mea.core_data.R.string.sat)
+    )
     var checked: BooleanArray = BooleanArray(7) { false }
         set(value) {
             field = value
