@@ -15,22 +15,24 @@
         android:layout_height="match_parent"
         android:background="@color/background">
 
+        <!-- Top App Bar -->
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/topAppBar"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:elevation="0dp">
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_height="wrap_content">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/material_toolbar"
-                android:layout_width="match_parent"
                 style="@style/Widget.MaterialComponents.Toolbar.Primary"
-                android:elevation="4dp"
-                android:layout_height="?attr/actionBarSize"
-                app:title="@string/quiz"
                 android:background="@color/white"
-                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
-                app:titleTextColor="@color/black" />
+                android:elevation="4dp"
+                app:titleTextColor="@color/black"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:title="@string/quiz" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
