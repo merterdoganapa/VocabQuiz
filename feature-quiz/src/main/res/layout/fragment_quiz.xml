@@ -10,166 +10,178 @@
             type="com.mea.feature_quiz.ui.QuizViewModel" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@color/background">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/topAppBar"
             android:layout_width="match_parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            app:elevation="0dp">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/material_toolbar"
-                style="@style/Widget.MaterialComponents.Toolbar.Primary"
-                android:background="@color/white"
-                android:elevation="4dp"
-                app:titleTextColor="@color/black"
                 android:layout_width="match_parent"
+                style="@style/Widget.MaterialComponents.Toolbar.Primary"
+                android:elevation="4dp"
                 android:layout_height="?attr/actionBarSize"
-                app:title="@string/quiz" />
+                app:title="@string/quiz"
+                android:background="@color/white"
+                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+                app:titleTextColor="@color/black" />
 
         </com.google.android.material.appbar.AppBarLayout>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
-            android:layout_height="0dp"
-            app:layout_constraintTop_toBottomOf="@+id/topAppBar"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:padding="16dp">
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-            <TextView
-                android:id="@+id/tvQuestionCounter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@{viewModel.questionData.questionIndexInfo}"
-                android:textSize="16sp"
-                tools:text="Question 3 of 10"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <TextView
-                android:visibility="invisible"
-                android:id="@+id/tvPoints"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="30 Points"
-                android:textSize="16sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="@+id/tvQuestionCounter" />
-
-            <View
-                android:id="@+id/divider"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="8dp"
-                android:background="#E0E0E0"
-                app:layout_constraintTop_toBottomOf="@+id/tvQuestionCounter" />
-
-            <TextView
-                android:id="@+id/tvQuestion"
-                tools:text="English word"
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:text="@{viewModel.questionData.questionWord}"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                app:layout_constraintTop_toBottomOf="@id/divider" />
+                android:padding="16dp">
 
-            <TextView
-                android:id="@+id/tvInstructions"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Choose the correct answer from the options below"
-                android:textColor="#757575"
-                android:textSize="14sp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/tvQuestion" />
-
-            <RadioGroup
-                android:id="@+id/radioGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                app:layout_constraintTop_toBottomOf="@+id/tvInstructions">
-
-                <RadioButton
-                    android:id="@+id/rbOption1"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/questionCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:background="@android:color/white"
-                    android:elevation="2dp"
-                    android:padding="16dp"
-                    tools:text="Answer 1"
-                    android:text="@{viewModel.questionData.answers.get(0)}" />
+                    android:layout_marginTop="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardUseCompatPadding="true"
+                    app:cardElevation="4dp"
+                    app:layout_constraintTop_toTopOf="parent">
 
-                <RadioButton
-                    android:id="@+id/rbOption2"
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/tvQuestionCounter"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{viewModel.questionData.questionIndexInfo}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="@color/on_surface_variant"
+                            tools:text="Question 3 of 10" />
+
+                        <TextView
+                            android:id="@+id/tvQuestion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:text="@{viewModel.questionData.questionWord}"
+                            android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+                            android:textColor="@color/on_surface"
+                            tools:text="English word" />
+
+                        <TextView
+                            android:id="@+id/tvInstructions"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:text="Choose the correct answer from the options below"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="@color/on_surface_variant" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/optionsCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:background="@android:color/white"
-                    android:elevation="2dp"
-                    android:padding="16dp"
-                    tools:text="Answer 2"
-                    android:text="@{viewModel.questionData.answers.get(1)}" />
+                    android:layout_marginTop="16dp"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="4dp"
+                    app:cardUseCompatPadding="true"
+                    app:layout_constraintTop_toBottomOf="@id/questionCard">
 
-                <RadioButton
-                    android:id="@+id/rbOption3"
+                    <RadioGroup
+                        android:id="@+id/radioGroup"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp">
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbOption1"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/radio_button_background"
+                            android:padding="16dp"
+                            android:text="@{viewModel.questionData.answers.get(0)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                            tools:text="Answer 1" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbOption2"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/radio_button_background"
+                            android:padding="16dp"
+                            android:text="@{viewModel.questionData.answers.get(1)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                            tools:text="Answer 2" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbOption3"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="8dp"
+                            android:background="@drawable/radio_button_background"
+                            android:padding="16dp"
+                            android:text="@{viewModel.questionData.answers.get(2)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                            tools:text="Answer 3" />
+
+                        <com.google.android.material.radiobutton.MaterialRadioButton
+                            android:id="@+id/rbOption4"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/radio_button_background"
+                            android:padding="16dp"
+                            android:text="@{viewModel.questionData.answers.get(3)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                            tools:text="Answer 4" />
+
+                    </RadioGroup>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnNextQuestion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="16dp"
-                    android:background="@android:color/white"
-                    android:elevation="2dp"
+                    android:layout_marginTop="24dp"
                     android:padding="16dp"
-                    tools:text="Answer 3"
-                    android:text="@{viewModel.questionData.answers.get(2)}" />
+                    android:text="@string/next_question"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    app:cornerRadius="12dp"
+                    app:layout_constraintTop_toBottomOf="@id/optionsCard" />
 
-                <RadioButton
-                    android:id="@+id/rbOption4"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCompleteQuiz"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@android:color/white"
-                    android:elevation="2dp"
+                    android:layout_marginTop="24dp"
                     android:padding="16dp"
-                    tools:text="Answer 4"
-                    android:text="@{viewModel.questionData.answers.get(3)}" />
+                    android:text="@string/complete_quiz"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                    android:visibility="gone"
+                    app:cornerRadius="12dp"
+                    app:layout_constraintTop_toBottomOf="@id/optionsCard" />
 
-            </RadioGroup>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
-            <Button
-                android:id="@+id/btnNextQuestion"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/next_question"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/radioGroup" />
+        </androidx.core.widget.NestedScrollView>
 
-            <Button
-                android:id="@+id/btnCompleteQuiz"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/complete_quiz"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/radioGroup" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
 </layout>

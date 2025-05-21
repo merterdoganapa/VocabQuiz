@@ -160,7 +160,6 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
         viewModel.onQuizCompleted()
         parentFragmentManager.beginTransaction()
             .replace(R.id.flFragment, QuizResultFragment.newInstance())
-            .addToBackStack(null)
             .commit()
     }
 }
