@@ -8,4 +8,10 @@
     <string name="flashcards_score_text">You knew %1$d out of %2$d words</string>
     <string name="known">Known</string>
     <string name="need_practice">Need Practice</string>
+    
+    <!-- Motivational Messages -->
+    <string name="motivation_excellent">Excellent Work!</string>
+    <string name="motivation_good">Great Effort!</string>
+    <string name="motivation_keep_going">Keep Going!</string>
+    <string name="words_review">Words Review</string>
 </resources>

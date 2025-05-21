@@ -13,5 +13,7 @@
     <color name="bg_color_2">#DBFFD6</color>">
     <color name="bg_color_3">#AFEEEE</color>">
     <color name="bg_color_4">#FFE4E1</color>">
-    <color name="bg_color_5">#FFFACD</color>">
+    <color name="bg_color_5">#FFFACD</color>
+    <color name="red">#F44336</color>
+    <color name="green" />">
 </resources>

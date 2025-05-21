@@ -14,6 +14,9 @@ import dagger.hilt.android.AndroidEntryPoint
 class FlashcardsResultFragment : BaseFragment<FragmentFlashcardsResultBinding, FlashcardsViewModel>() {
 
     companion object {
+        private const val EXCELLENT_THRESHOLD = 0.8f // 80% and above
+        private const val GOOD_THRESHOLD = 0.5f // 50% and above
+
         fun newInstance() = FlashcardsResultFragment()
     }
 
@@ -60,6 +63,18 @@ class FlashcardsResultFragment : BaseFragment<FragmentFlashcardsResultBinding, F
                 knownWords,
                 totalWords
             )
+
+            // Calculate performance percentage
+            val performancePercentage = if (totalWords > 0) {
+                knownWords.toFloat() / totalWords
+            } else 0f
+
+            // Set motivational message based on performance
+            binding.tvGreatEffort.text = when {
+                performancePercentage >= EXCELLENT_THRESHOLD -> getString(R.string.motivation_excellent)
+                performancePercentage >= GOOD_THRESHOLD -> getString(R.string.motivation_good)
+                else -> getString(R.string.motivation_keep_going)
+            }
 
             wordReviewAdapter.submitList(responses)
         }
