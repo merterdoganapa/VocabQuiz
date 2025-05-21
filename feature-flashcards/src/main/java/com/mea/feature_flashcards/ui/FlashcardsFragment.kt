@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.mea.core_data.base.BaseFragment
 import com.mea.feature_flashcards.R
@@ -52,12 +51,8 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     private fun setupClickListeners() {
-//        binding.topAppBar.setNavigationOnClickListener {
-//            requireActivity().finish()
-//        }
-
         binding.btnKnow.setOnClickListener {
-            viewModel.onKnowButtonClicked()
+            //viewModel.onKnowButtonClicked()
             val setting = SwipeAnimationSetting.Builder()
                 .setDirection(Direction.Right)
                 .setDuration(Duration.Normal.duration)
@@ -68,7 +63,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         }
 
         binding.btnDontKnow.setOnClickListener {
-            viewModel.onDontKnowButtonClicked()
+            //viewModel.onDontKnowButtonClicked()
             val setting = SwipeAnimationSetting.Builder()
                 .setDirection(Direction.Left)
                 .setDuration(Duration.Normal.duration)
