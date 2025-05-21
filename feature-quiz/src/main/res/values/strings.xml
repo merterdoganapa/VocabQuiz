@@ -16,4 +16,9 @@
     <string name="incorrect">Incorrect</string>
     <string name="questions_review">Questions Review</string>
     <string name="quiz">Quiz</string>
+    
+    <!-- Motivational Messages -->
+    <string name="motivation_excellent">Excellent Work!</string>
+    <string name="motivation_good">Great Effort!</string>
+    <string name="motivation_keep_going">Keep Going!</string>
 </resources>

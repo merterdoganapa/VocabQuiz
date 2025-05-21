@@ -14,6 +14,9 @@ import dagger.hilt.android.AndroidEntryPoint
 class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel>() {
 
     companion object {
+        private const val EXCELLENT_THRESHOLD = 0.8f // 80% and above
+        private const val GOOD_THRESHOLD = 0.5f // 50% and above
+
         fun newInstance() = QuizResultFragment()
     }
 
@@ -61,6 +64,18 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
                     result.correctAnswers,
                     result.totalQuestions
                 )
+
+                // Calculate performance percentage
+                val performancePercentage = if (result.totalQuestions > 0) {
+                    result.correctAnswers.toFloat() / result.totalQuestions
+                } else 0f
+
+                // Set motivational message based on performance
+                tvGreatEffort.text = when {
+                    performancePercentage >= EXCELLENT_THRESHOLD -> getString(R.string.motivation_excellent)
+                    performancePercentage >= GOOD_THRESHOLD -> getString(R.string.motivation_good)
+                    else -> getString(R.string.motivation_keep_going)
+                }
             }
 
             // Update review section visibility
