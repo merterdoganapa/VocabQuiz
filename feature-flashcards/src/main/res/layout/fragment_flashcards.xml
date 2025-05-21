@@ -50,17 +50,17 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/wordProgressBar"
-            style="@android:style/Widget.ProgressBar.Horizontal"
             android:layout_width="0dp"
-            android:layout_height="6dp"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="8dp"
-            android:layout_marginTop="4dp"
-            android:max="20"
-            android:progress="0"
-            android:progressDrawable="@android:drawable/progress_horizontal"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            app:trackCornerRadius="8dp"
+            app:trackThickness="8dp"
+            app:indicatorColor="@color/primary"
+            app:trackColor="@color/primary_light"
             app:layout_constraintTop_toBottomOf="@id/tvWordProgress"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
@@ -80,9 +80,10 @@
         <!-- Flashcard Action Buttons -->
         <LinearLayout
             android:id="@+id/flashcard_buttons_group"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
             android:layout_marginBottom="32dp"
             android:gravity="center"
             android:orientation="horizontal"
@@ -94,25 +95,40 @@
             <!-- I don't know button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_dont_know"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginEnd="16dp"
-                android:iconTint="@color/red"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/white"
                 android:text="@string/i_dont_know"
                 android:textColor="@color/red"
-                app:icon="@drawable/ic_thumb_down" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/red"
+                app:strokeWidth="1dp"
+                app:icon="@drawable/ic_thumb_down"
+                app:iconTint="@color/red"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
 
             <!-- I know button -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_know"
-                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:iconTint="@color/green"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/white"
                 android:text="@string/i_know"
                 android:textColor="@color/green"
-                app:icon="@drawable/ic_thumb_up" />
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/green"
+                app:strokeWidth="1dp"
+                app:icon="@drawable/ic_thumb_up"
+                app:iconTint="@color/green"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
         </LinearLayout>
 
         <!-- Fullscreen Loader -->
