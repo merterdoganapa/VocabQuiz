@@ -80,7 +80,7 @@ class QuizViewModel @Inject constructor(
     private fun updateQuestionScreenData(currentQuestionIndex: Int) {
         _questionData.value = QuestionScreenData(
             questionIndexInfo = context.getString(
-                R.string.question_index_info,
+                com.mea.core_data.R.string.question_index_info,
                 (currentQuestionIndex + 1).toString(),
                 questions.size.toString()
             ),

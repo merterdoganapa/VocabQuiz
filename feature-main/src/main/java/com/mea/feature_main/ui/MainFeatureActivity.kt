@@ -85,12 +85,12 @@ class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
             when (it.itemId) {
                 R.id.home -> {
                     setCurrentFragment(firstFragment)
-                    onCurrentFragmentChange(getString(R.string.home))
+                    onCurrentFragmentChange(getString(com.mea.core_data.R.string.home))
                 }
 
                 R.id.profile -> {
                     setCurrentFragment(secondFragment)
-                    onCurrentFragmentChange(getString(R.string.profile))
+                    onCurrentFragmentChange(getString(com.mea.core_data.R.string.profile))
                 }
             }
             true

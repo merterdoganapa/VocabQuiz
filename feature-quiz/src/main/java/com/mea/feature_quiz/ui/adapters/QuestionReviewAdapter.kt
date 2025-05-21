@@ -41,9 +41,9 @@ class QuestionReviewAdapter(
                 
                 // Set status color based on attempt state
                 val statusColorRes = when {
-                    attempt.isSkipped -> R.color.orange
-                    attempt.isCorrect -> R.color.green
-                    else -> R.color.red
+                    attempt.isSkipped -> com.mea.core_data.R.color.orange
+                    attempt.isCorrect -> com.mea.core_data.R.color.green
+                    else -> com.mea.core_data.R.color.red
                 }
                 
                 tvStatus.setTextColor(

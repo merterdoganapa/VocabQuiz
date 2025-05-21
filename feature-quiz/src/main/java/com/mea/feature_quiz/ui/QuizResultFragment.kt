@@ -60,7 +60,7 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
         viewModel.quizResult.observe(viewLifecycleOwner) { result ->
             binding.apply {
                 tvScore.text = getString(
-                    R.string.quiz_score_text,
+                    com.mea.core_data.R.string.quiz_score_text,
                     result.correctAnswers,
                     result.totalQuestions
                 )
@@ -72,9 +72,9 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
 
                 // Set motivational message based on performance
                 tvGreatEffort.text = when {
-                    performancePercentage >= EXCELLENT_THRESHOLD -> getString(R.string.motivation_excellent)
-                    performancePercentage >= GOOD_THRESHOLD -> getString(R.string.motivation_good)
-                    else -> getString(R.string.motivation_keep_going)
+                    performancePercentage >= EXCELLENT_THRESHOLD -> getString(com.mea.core_data.R.string.motivation_excellent)
+                    performancePercentage >= GOOD_THRESHOLD -> getString(com.mea.core_data.R.string.motivation_good)
+                    else -> getString(com.mea.core_data.R.string.motivation_keep_going)
                 }
             }
 

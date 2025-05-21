@@ -49,7 +49,7 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
             userActivity?.let {
                 binding.weeklyStreakView.setUserActivity(it)
                 binding.tvStreakTitle.text = getString(
-                    R.string.streak_title,
+                    com.mea.core_data.R.string.streak_title,
                     it.streak
                 )
             }

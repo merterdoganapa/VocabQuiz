@@ -19,11 +19,11 @@ class CardStackAdapter(
 
     private val flippedStates = mutableMapOf<Int, Boolean>()
     private val bgColors = listOf(
-        R.color.bg_color_1,
-        R.color.bg_color_2,
-        R.color.bg_color_3,
-        R.color.bg_color_4,
-        R.color.bg_color_5,
+        com.mea.core_data.R.color.bg_color_1,
+        com.mea.core_data.R.color.bg_color_2,
+        com.mea.core_data.R.color.bg_color_3,
+        com.mea.core_data.R.color.bg_color_4,
+        com.mea.core_data.R.color.bg_color_5,
     )
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {

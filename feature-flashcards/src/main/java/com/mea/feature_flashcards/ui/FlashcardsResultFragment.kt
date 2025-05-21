@@ -59,7 +59,7 @@ class FlashcardsResultFragment : BaseFragment<FragmentFlashcardsResultBinding, F
             val knownWords = responses.count { it.response == Response.Know }
             
             binding.tvScore.text = getString(
-                R.string.flashcards_score_text,
+                com.mea.core_data.R.string.flashcards_score_text,
                 knownWords,
                 totalWords
             )
@@ -71,9 +71,9 @@ class FlashcardsResultFragment : BaseFragment<FragmentFlashcardsResultBinding, F
 
             // Set motivational message based on performance
             binding.tvGreatEffort.text = when {
-                performancePercentage >= EXCELLENT_THRESHOLD -> getString(R.string.motivation_excellent)
-                performancePercentage >= GOOD_THRESHOLD -> getString(R.string.motivation_good)
-                else -> getString(R.string.motivation_keep_going)
+                performancePercentage >= EXCELLENT_THRESHOLD -> getString(com.mea.core_data.R.string.motivation_excellent)
+                performancePercentage >= GOOD_THRESHOLD -> getString(com.mea.core_data.R.string.motivation_good)
+                else -> getString(com.mea.core_data.R.string.motivation_keep_going)
             }
 
             wordReviewAdapter.submitList(responses)

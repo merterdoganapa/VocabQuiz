@@ -40,11 +40,11 @@ class WordReviewAdapter : ListAdapter<FlashcardResponse, WordReviewAdapter.WordR
                 
                 val (statusText, statusBg) = when (response.response) {
                     Response.Know -> Pair(
-                        root.context.getString(R.string.known),
+                        root.context.getString(com.mea.core_data.R.string.known),
                         R.drawable.bg_status_green
                     )
                     Response.DontKnow -> Pair(
-                        root.context.getString(R.string.need_practice),
+                        root.context.getString(com.mea.core_data.R.string.need_practice),
                         R.drawable.bg_status_red
                     )
                 }

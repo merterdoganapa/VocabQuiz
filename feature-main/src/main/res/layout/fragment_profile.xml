@@ -96,14 +96,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="My Words"
+                                android:text="@string/my_words"
                                 android:textColor="@color/black"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Your saved vocabulary list"
+                                android:text="@string/your_saved_vocabulary_list"
                                 android:textColor="@color/gray"
                                 android:textSize="12sp" />
 
@@ -139,14 +139,14 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Logout"
+                                android:text="@string/logout"
                                 android:textColor="@color/black"
                                 android:textSize="16sp" />
 
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Sign out of your account"
+                                android:text="@string/sign_out_of_your_account"
                                 android:textColor="@color/gray"
                                 android:textSize="12sp" />
 

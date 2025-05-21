@@ -114,13 +114,13 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
         selectedView?.setBackgroundColor(
             ContextCompat.getColor(
                 requireContext(),
-                if (isCorrect) R.color.green else R.color.red
+                if (isCorrect) com.mea.core_data.R.color.green else com.mea.core_data.R.color.red
             )
         )
 
         if (!isCorrect && correctView != null) {
             correctView.setBackgroundColor(
-                ContextCompat.getColor(requireContext(), R.color.green)
+                ContextCompat.getColor(requireContext(), com.mea.core_data.R.color.green)
             )
         }
     }
@@ -128,16 +128,16 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     private fun resetAnswerBackgrounds() {
         binding.apply {
             rbOption1.setBackgroundColor(
-                ContextCompat.getColor(requireContext(), R.color.white)
+                ContextCompat.getColor(requireContext(), com.mea.core_data.R.color.white)
             )
             rbOption2.setBackgroundColor(
-                ContextCompat.getColor(requireContext(), R.color.white)
+                ContextCompat.getColor(requireContext(), com.mea.core_data.R.color.white)
             )
             rbOption3.setBackgroundColor(
-                ContextCompat.getColor(requireContext(), R.color.white)
+                ContextCompat.getColor(requireContext(), com.mea.core_data.R.color.white)
             )
             rbOption4.setBackgroundColor(
-                ContextCompat.getColor(requireContext(), R.color.white)
+                ContextCompat.getColor(requireContext(), com.mea.core_data.R.color.white)
             )
         }
     }
