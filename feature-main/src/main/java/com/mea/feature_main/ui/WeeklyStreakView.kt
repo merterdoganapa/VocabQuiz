@@ -112,10 +112,6 @@ class WeeklyStreakView @JvmOverloads constructor(
     }
 
     fun setUserActivity(updateUserActivity: UpdateUserActivityResponse) {
-        if (updateUserActivity.streak < 0 || updateUserActivity.streak > 7) {
-            throw IllegalArgumentException("Streak must be between 0 and 7")
-        }
-
         checked = updateUserActivity.weekActivity.toBooleanArray()
 
         // Redraw the view
