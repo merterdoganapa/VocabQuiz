@@ -74,6 +74,9 @@ class CardStackAdapter(
         val flipIn = AnimationUtils.loadAnimation(showView.context, R.anim.flip_in)
         val flipOut = AnimationUtils.loadAnimation(hideView.context, R.anim.flip_out)
 
+        // Start with the view we want to show being invisible
+        showView.visibility = View.INVISIBLE
+
         flipOut.setAnimationListener(object : Animation.AnimationListener {
             override fun onAnimationStart(animation: Animation?) {}
             override fun onAnimationRepeat(animation: Animation?) {}
