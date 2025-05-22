@@ -38,13 +38,18 @@ class CardStackAdapter(
                 bgColors[position % bgColors.size]
             )
         )
+        
+        // Set English word and example
         holder.word.text = flashcard.word
+
+        // Set Turkish translation and example
         holder.translation.text =
             flashcard.translations["tr"]?.get(0)?.translation ?: "No translation available"
 
         flashcard.translations["tr"]?.get(0)?.examples?.let {
             if (it.isNotEmpty()) {
-                holder.exampleSentence.text = it[0].sentence
+                holder.turkishExample.text = it[0].translation
+                holder.englishExample.text = it[0].sentence
             }
         }
 
@@ -88,8 +93,9 @@ class CardStackAdapter(
 
     class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
         val word: TextView = view.findViewById(R.id.tvWord)
+        val englishExample: TextView = view.findViewById(R.id.tvEnglishExample)
         val translation: TextView = view.findViewById(R.id.tvTranslation)
-        val exampleSentence: TextView = view.findViewById(R.id.tvExample)
+        val turkishExample: TextView = view.findViewById(R.id.tvTurkishExample)
         val frontView: LinearLayout = view.findViewById(R.id.frontView)
         val backView: LinearLayout = view.findViewById(R.id.backView)
         val flashcardView: CardView = view.findViewById(R.id.flashcardView)
