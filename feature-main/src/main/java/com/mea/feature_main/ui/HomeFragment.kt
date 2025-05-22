@@ -62,7 +62,17 @@ class HomeFragment : BaseFragment<FragmentHomeBinding, HomeViewModel>() {
 
         viewModel.recommendedWordsResponse.observe(viewLifecycleOwner) { words ->
             words?.let {
-                adapter.updateWords(it)
+                if (it.isEmpty()) {
+                    binding.tvRecommendedTitle.visibility = View.GONE
+                    binding.rvRecommendedWords.visibility = View.GONE
+                } else {
+                    binding.tvRecommendedTitle.visibility = View.VISIBLE
+                    binding.rvRecommendedWords.visibility = View.VISIBLE
+                    adapter.updateWords(it)
+                }
+            } ?: run {
+                binding.tvRecommendedTitle.visibility = View.GONE
+                binding.rvRecommendedWords.visibility = View.GONE
             }
         }
     }

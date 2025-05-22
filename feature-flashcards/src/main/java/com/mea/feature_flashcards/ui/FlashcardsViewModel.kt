@@ -35,17 +35,24 @@ class FlashcardsViewModel @Inject constructor(
     private var _navigateToResult = MutableLiveData<Boolean>()
     val navigateToResult: LiveData<Boolean> = _navigateToResult
 
+    private var _isEmptyFlashcards = MutableLiveData<Boolean>()
+    val isEmptyFlashcards: LiveData<Boolean> = _isEmptyFlashcards
+
     private val responses = mutableListOf<FlashcardResponse>()
 
     init {
         viewModelScope.launch {
             showLoader()
             val flashcards = getFlashcardsUseCase(userManager.getUserData()?.userId ?: "")
-            _flashcardsData.value = FlashcardsScreenData(
-                flashCards = flashcards
-            )
-            _currentFlashcardIndex.value = 0
-            _progress.value = 0
+            if (flashcards.isEmpty()) {
+                _isEmptyFlashcards.value = true
+            } else {
+                _flashcardsData.value = FlashcardsScreenData(
+                    flashCards = flashcards
+                )
+                _currentFlashcardIndex.value = 0
+                _progress.value = 0
+            }
             hideLoader()
         }
     }

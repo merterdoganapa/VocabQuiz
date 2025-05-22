@@ -63,4 +63,6 @@
     <string name="no_questions_available">There are not enough words for the quiz at this time. Please try again later.</string>
     <string name="warning">Warning</string>
     <string name="ok">OK</string>
+    <string name="no_flashcards_available">You’ve completed all flashcards. Great job!</string>
+
 </resources>

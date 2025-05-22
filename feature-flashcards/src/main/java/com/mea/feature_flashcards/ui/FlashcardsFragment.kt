@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.view.animation.LinearInterpolator
@@ -80,6 +81,12 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
             binding.wordProgressBar.max = flashcardsData.flashCards.size
         }
 
+        viewModel.isEmptyFlashcards.observe(viewLifecycleOwner) { isEmpty ->
+            if (isEmpty) {
+                showErrorAndNavigateBack(getString(com.mea.core_data.R.string.no_flashcards_available))
+            }
+        }
+
         viewModel.currentFlashcardIndex.observe(viewLifecycleOwner) { current ->
             val total = viewModel.flashcardsData.value?.flashCards?.size ?: 0
             binding.tvWordProgress.text = "${current + 1}/$total words"
@@ -102,6 +109,17 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         parentFragmentManager.beginTransaction()
             .replace(R.id.flFragment, FlashcardsResultFragment.newInstance())
             .commit()
+    }
+
+    private fun showErrorAndNavigateBack(message: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(com.mea.core_data.R.string.warning)
+            .setMessage(message)
+            .setPositiveButton(com.mea.core_data.R.string.ok) { _, _ ->
+                requireActivity().finish()
+            }
+            .setCancelable(false)
+            .show()
     }
 
     // Called when a card is being dragged
