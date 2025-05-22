@@ -114,7 +114,6 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
 
     private fun showErrorAndNavigateBack(message: String) {
         AlertDialog.Builder(requireContext())
-            .setTitle(com.mea.core_data.R.string.warning)
             .setMessage(message)
             .setPositiveButton(com.mea.core_data.R.string.ok) { _, _ ->
                 requireActivity().finish()
