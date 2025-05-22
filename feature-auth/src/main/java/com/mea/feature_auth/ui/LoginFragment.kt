@@ -79,23 +79,28 @@ class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is LoginUiState.Initial -> {
-//                            binding.progressBar.isVisible = false
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
                         }
 
                         is LoginUiState.Loading -> {
-//                            binding.progressBar.isVisible = true
-//                            binding.loginButton.isEnabled = false
+                            binding.progressBar.visibility = View.VISIBLE
+                            binding.btnGoogleSignIn.visibility = View.GONE
+                            binding.root.isClickable = false
                         }
 
                         is LoginUiState.Success -> {
-//                            binding.progressBar.isVisible = false
-//                            binding.loginButton.isEnabled = true
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
                             (requireActivity() as? AuthListener)?.onLoginSuccess()
                         }
 
                         is LoginUiState.Error -> {
-//                            binding.progressBar.isVisible = false
-//                            binding.loginButton.isEnabled = true
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
                             Toast.makeText(
                                 requireContext(),
                                 state.message,
