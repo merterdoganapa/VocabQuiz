@@ -45,7 +45,8 @@ class FlashcardsRemoteDataSource @Inject constructor(
             method = HttpMethod.POST,
             body = mapOf(
                 "userId" to userId,
-                "wordIds" to wordIds
+                "wordIds" to wordIds,
+                "flashcard" to true
             ),
             responseType = object : TypeToken<MarkWordsAsLearnedApiResponse>() {}
         )

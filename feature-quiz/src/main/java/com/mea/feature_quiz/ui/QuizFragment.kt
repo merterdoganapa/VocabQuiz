@@ -3,6 +3,7 @@ package com.mea.feature_quiz.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import com.mea.core_data.base.BaseFragment
@@ -28,11 +29,11 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupClickListeners()
+        setupUI()
         observeViewModel()
     }
 
-    private fun setupClickListeners() {
+    override fun setupUI() {
         binding.apply {
             btnNextQuestion.setOnClickListener {
                 this@QuizFragment.viewModel.nextQuestion()
@@ -83,6 +84,12 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
             resetAnswerBackgrounds()
             binding.radioGroup.clearCheck()
             setAnswerOptionsEnabled(true)
+        }
+
+        viewModel.error.observe(viewLifecycleOwner) { errorMessage ->
+            errorMessage?.let {
+                showErrorAndNavigateBack(it)
+            }
         }
     }
 
@@ -161,5 +168,16 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
         parentFragmentManager.beginTransaction()
             .replace(R.id.flFragment, QuizResultFragment.newInstance())
             .commit()
+    }
+
+    private fun showErrorAndNavigateBack(message: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(com.mea.core_data.R.string.warning)
+            .setMessage(message)
+            .setPositiveButton(com.mea.core_data.R.string.ok) { _, _ ->
+                requireActivity().finish()
+            }
+            .setCancelable(false)
+            .show()
     }
 }

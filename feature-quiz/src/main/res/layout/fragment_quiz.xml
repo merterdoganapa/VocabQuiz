@@ -164,6 +164,7 @@
                     android:layout_marginTop="24dp"
                     android:padding="16dp"
                     android:text="@string/next_question"
+                    android:backgroundTint="@color/primary"
                     android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                     app:cornerRadius="12dp"
                     app:layout_constraintTop_toBottomOf="@id/optionsCard" />
@@ -175,6 +176,7 @@
                     android:layout_marginTop="24dp"
                     android:padding="16dp"
                     android:text="@string/complete_quiz"
+                    android:backgroundTint="@color/primary"
                     android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                     android:visibility="gone"
                     app:cornerRadius="12dp"

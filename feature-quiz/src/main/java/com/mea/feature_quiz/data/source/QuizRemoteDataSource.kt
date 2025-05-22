@@ -33,7 +33,8 @@ class QuizRemoteDataSource @Inject constructor(
             method = HttpMethod.POST,
             body = mapOf(
                 "userId" to userId,
-                "wordIds" to wordIds
+                "wordIds" to wordIds,
+                "flashcard" to false
             ),
             responseType = object : TypeToken<MarkWordsAsLearnedApiResponse>() {}
         )

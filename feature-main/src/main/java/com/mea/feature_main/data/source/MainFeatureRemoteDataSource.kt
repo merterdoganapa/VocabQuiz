@@ -39,7 +39,7 @@ class MainFeatureRemoteDataSource @Inject constructor(
     suspend fun getMyWords(userId: String): List<Word> {
         val apiResponse = networkRequestable.request(
             endpoint = "/api/get-my-words",
-            method = HttpMethod.GET,
+            method = HttpMethod.POST,
             body = mapOf(
                 "userId" to userId
             ),

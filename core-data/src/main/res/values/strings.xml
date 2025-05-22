@@ -59,4 +59,8 @@
     <string name="thu">Thu</string>
     <string name="fri">Fri</string>
     <string name="sat">Sat</string>
+
+    <string name="no_questions_available">There are not enough words for the quiz at this time. Please try again later.</string>
+    <string name="warning">Warning</string>
+    <string name="ok">OK</string>
 </resources>

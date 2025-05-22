@@ -55,11 +55,14 @@ class QuizViewModel @Inject constructor(
     private var _quizResult = MutableLiveData<QuizResult>()
     val quizResult: LiveData<QuizResult> = _quizResult
 
+    private var _error = MutableLiveData<String>()
+    val error: LiveData<String> = _error
+
     private var questions: List<Question> = emptyList()
     private var currentQuestionIndex: Int = 0
     private var incorrectAnswers = mutableListOf<QuestionReview>()
-    private var answeredQuestions = mutableSetOf<Int>() // Track answered questions
-    private var questionAttempts = mutableListOf<QuestionAttempt>() // Track all question attempts
+    private var answeredQuestions = mutableSetOf<Int>()
+    private var questionAttempts = mutableListOf<QuestionAttempt>()
 
     private var learnedWords: MutableSet<String> = mutableSetOf()
 
@@ -70,14 +73,26 @@ class QuizViewModel @Inject constructor(
     val retryQuestionId: LiveData<String?> = _retryQuestionId
 
     init {
+        loadQuestions()
+    }
+
+    private fun loadQuestions() {
         viewModelScope.launch {
             questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
+            
+            if (questions.isEmpty()) {
+                _error.value = context.getString(com.mea.core_data.R.string.no_questions_available)
+                return@launch
+            }
+
             _isLastQuestion.value = questions.size <= 1
             updateQuestionScreenData(0)
         }
     }
 
     private fun updateQuestionScreenData(currentQuestionIndex: Int) {
+        if (questions.isEmpty() || currentQuestionIndex >= questions.size) return
+
         _questionData.value = QuestionScreenData(
             questionIndexInfo = context.getString(
                 com.mea.core_data.R.string.question_index_info,

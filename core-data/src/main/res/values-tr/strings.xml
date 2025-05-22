@@ -59,4 +59,8 @@
     <string name="thu">Per</string>
     <string name="fri">Cum</string>
     <string name="sat">Cts</string>
+
+    <string name="no_questions_available">Şu anda quiz için yeterli kelime bulunmamaktadır. Lütfen daha sonra tekrar deneyin.</string>
+    <string name="warning">Uyarı</string>
+    <string name="ok">Tamam</string>
 </resources>
