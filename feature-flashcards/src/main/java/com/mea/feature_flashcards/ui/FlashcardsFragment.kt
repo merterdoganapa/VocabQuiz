@@ -89,7 +89,8 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
 
         viewModel.currentFlashcardIndex.observe(viewLifecycleOwner) { current ->
             val total = viewModel.flashcardsData.value?.flashCards?.size ?: 0
-            binding.tvWordProgress.text = "${current + 1}/$total words"
+            binding.tvWordProgress.text =
+                "${current + 1}/$total " + context?.getString(com.mea.core_data.R.string.words)
             binding.wordProgressBar.progress = current + 1
         }
 

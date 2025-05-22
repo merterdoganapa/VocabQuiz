@@ -15,7 +15,7 @@
     <string name="search_words">Kelime ara...</string>
     <string name="recommended_words">Önerilen Kelimeler</string>
     <string name="my_words">Kelimelerim</string>
-    <string name="your_saved_vocabulary_list">Kaydedilmiş kelime listen</string>
+    <string name="your_saved_vocabulary_list">Kelime listen</string>
     <string name="logout">Çıkış Yap</string>
     <string name="sign_out_of_your_account">Hesabınızdan çıkış yapın</string>
 
@@ -34,7 +34,7 @@
     <string name="motivation_keep_going">Devam Et!</string>
     <string name="words_review">Kelime Tekrarı</string>
 
-    <string name="question_index_info">%2$s sorudan %1$s</string>
+    <string name="question_index_info">%2$s sorudan %1$s.</string>
     <string name="next_question">Sonraki Soru</string>
     <string name="complete_quiz">Quiz’i Bitir</string>
 
@@ -64,5 +64,7 @@
     <string name="warning">Uyarı</string>
     <string name="ok">Tamam</string>
     <string name="no_flashcards_available">Tüm kartları tamamladınız. Harika bir iş çıkardınız!</string>
+    <string name="words">kelime</string>
+    <string name="choose_the_correct_answer_from_the_options_below">Aşağıdaki seçeneklerden doğru cevabı seçin</string>
 
 </resources>

@@ -86,7 +86,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:text="Choose the correct answer from the options below"
+                            android:text="@string/choose_the_correct_answer_from_the_options_below"
                             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                             android:textColor="@color/on_surface_variant" />
 

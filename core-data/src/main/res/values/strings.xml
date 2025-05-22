@@ -15,7 +15,7 @@
     <string name="search_words">Search words...</string>
     <string name="recommended_words">Recommended Words</string>
     <string name="my_words">My Words</string>
-    <string name="your_saved_vocabulary_list">Your saved vocabulary list</string>
+    <string name="your_saved_vocabulary_list">Your vocabulary list</string>
     <string name="logout">Logout</string>
     <string name="sign_out_of_your_account">Sign out of your account</string>
 
@@ -64,5 +64,7 @@
     <string name="warning">Warning</string>
     <string name="ok">OK</string>
     <string name="no_flashcards_available">You’ve completed all flashcards. Great job!</string>
+    <string name="words">words</string>
+    <string name="choose_the_correct_answer_from_the_options_below">Choose the correct answer from the options below</string>
 
 </resources>
