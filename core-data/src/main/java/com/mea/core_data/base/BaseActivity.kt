@@ -28,7 +28,8 @@ open class BaseActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) { // Android 15+
             window.decorView.setOnApplyWindowInsetsListener { view, insets ->
                 val statusBarInsets = insets.getInsets(WindowInsets.Type.statusBars())
-                view.setBackgroundColor(color)
+                //view.setBackgroundColor(color)
+                window.statusBarColor = color
                 // Adjust padding to avoid overlap
                 view.setPadding(0, statusBarInsets.top, 0, 0)
                 insets

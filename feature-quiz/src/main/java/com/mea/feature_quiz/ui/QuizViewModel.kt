@@ -58,6 +58,9 @@ class QuizViewModel @Inject constructor(
     private var _error = MutableLiveData<String>()
     val error: LiveData<String> = _error
 
+    private var _isLoading = MutableLiveData<Boolean>()
+    val isLoading: LiveData<Boolean> = _isLoading
+
     private var questions: List<Question> = emptyList()
     private var currentQuestionIndex: Int = 0
     private var incorrectAnswers = mutableListOf<QuestionReview>()
@@ -78,15 +81,18 @@ class QuizViewModel @Inject constructor(
 
     private fun loadQuestions() {
         viewModelScope.launch {
+            _isLoading.value = true
             questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
             
             if (questions.isEmpty()) {
                 _error.value = context.getString(com.mea.core_data.R.string.no_questions_available)
+                _isLoading.value = false
                 return@launch
             }
 
             _isLastQuestion.value = questions.size <= 1
             updateQuestionScreenData(0)
+            _isLoading.value = false
         }
     }
 
@@ -209,11 +215,13 @@ class QuizViewModel @Inject constructor(
         }
 
         viewModelScope.launch {
+            _isLoading.value = true
             markWordsAsLearnedUseCase(
                 userManager.getUserData()?.userId ?: "",
                 learnedWords.toList()
             )
             calculateQuizResult()
+            _isLoading.value = false
         }
     }
 

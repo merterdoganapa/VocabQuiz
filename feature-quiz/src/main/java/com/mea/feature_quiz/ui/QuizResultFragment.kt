@@ -57,6 +57,11 @@ class QuizResultFragment : BaseFragment<FragmentQuizResultBinding, QuizViewModel
     }
 
     private fun observeViewModel() {
+        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
+            binding.progressBar.visibility = if (isLoading) View.VISIBLE else View.GONE
+            binding.rvQuestionsReview.visibility = if (isLoading) View.GONE else View.VISIBLE
+        }
+
         viewModel.quizResult.observe(viewLifecycleOwner) { result ->
             binding.apply {
                 tvScore.text = getString(
