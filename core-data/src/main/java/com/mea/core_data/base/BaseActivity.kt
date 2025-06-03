@@ -23,7 +23,6 @@ open class BaseActivity : AppCompatActivity() {
         changeStatusBarColor(Color.WHITE)
     }
 
-
     private fun changeStatusBarColor(color: Int) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) { // Android 15+
             window.decorView.setOnApplyWindowInsetsListener { view, insets ->
@@ -34,10 +33,11 @@ open class BaseActivity : AppCompatActivity() {
                 view.setPadding(0, statusBarInsets.top, 0, 0)
                 insets
             }
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
         } else {
             // For Android 14 and below
             window.statusBarColor = color
         }
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
+        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightNavigationBars = true
     }
 }

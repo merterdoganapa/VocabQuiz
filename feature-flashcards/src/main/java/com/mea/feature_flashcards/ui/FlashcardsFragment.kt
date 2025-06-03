@@ -4,6 +4,7 @@ import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.view.animation.LinearInterpolator
+import androidx.activity.addCallback
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.mea.core_data.base.BaseFragment
@@ -49,11 +50,28 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         setupCardStackView()
         setupClickListeners()
         observeViewModel()
+        setupBackPressHandler()
+    }
+
+    private fun setupBackPressHandler() {
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+            showConfirmationDialog()
+        }
+    }
+
+    private fun showConfirmationDialog() {
+        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle(com.mea.core_data.R.string.warning)
+            .setMessage(com.mea.core_data.R.string.exit_confirmation)
+            .setPositiveButton(com.mea.core_data.R.string.leave) { _, _ ->
+                requireActivity().finish()
+            }
+            .setNegativeButton(com.mea.core_data.R.string.cancel, null)
+            .show()
     }
 
     private fun setupClickListeners() {
         binding.btnKnow.setOnClickListener {
-            //viewModel.onKnowButtonClicked()
             val setting = SwipeAnimationSetting.Builder()
                 .setDirection(Direction.Right)
                 .setDuration(Duration.Normal.duration)
@@ -64,7 +82,6 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         }
 
         binding.btnDontKnow.setOnClickListener {
-            //viewModel.onDontKnowButtonClicked()
             val setting = SwipeAnimationSetting.Builder()
                 .setDirection(Direction.Left)
                 .setDuration(Duration.Normal.duration)

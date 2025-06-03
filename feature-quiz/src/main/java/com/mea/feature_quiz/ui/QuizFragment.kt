@@ -10,6 +10,8 @@ import com.mea.core_data.base.BaseFragment
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizBinding
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.addCallback
 
 @AndroidEntryPoint
 class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
@@ -31,6 +33,24 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
         super.onViewCreated(view, savedInstanceState)
         setupUI()
         observeViewModel()
+        setupBackPressHandler()
+    }
+
+    private fun setupBackPressHandler() {
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
+            showConfirmationDialog()
+        }
+    }
+
+    private fun showConfirmationDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle(com.mea.core_data.R.string.warning)
+            .setMessage(com.mea.core_data.R.string.exit_confirmation)
+            .setPositiveButton(com.mea.core_data.R.string.leave) { _, _ ->
+                requireActivity().finish()
+            }
+            .setNegativeButton(com.mea.core_data.R.string.cancel, null)
+            .show()
     }
 
     override fun setupUI() {

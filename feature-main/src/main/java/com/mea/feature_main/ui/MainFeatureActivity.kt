@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.mea.core_data.base.BaseActivity
 import com.mea.core_navigation.Activities
 import com.mea.core_navigation.Navigator
 import com.mea.feature_main.R
@@ -26,10 +27,7 @@ interface MainFeatureActivityListener {
 }
 
 @AndroidEntryPoint
-class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
-
-    @Inject
-    lateinit var provider: Navigator.Provider
+class MainFeatureActivity : BaseActivity(), MainFeatureActivityListener {
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
@@ -48,24 +46,6 @@ class MainFeatureActivity : AppCompatActivity(), MainFeatureActivityListener {
         val topAppBar = initAppBarLayout()
         initBottomNavigation { currentFragmentName ->
             topAppBar.title = currentFragmentName
-        }
-
-        changeStatusBarColor(Color.WHITE)
-    }
-
-    private fun changeStatusBarColor(color: Int) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) { // Android 15+
-            window.decorView.setOnApplyWindowInsetsListener { view, insets ->
-                val statusBarInsets = insets.getInsets(WindowInsets.Type.statusBars())
-                view.setBackgroundColor(color)
-                // Adjust padding to avoid overlap
-                view.setPadding(0, statusBarInsets.top, 0, 0)
-                insets
-            }
-            WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars = true
-        } else {
-            // For Android 14 and below
-            window.statusBarColor = color
         }
     }
 

@@ -66,5 +66,8 @@
     <string name="no_flashcards_available">Tüm kartları tamamladınız. Harika bir iş çıkardınız!</string>
     <string name="words">kelime</string>
     <string name="choose_the_correct_answer_from_the_options_below">Aşağıdaki seçeneklerden doğru cevabı seçin</string>
+    <string name="exit_confirmation">Çıkmak istediğinizden emin misiniz? Şimdi çıkarsanız ilerlemeniz silinecek.</string>
+    <string name="leave">Çık</string>
+    <string name="cancel">İptal</string>
 
 </resources>

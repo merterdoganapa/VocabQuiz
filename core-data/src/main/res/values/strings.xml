@@ -66,5 +66,8 @@
     <string name="no_flashcards_available">You’ve completed all flashcards. Great job!</string>
     <string name="words">words</string>
     <string name="choose_the_correct_answer_from_the_options_below">Choose the correct answer from the options below</string>
+    <string name="exit_confirmation">Are you sure you want to exit? If you leave now, your progress will be lost.</string>
+    <string name="leave">Leave</string>
+    <string name="cancel">Cancel</string>
 
 </resources>
