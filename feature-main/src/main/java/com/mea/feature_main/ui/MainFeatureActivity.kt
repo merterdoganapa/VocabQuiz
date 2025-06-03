@@ -26,7 +26,6 @@ interface MainFeatureActivityListener {
     fun onLogoutButtonClicked()
 }
 
-@AndroidEntryPoint
 class MainFeatureActivity : BaseActivity(), MainFeatureActivityListener {
 
     companion object {

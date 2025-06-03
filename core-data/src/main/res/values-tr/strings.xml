@@ -70,4 +70,7 @@
     <string name="leave">Çık</string>
     <string name="cancel">İptal</string>
 
+    <string name="no_internet_connection">İnternet Bağlantısı Yok</string>
+    <string name="check_internet_connection">Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.</string>
+
 </resources>

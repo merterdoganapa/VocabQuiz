@@ -1,18 +1,23 @@
 package com.mea.feature_auth.ui
 
+import android.content.Context
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
 import androidx.lifecycle.viewModelScope
+import com.mea.core_data.base.BaseViewModel
 import com.mea.core_data.data.TokenManager
 import com.mea.core_data.data.UserManager
-import com.mea.core_data.base.BaseViewModel
+import com.mea.core_data.isInternetAvailable
 import com.mea.feature_auth.GoogleAuthUiClient
 import com.mea.feature_auth.domain.usecase.CheckUserUseCase
 import com.mea.feature_auth.domain.usecase.LoginUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -23,7 +28,8 @@ class LoginViewModel @Inject constructor(
     private val checkUserUseCase: CheckUserUseCase,
     private val tokenManager: TokenManager,
     private val userManager: UserManager,
-    private val googleAuthUiClient: GoogleAuthUiClient
+    private val googleAuthUiClient: GoogleAuthUiClient,
+    @ApplicationContext val context: Context
 ) : BaseViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
@@ -47,25 +53,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun login(email: String, password: String) {
-//        viewModelScope.launch {
-//            _uiState.value = LoginUiState.Loading
-//            try {
-//                loginUseCase(email, password)
-//                    .onSuccess {
-//                        _uiState.value = LoginUiState.Success(it)
-//                    }
-//                    .onFailure {
-//                        _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")
-//                    }
-//            } catch (e: Exception) {
-//                _uiState.value = LoginUiState.Error(e.message ?: "Unknown error occurred")
-//            }
-//        }
-
-
-    }
-
     fun onGoogleSignInClick(launcher: ActivityResultLauncher<IntentSenderRequest>) {
         viewModelScope.launch {
             try {
@@ -76,14 +63,15 @@ class LoginViewModel @Inject constructor(
                     ).build()
                 )
             } catch (e: Exception) {
-                println(e)
-//                if (!context.isInternetAvailable()) {
-//                    _loginState.value =
-//                        LoginState.Error(context.getString(R.string.internet_connection_error))
-//                } else {
-//                    _loginState.value =
-//                        LoginState.Error(e.localizedMessage ?: "An unexpected error occurred")
-//                }
+                if (!context.isInternetAvailable()) {
+                    _uiState.value = LoginUiState.Error(
+                        context.getString(com.mea.core_data.R.string.check_internet_connection)
+                            ?: "Unknown error occurred"
+                    )
+                } else {
+                    _uiState.value =
+                        LoginUiState.Error(e.localizedMessage ?: "An unexpected error occurred")
+                }
             }
         }
     }

@@ -21,7 +21,7 @@ private const val ARG_IS_LOGOUT = "isLogout"
 class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
     companion object {
-        fun newInstance(isLogout : Boolean) = LoginFragment().apply {
+        fun newInstance(isLogout: Boolean) = LoginFragment().apply {
             arguments = Bundle().apply {
                 putBoolean(ARG_IS_LOGOUT, isLogout)
             }

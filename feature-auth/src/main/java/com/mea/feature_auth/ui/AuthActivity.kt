@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.mea.core_data.base.BaseActivity
 import com.mea.core_navigation.Activities
 import com.mea.core_navigation.Navigator
 import com.mea.feature_auth.R
@@ -22,11 +23,7 @@ interface AuthListener {
     fun onLoginSuccess()
 }
 
-@AndroidEntryPoint
-class AuthActivity : AppCompatActivity(), AuthListener {
-
-    @Inject
-    lateinit var provider: Navigator.Provider
+class AuthActivity : BaseActivity(), AuthListener {
 
     companion object {
         fun launchActivity(activity: Activity, extras: Bundle?) {
