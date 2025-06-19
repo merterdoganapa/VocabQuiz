@@ -1,50 +1,75 @@
 package com.mea.feature_auth.ui
 
+import android.app.Activity.RESULT_OK
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.view.isVisible
-import androidx.fragment.app.Fragment
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.mea.feature_auth.R
+import com.mea.core_data.base.BaseFragment
 import com.mea.feature_auth.databinding.FragmentLoginBinding
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
+private const val ARG_IS_LOGOUT = "isLogout"
+
 @AndroidEntryPoint
-class LoginFragment : Fragment() {
+class LoginFragment : BaseFragment<FragmentLoginBinding, LoginViewModel>() {
 
-    private var _binding: FragmentLoginBinding? = null
-    private val binding get() = _binding!!
-
-    private val viewModel: LoginViewModel by viewModels()
-
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View {
-        _binding = FragmentLoginBinding.inflate(inflater, container, false)
-        return binding.root
+    companion object {
+        fun newInstance(isLogout: Boolean) = LoginFragment().apply {
+            arguments = Bundle().apply {
+                putBoolean(ARG_IS_LOGOUT, isLogout)
+            }
+        }
     }
+
+    override val bindingVariable: Int
+        get() = com.mea.feature_auth.BR.viewModel
+
+    override fun getLayoutRes(): Int {
+        return com.mea.feature_auth.R.layout.fragment_login
+    }
+
+    override val viewModel: LoginViewModel by viewModels()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
         setupListeners()
         observeState()
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.let {
+            val isLogout = it.getBoolean(ARG_IS_LOGOUT, false)
+            if (isLogout) {
+                viewModel.signOut()
+            } else {
+                viewModel.checkExistingSession()
+            }
+        }
+    }
+
+    private val signInLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result: ActivityResult ->
+        if (result.resultCode == RESULT_OK) {
+            viewModel.onSignInResult(result.data)
+        } else {
+            println("Sign-in failed")
+        }
+
+    }
+
+
     private fun setupListeners() {
-        binding.loginButton.setOnClickListener {
-            val email = binding.emailEditText.text.toString()
-            val password = binding.passwordEditText.text.toString()
-            viewModel.login(email, password)
+        binding.btnGoogleSignIn.setOnClickListener {
+            viewModel.onGoogleSignInClick(signInLauncher)
         }
     }
 
@@ -54,25 +79,28 @@ class LoginFragment : Fragment() {
                 viewModel.uiState.collect { state ->
                     when (state) {
                         is LoginUiState.Initial -> {
-                            binding.progressBar.isVisible = false
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
                         }
+
                         is LoginUiState.Loading -> {
-                            binding.progressBar.isVisible = true
-                            binding.loginButton.isEnabled = false
+                            binding.progressBar.visibility = View.VISIBLE
+                            binding.btnGoogleSignIn.visibility = View.GONE
+                            binding.root.isClickable = false
                         }
+
                         is LoginUiState.Success -> {
-                            binding.progressBar.isVisible = false
-                            binding.loginButton.isEnabled = true
-                            // TODO: Navigate to main screen
-                            Toast.makeText(
-                                requireContext(),
-                                "Login successful: ${state.user}",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
+                            (requireActivity() as? AuthListener)?.onLoginSuccess()
                         }
+
                         is LoginUiState.Error -> {
-                            binding.progressBar.isVisible = false
-                            binding.loginButton.isEnabled = true
+                            binding.progressBar.visibility = View.GONE
+                            binding.btnGoogleSignIn.visibility = View.VISIBLE
+                            binding.root.isClickable = true
                             Toast.makeText(
                                 requireContext(),
                                 state.message,
@@ -85,10 +113,5 @@ class LoginFragment : Fragment() {
                 }
             }
         }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }

@@ -1,0 +1,14 @@
+package com.mea.feature_main.domain.usecase
+
+import com.mea.core_data.data.model.Word
+import com.mea.feature_main.domain.repository.MainFeatureRepository
+import javax.inject.Inject
+
+class GetWordsUseCase @Inject constructor(
+    private val mainFeatureRepository: MainFeatureRepository
+) {
+    suspend operator fun invoke(): List<Word>? {
+        return mainFeatureRepository.getWords()
+    }
+}
+

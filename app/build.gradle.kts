@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.kapt)
     alias(libs.plugins.hilt.plugin)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.perf)
+    alias(libs.plugins.crashlytics)
 }
 
 android {
@@ -12,10 +15,10 @@ android {
 
     defaultConfig {
         applicationId = "com.mea.vocabquiz"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,6 +38,10 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    buildFeatures {
+        dataBinding = true
     }
 }
 
@@ -62,6 +69,12 @@ dependencies {
     implementation(libs.androidx.navigation.fragment.ktx)
     implementation(libs.androidx.navigation.ui.ktx)
 
+    implementation(project(":core-network"))
+    implementation(project(":core-navigation"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
+    implementation(project(":feature-main"))
+    implementation(project(":feature-quiz"))
+    implementation(project(":feature-flashcards"))
+
 }

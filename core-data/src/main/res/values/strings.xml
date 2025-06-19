@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="sign_in_with_email">Sign in with Email</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="welcome_to_vocabquiz">Welcome to VocabQuiz</string>
+    <string name="turn_words_into_knowledge_let_s_get_started">Turn words into knowledge — let’s get started!</string>
+    <string name="terms_and_privacy_desc">By continuing, you agree to our Terms of Service and Privacy Policy</string>
+
+    <string name="home">Home</string>
+    <string name="profile">Profile</string>
+    <string name="streak_title">%1$d-day streak</string>
+    <string name="learn_today">Learn Today</string>
+    <string name="start_quiz">Start Quiz</string>
+    <string name="search_words">Search words...</string>
+    <string name="recommended_words">Recommended Words</string>
+    <string name="my_words">My Words</string>
+    <string name="your_saved_vocabulary_list">Your vocabulary list</string>
+    <string name="logout">Logout</string>
+    <string name="sign_out_of_your_account">Sign out of your account</string>
+
+    <string name="i_know">I know</string>
+    <string name="i_dont_know">I don\'t know</string>
+    <string name="flashcards">Flashcards</string>
+    <string name="tap_to_flip">Tap to flip</string>
+    <string name="app_name">Flashcards</string>
+    <string name="flashcards_score_text">You knew %1$d out of %2$d words</string>
+    <string name="known">Known</string>
+    <string name="need_practice">Need Practice</string>
+
+    <!-- Motivational Messages -->
+    <string name="motivation_excellent">Excellent Work!</string>
+    <string name="motivation_good">Great Effort!</string>
+    <string name="motivation_keep_going">Keep Going!</string>
+    <string name="words_review">Words Review</string>
+
+    <string name="question_index_info">Question %1$s of %2$s</string>
+    <string name="next_question">Next Question</string>
+    <string name="complete_quiz">Complete Quiz</string>
+
+    <!-- Quiz Result Screen -->
+    <string name="quiz_score_text">You got %1$d out of %2$d correct</string>
+    <string name="review_this_word">Review this word</string>
+    <string name="your_answer">Your answer: %s</string>
+    <string name="correct_answer">Correct answer: %s</string>
+    <string name="great_effort">Great effort!</string>
+    <string name="performance_chart">Performance Chart</string>
+    <string name="accuracy">Accuracy</string>
+    <string name="correct">Correct</string>
+    <string name="incorrect">Incorrect</string>
+    <string name="questions_review">Questions Review</string>
+    <string name="quiz">Quiz</string>
+
+    <!-- Days -->
+    <string name="sun">Sun</string>
+    <string name="mon">Mon</string>
+    <string name="tue">Tue</string>
+    <string name="wed">Wed</string>
+    <string name="thu">Thu</string>
+    <string name="fri">Fri</string>
+    <string name="sat">Sat</string>
+
+    <string name="no_questions_available">There are not enough words for the quiz at this time. Please try again later.</string>
+    <string name="warning">Warning</string>
+    <string name="ok">OK</string>
+    <string name="no_flashcards_available">You’ve completed all flashcards. Great job!</string>
+    <string name="words">words</string>
+    <string name="choose_the_correct_answer_from_the_options_below">Choose the correct answer from the options below</string>
+    <string name="exit_confirmation">Are you sure you want to exit? If you leave now, your progress will be lost.</string>
+    <string name="leave">Leave</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="no_internet_connection">No Internet Connection</string>
+    <string name="check_internet_connection">Please check your internet connection and try again.</string>
+
+</resources>

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+
+        <variable
+            name="viewModel"
+            type="com.mea.feature_flashcards.ui.FlashcardsViewModel" />
+
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/motionLayout"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- Top App Bar -->
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/topAppBar"
+            android:layout_width="match_parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            android:layout_height="wrap_content">
+
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/material_toolbar"
+                style="@style/Widget.MaterialComponents.Toolbar.Primary"
+                android:background="@color/white"
+                android:elevation="4dp"
+                app:titleTextColor="@color/black"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                app:title="@string/flashcards" />
+
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <!-- Word Progress (üstte) -->
+        <TextView
+            android:id="@+id/tvWordProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="-"
+            android:textAppearance="@style/TextAppearance.MaterialComponents.Body2"
+            android:textColor="#444"
+            android:layout_marginTop="16dp"
+            app:layout_constraintTop_toBottomOf="@id/topAppBar"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/wordProgressBar"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginTop="8dp"
+            app:trackCornerRadius="8dp"
+            app:trackThickness="8dp"
+            app:indicatorColor="@color/primary"
+            app:trackColor="@color/primary_light"
+            app:layout_constraintTop_toBottomOf="@id/tvWordProgress"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <!-- Flashcard View -->
+        <com.yuyakaido.android.cardstackview.CardStackView
+            android:id="@+id/card_stack_view"
+            android:layout_width="0dp"
+            android:layout_height="300dp"
+            android:layout_marginVertical="36dp"
+            app:layout_constraintBottom_toTopOf="@+id/tts_rotate_group"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/wordProgressBar"
+            tools:listitem="@layout/item_flashcard" />
+
+        <!-- TTS & Rotate Buttons Group -->
+        <LinearLayout
+            android:id="@+id/tts_rotate_group"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            app:layout_constraintTop_toBottomOf="@id/card_stack_view"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ImageButton
+                android:id="@+id/btn_tts"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_tts_circle"
+                android:src="@drawable/ic_tts_speaker"
+                android:contentDescription="@string/tts_speak_desc"
+                android:elevation="2dp"
+                android:layout_margin="4dp"
+                android:padding="4dp"/>
+
+            <Space
+                android:layout_width="16dp"
+                android:layout_height="0dp" />
+
+            <ImageButton
+                android:id="@+id/btn_rotate"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@drawable/bg_tts_circle"
+                android:src="@drawable/ic_rotate"
+                android:contentDescription="@string/tts_speak_desc"
+                android:elevation="2dp"
+                android:layout_margin="4dp"
+                android:padding="4dp"/>
+        </LinearLayout>
+
+        <!-- Flashcard Action Buttons -->
+        <LinearLayout
+            android:id="@+id/flashcard_buttons_group"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginEnd="24dp"
+            android:layout_marginBottom="32dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tts_rotate_group">
+
+            <!-- I don't know button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_dont_know"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:backgroundTint="@color/white"
+                android:text="@string/i_dont_know"
+                android:textColor="@color/red"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/red"
+                app:strokeWidth="1dp"
+                app:icon="@drawable/ic_thumb_down"
+                app:iconTint="@color/red"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
+
+            <!-- I know button -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_know"
+                style="@style/Widget.MaterialComponents.Button"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/white"
+                android:text="@string/i_know"
+                android:textColor="@color/green"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/green"
+                app:strokeWidth="1dp"
+                app:icon="@drawable/ic_thumb_up"
+                app:iconTint="@color/green"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp" />
+        </LinearLayout>
+
+        <!-- Fullscreen Loader -->
+        <FrameLayout
+            android:id="@+id/fullscreenLoader"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#80000000"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center" />
+        </FrameLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>
