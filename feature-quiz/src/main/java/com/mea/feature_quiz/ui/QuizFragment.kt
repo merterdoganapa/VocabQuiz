@@ -3,15 +3,15 @@ package com.mea.feature_quiz.ui
 import android.annotation.SuppressLint
 import android.os.Bundle
 import android.view.View
+import androidx.activity.addCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import com.mea.core_data.base.BaseFragment
+import com.mea.core_data.setColor
 import com.mea.feature_quiz.R
 import com.mea.feature_quiz.databinding.FragmentQuizBinding
 import dagger.hilt.android.AndroidEntryPoint
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.addCallback
 
 @AndroidEntryPoint
 class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
@@ -43,7 +43,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     }
 
     private fun showConfirmationDialog() {
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(com.mea.core_data.R.string.warning)
             .setMessage(com.mea.core_data.R.string.exit_confirmation)
             .setPositiveButton(com.mea.core_data.R.string.leave) { _, _ ->
@@ -51,6 +51,9 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
             }
             .setNegativeButton(com.mea.core_data.R.string.cancel, null)
             .show()
+
+        dialog.setColor(AlertDialog.BUTTON_POSITIVE)
+        dialog.setColor(AlertDialog.BUTTON_NEGATIVE)
     }
 
     override fun setupUI() {
@@ -191,7 +194,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
     }
 
     private fun showErrorAndNavigateBack(message: String) {
-        AlertDialog.Builder(requireContext())
+        val dialog = AlertDialog.Builder(requireContext())
             .setTitle(com.mea.core_data.R.string.warning)
             .setMessage(message)
             .setPositiveButton(com.mea.core_data.R.string.ok) { _, _ ->
@@ -199,5 +202,7 @@ class QuizFragment : BaseFragment<FragmentQuizBinding, QuizViewModel>() {
             }
             .setCancelable(false)
             .show()
+
+        dialog.setColor(AlertDialog.BUTTON_POSITIVE)
     }
 }

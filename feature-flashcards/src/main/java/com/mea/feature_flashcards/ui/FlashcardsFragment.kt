@@ -1,13 +1,14 @@
 package com.mea.feature_flashcards.ui
 
-import android.app.AlertDialog
 import android.os.Bundle
+import android.speech.tts.TextToSpeech
 import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.activity.addCallback
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import com.mea.core_data.base.BaseFragment
+import com.mea.core_data.setColor
 import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.databinding.FragmentFlashcardsBinding
 import com.mea.feature_flashcards.ui.adapter.CardStackAdapter
@@ -20,7 +21,6 @@ import com.yuyakaido.android.cardstackview.StackFrom
 import com.yuyakaido.android.cardstackview.SwipeAnimationSetting
 import com.yuyakaido.android.cardstackview.SwipeableMethod
 import dagger.hilt.android.AndroidEntryPoint
-import android.speech.tts.TextToSpeech
 import java.util.Locale
 
 @AndroidEntryPoint
@@ -82,7 +82,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     private fun showConfirmationDialog() {
-        androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setTitle(com.mea.core_data.R.string.warning)
             .setMessage(com.mea.core_data.R.string.exit_confirmation)
             .setPositiveButton(com.mea.core_data.R.string.leave) { _, _ ->
@@ -90,6 +90,9 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
             }
             .setNegativeButton(com.mea.core_data.R.string.cancel, null)
             .show()
+
+        dialog.setColor(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+        dialog.setColor(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
     }
 
     private fun setupClickListeners() {
@@ -152,13 +155,14 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     }
 
     private fun showErrorAndNavigateBack(message: String) {
-        AlertDialog.Builder(requireContext())
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
             .setMessage(message)
             .setPositiveButton(com.mea.core_data.R.string.ok) { _, _ ->
                 requireActivity().finish()
             }
             .setCancelable(false)
             .show()
+        dialog.setColor(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
     }
 
     // Called when a card is being dragged
