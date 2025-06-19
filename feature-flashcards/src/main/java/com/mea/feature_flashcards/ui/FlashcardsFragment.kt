@@ -20,6 +20,8 @@ import com.yuyakaido.android.cardstackview.StackFrom
 import com.yuyakaido.android.cardstackview.SwipeAnimationSetting
 import com.yuyakaido.android.cardstackview.SwipeableMethod
 import dagger.hilt.android.AndroidEntryPoint
+import android.speech.tts.TextToSpeech
+import java.util.Locale
 
 @AndroidEntryPoint
 class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsViewModel>(),
@@ -28,6 +30,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     private lateinit var cardStackView: CardStackView
     private lateinit var manager: CardStackLayoutManager
     private lateinit var adapter: CardStackAdapter
+    private var textToSpeech: TextToSpeech? = null
 
     companion object {
         fun newInstance() = FlashcardsFragment()
@@ -46,11 +49,22 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         super.onViewCreated(view, savedInstanceState)
         cardStackView = binding.cardStackView
         manager = CardStackLayoutManager(context, this)
-        adapter = CardStackAdapter(emptyList())
+        adapter = CardStackAdapter(emptyList(), ::onTtsClick)
         setupCardStackView()
         setupClickListeners()
         observeViewModel()
         setupBackPressHandler()
+        textToSpeech = TextToSpeech(requireContext()) { status ->
+            if (status != TextToSpeech.SUCCESS) {
+                textToSpeech = null
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        super.onDestroyView()
     }
 
     private fun setupBackPressHandler() {
@@ -184,6 +198,22 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         cardStackView.itemAnimator.apply {
             if (this is DefaultItemAnimator) {
                 supportsChangeAnimations = false
+            }
+        }
+    }
+
+    private fun onTtsClick(position: Int, isFront: Boolean) {
+        val flashcards = viewModel.flashcardsData.value?.flashCards ?: return
+        val flashcard = flashcards.getOrNull(position) ?: return
+        val tts = textToSpeech ?: return
+        if (isFront) {
+            tts.language = Locale.ENGLISH
+            tts.speak(flashcard.word, TextToSpeech.QUEUE_FLUSH, null, null)
+        } else {
+            tts.language = Locale("tr")
+            val tr = flashcard.translations["tr"]?.getOrNull(0)?.translation
+            if (!tr.isNullOrBlank()) {
+                tts.speak(tr, TextToSpeech.QUEUE_FLUSH, null, null)
             }
         }
     }

@@ -14,7 +14,8 @@ import com.mea.feature_flashcards.R
 import com.mea.feature_flashcards.domain.model.Flashcard
 
 class CardStackAdapter(
-    private var flashcards: List<Flashcard> = emptyList()
+    private var flashcards: List<Flashcard> = emptyList(),
+    private val onTtsClick: (position: Int, isFront: Boolean) -> Unit
 ) : RecyclerView.Adapter<CardStackAdapter.ViewHolder>() {
 
     private val flippedStates = mutableMapOf<Int, Boolean>()
@@ -68,6 +69,14 @@ class CardStackAdapter(
             }
             flippedStates[position] = !isFlipped
         }
+
+        // Set click listeners for TTS buttons
+        holder.ttsFront.setOnClickListener {
+            onTtsClick(position, true)
+        }
+        holder.ttsBack.setOnClickListener {
+            onTtsClick(position, false)
+        }
     }
 
     private fun flipCard(showView: View, hideView: View) {
@@ -102,6 +111,8 @@ class CardStackAdapter(
         val frontView: LinearLayout = view.findViewById(R.id.frontView)
         val backView: LinearLayout = view.findViewById(R.id.backView)
         val flashcardView: CardView = view.findViewById(R.id.flashcardView)
+        val ttsFront: View = view.findViewById(R.id.btnTtsFront)
+        val ttsBack: View = view.findViewById(R.id.btnTtsBack)
     }
 
     @SuppressLint("NotifyDataSetChanged")

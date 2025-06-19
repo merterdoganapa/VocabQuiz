@@ -23,7 +23,7 @@
     <string name="i_dont_know">Bilmiyorum</string>
     <string name="flashcards">Kartlar</string>
     <string name="tap_to_flip">Çevirmek için dokun</string>
-    <string name="app_name">Kartlar</string>
+    <string name="app_name">VocabQuiz</string>
     <string name="flashcards_score_text">%2$d kelimeden %1$d tanesini bildiniz</string>
     <string name="known">Bilinen</string>
     <string name="need_practice">Tekrar Gerekli</string>
