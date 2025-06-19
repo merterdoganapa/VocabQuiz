@@ -36,16 +36,6 @@
                     android:textColor="#222"
                     android:textSize="28sp"
                     android:textStyle="bold" />
-                <ImageButton
-                    android:id="@+id/btnTtsFront"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="end|top"
-                    android:background="@android:color/transparent"
-                    android:src="@drawable/ic_tts_speaker"
-                    android:contentDescription="@string/tts_speak_desc"
-                    android:focusable="false"
-                    android:clickable="true" />
             </FrameLayout>
 
             <TextView
@@ -92,16 +82,6 @@
                     android:textColor="#4CAF50"
                     android:textSize="28sp"
                     android:textStyle="bold" />
-                <ImageButton
-                    android:id="@+id/btnTtsBack"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_gravity="end|top"
-                    android:background="@android:color/transparent"
-                    android:src="@drawable/ic_tts_speaker"
-                    android:contentDescription="@string/tts_speak_desc"
-                    android:focusable="false"
-                    android:clickable="true" />
             </FrameLayout>
 
             <TextView

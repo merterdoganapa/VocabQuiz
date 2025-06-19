@@ -31,6 +31,8 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     private lateinit var manager: CardStackLayoutManager
     private lateinit var adapter: CardStackAdapter
     private var textToSpeech: TextToSpeech? = null
+    private var isCardFlipped: Boolean = false
+    private var flippedPositions = mutableSetOf<Int>()
 
     companion object {
         fun newInstance() = FlashcardsFragment()
@@ -49,7 +51,7 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         super.onViewCreated(view, savedInstanceState)
         cardStackView = binding.cardStackView
         manager = CardStackLayoutManager(context, this)
-        adapter = CardStackAdapter(emptyList(), ::onTtsClick)
+        adapter = CardStackAdapter(emptyList(), flippedPositions, ::onCardClick)
         setupCardStackView()
         setupClickListeners()
         observeViewModel()
@@ -58,6 +60,12 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
             if (status != TextToSpeech.SUCCESS) {
                 textToSpeech = null
             }
+        }
+        binding.btnTts.setOnClickListener {
+            speakCurrentCard()
+        }
+        binding.btnRotate.setOnClickListener {
+            flipCurrentCard()
         }
     }
 
@@ -159,6 +167,9 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
     // Called when a card is swiped
     override fun onCardSwiped(direction: Direction) {
         viewModel.onCardSwiped(direction)
+        val currentIndex = viewModel.currentFlashcardIndex.value ?: 0
+        flippedPositions.remove(currentIndex)
+        adapter.notifyItemChanged(currentIndex)
     }
 
     // Called when a card is rewound
@@ -202,11 +213,22 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
         }
     }
 
-    private fun onTtsClick(position: Int, isFront: Boolean) {
+    private fun onCardClick(position: Int) {
+        if (flippedPositions.contains(position)) {
+            flippedPositions.remove(position)
+        } else {
+            flippedPositions.add(position)
+        }
+        adapter.notifyItemChanged(position)
+    }
+
+    private fun speakCurrentCard() {
         val flashcards = viewModel.flashcardsData.value?.flashCards ?: return
-        val flashcard = flashcards.getOrNull(position) ?: return
+        val currentIndex = viewModel.currentFlashcardIndex.value ?: 0
+        val flashcard = flashcards.getOrNull(currentIndex) ?: return
         val tts = textToSpeech ?: return
-        if (isFront) {
+        val isFlipped = flippedPositions.contains(currentIndex)
+        if (!isFlipped) {
             tts.language = Locale.ENGLISH
             tts.speak(flashcard.word, TextToSpeech.QUEUE_FLUSH, null, null)
         } else {
@@ -216,5 +238,10 @@ class FlashcardsFragment : BaseFragment<FragmentFlashcardsBinding, FlashcardsVie
                 tts.speak(tr, TextToSpeech.QUEUE_FLUSH, null, null)
             }
         }
+    }
+
+    private fun flipCurrentCard() {
+        val currentIndex = viewModel.currentFlashcardIndex.value ?: 0
+        onCardClick(currentIndex)
     }
 }
