@@ -21,3 +21,13 @@ data class Example(
     val sentence: String,
     val translation: String
 )
+
+private const val DEFAULT_LANGUAGE = "tr"
+
+/** First translation for [language], or an empty string when none exists. */
+fun Word.primaryTranslation(language: String = DEFAULT_LANGUAGE): String =
+    translations[language]?.firstOrNull()?.translation.orEmpty()
+
+/** First example sentence that exists for [language], if any. */
+fun Word.firstExample(language: String = DEFAULT_LANGUAGE): Example? =
+    translations[language]?.firstNotNullOfOrNull { it.examples.firstOrNull() }

@@ -1,0 +1,198 @@
+package com.mea.feature_main.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.mea.core_data.R as CoreR
+import com.mea.core_data.data.model.Word
+import com.mea.core_data.data.model.firstExample
+import com.mea.core_data.data.model.primaryTranslation
+import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.LevelBadge
+import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.PartOfSpeechChip
+import com.mea.core_ui.components.WeeklyStreak
+import com.mea.core_ui.theme.Spacing
+import com.mea.core_ui.theme.WordFontFamily
+
+@Composable
+fun HomeRoute(
+    onLearnClick: () -> Unit,
+    onQuizClick: () -> Unit,
+    viewModel: HomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Coming back from a flashcard/quiz session: the recommendations are stale.
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshRecommended()
+        onPauseOrDispose {}
+    }
+
+    HomeScreen(state, onLearnClick, onQuizClick, onRetry = viewModel::load)
+}
+
+@Composable
+fun HomeScreen(
+    state: HomeUiState,
+    onLearnClick: () -> Unit,
+    onQuizClick: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+        }
+
+        state.hasError -> MessageState(
+            message = stringResource(CoreR.string.error_generic),
+            modifier = modifier,
+            actionText = stringResource(CoreR.string.retry),
+            onAction = onRetry,
+        )
+
+        else -> LazyColumn(
+            modifier = modifier.fillMaxSize(),
+            contentPadding = PaddingValues(Spacing.md),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        ) {
+            state.activity?.let { activity ->
+                item {
+                    WeeklyStreak(
+                        title = stringResource(CoreR.string.streak_title, activity.streak),
+                        activity = activity.weekActivity,
+                        dayLabels = dayLabels(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    ActionCard(
+                        text = stringResource(CoreR.string.learn_today),
+                        icon = Icons.Rounded.School,
+                        containerColor = MaterialTheme.colorScheme.secondary,
+                        contentColor = MaterialTheme.colorScheme.onSecondary,
+                        onClick = onLearnClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ActionCard(
+                        text = stringResource(CoreR.string.start_quiz),
+                        icon = Icons.Rounded.Quiz,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        onClick = onQuizClick,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            if (state.recommendedWords.isNotEmpty()) {
+                item {
+                    Text(
+                        stringResource(CoreR.string.recommended_words),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(top = Spacing.xs),
+                    )
+                }
+                items(state.recommendedWords, key = { it.id }) { RecommendedWordCard(it) }
+            }
+        }
+    }
+}
+
+/** Sunday-first labels, matching the backend's `weekActivity` order. */
+@Composable
+private fun dayLabels(): List<String> = listOf(
+    stringResource(CoreR.string.sun),
+    stringResource(CoreR.string.mon),
+    stringResource(CoreR.string.tue),
+    stringResource(CoreR.string.wed),
+    stringResource(CoreR.string.thu),
+    stringResource(CoreR.string.fri),
+    stringResource(CoreR.string.sat),
+)
+
+@Composable
+private fun ActionCard(
+    text: String,
+    icon: ImageVector,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.height(120.dp),
+        shape = MaterialTheme.shapes.large,
+        color = containerColor,
+        contentColor = contentColor,
+    ) {
+        Column(
+            Modifier.padding(Spacing.md),
+            verticalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(32.dp))
+            Text(text, style = MaterialTheme.typography.titleMedium)
+        }
+    }
+}
+
+@Composable
+private fun RecommendedWordCard(word: Word) {
+    LexiconCard(modifier = Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            PartOfSpeechChip(word.partOfSpeech)
+            LevelBadge(word.level)
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            word.word,
+            style = MaterialTheme.typography.headlineMedium.copy(fontFamily = WordFontFamily),
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        val translation = word.primaryTranslation()
+        if (translation.isNotEmpty()) {
+            Text(translation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        word.firstExample()?.let {
+            Spacer(Modifier.height(Spacing.xs))
+            Text(
+                it.sentence,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

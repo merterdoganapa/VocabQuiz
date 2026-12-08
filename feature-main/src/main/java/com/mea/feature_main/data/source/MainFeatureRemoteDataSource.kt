@@ -22,20 +22,6 @@ data class GetWordsResponse(
 class MainFeatureRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable
 ) {
-    suspend fun getWords(
-    ): List<Word> {
-        val apiResponse = networkRequestable.request(
-            endpoint = "/api/get-words",
-            method = HttpMethod.GET,
-            responseType = object : TypeToken<GetWordsApiResponse>() {}
-        )
-
-        return apiResponse.data?.words?.map {
-            it.toDomain()
-        } ?: emptyList()
-
-    }
-
     suspend fun getMyWords(userId: String): List<Word> {
         val apiResponse = networkRequestable.request(
             endpoint = "/api/get-my-words",

@@ -1,19 +1,32 @@
 package com.mea.feature_quiz.ui
 
-import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.base.BaseViewModel
 import com.mea.core_data.data.UserManager
-import com.mea.feature_quiz.R
 import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
 import com.mea.feature_quiz.domain.usecase.MarkWordsAsLearnedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+/** Number of choices shown per question. The backend sends more; we trim to this. */
+internal const val OPTION_COUNT = 4
+
+/** One question, already reduced to [OPTION_COUNT] choices. */
+data class QuizQuestion(
+    val id: String,
+    val word: String,
+    val partOfSpeech: String,
+    val level: String,
+    val options: List<String>,
+    val correctIndex: Int,
+)
 
 data class QuestionAttempt(
     val questionId: String,
@@ -21,222 +34,148 @@ data class QuestionAttempt(
     val userAnswer: String?,
     val correctAnswer: String,
     val isCorrect: Boolean,
-    val isSkipped: Boolean
+    val isSkipped: Boolean,
 )
 
 data class QuizResult(
     val totalQuestions: Int,
     val correctAnswers: Int,
-    val accuracy: Int,
-    val incorrectAnswers: List<QuestionReview>,
-    val questionAttempts: List<QuestionAttempt>
+    val attempts: List<QuestionAttempt>,
+    /** False when sending the learned words to the server failed. */
+    val progressSaved: Boolean,
 )
 
-data class QuestionReview(
-    val question: String,
-    val userAnswer: String,
-    val correctAnswer: String
-)
+data class QuizUiState(
+    val isLoading: Boolean = true,
+    val hasError: Boolean = false,
+    val questions: List<QuizQuestion> = emptyList(),
+    val currentIndex: Int = 0,
+    /** Choice picked for the current question, null until answered. */
+    val selectedIndex: Int? = null,
+    val isSubmitting: Boolean = false,
+    val result: QuizResult? = null,
+) {
+    val current: QuizQuestion? get() = questions.getOrNull(currentIndex)
+    val isLastQuestion: Boolean get() = currentIndex == questions.lastIndex
+    val isEmpty: Boolean get() = !isLoading && !hasError && questions.isEmpty()
+}
 
 @HiltViewModel
 class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
     private val markWordsAsLearnedUseCase: MarkWordsAsLearnedUseCase,
     private val userManager: UserManager,
-    @ApplicationContext private val context: Context
-) : BaseViewModel() {
+) : ViewModel() {
 
-    private var _questionData = MutableLiveData<QuestionScreenData>()
-    val questionData: LiveData<QuestionScreenData> = _questionData
+    private val _uiState = MutableStateFlow(QuizUiState())
+    val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
 
-    private var _selectedAnswerIndex = MutableLiveData<Int?>()
-    val selectedAnswerIndex: LiveData<Int?> = _selectedAnswerIndex
+    /** Picked choice per question index; questions with no entry were skipped. */
+    private val answers = mutableMapOf<Int, Int>()
 
-    private var _quizResult = MutableLiveData<QuizResult>()
-    val quizResult: LiveData<QuizResult> = _quizResult
-
-    private var _error = MutableLiveData<String>()
-    val error: LiveData<String> = _error
-
-    private var _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
-
-    private var questions: List<Question> = emptyList()
-    private var currentQuestionIndex: Int = 0
-    private var incorrectAnswers = mutableListOf<QuestionReview>()
-    private var answeredQuestions = mutableSetOf<Int>()
-    private var questionAttempts = mutableListOf<QuestionAttempt>()
-
-    private var learnedWords: MutableSet<String> = mutableSetOf()
-
-    private var _isLastQuestion = MutableLiveData<Boolean>()
-    val isLastQuestion: LiveData<Boolean> = _isLastQuestion
-
-    private var _retryQuestionId = MutableLiveData<String?>()
-    val retryQuestionId: LiveData<String?> = _retryQuestionId
+    private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
     init {
-        loadQuestions()
+        load()
     }
 
-    private fun loadQuestions() {
+    fun load() {
         viewModelScope.launch {
-            _isLoading.value = true
-            questions = getQuestions(userManager.getUserData()?.userId ?: "") ?: emptyList()
-            
-            if (questions.isEmpty()) {
-                _error.value = context.getString(com.mea.core_data.R.string.no_questions_available)
-                _isLoading.value = false
-                return@launch
+            _uiState.update { QuizUiState(isLoading = true) }
+            try {
+                val questions = getQuestionsUseCase(userId).orEmpty().mapNotNull { it.toQuizQuestion() }
+                answers.clear()
+                _uiState.update { QuizUiState(isLoading = false, questions = questions) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { QuizUiState(isLoading = false, hasError = true) }
             }
-
-            _isLastQuestion.value = questions.size <= 1
-            updateQuestionScreenData(0)
-            _isLoading.value = false
         }
-    }
-
-    private fun updateQuestionScreenData(currentQuestionIndex: Int) {
-        if (questions.isEmpty() || currentQuestionIndex >= questions.size) return
-
-        _questionData.value = QuestionScreenData(
-            questionIndexInfo = context.getString(
-                com.mea.core_data.R.string.question_index_info,
-                (currentQuestionIndex + 1).toString(),
-                questions.size.toString()
-            ),
-            questionWord = questions[currentQuestionIndex].questionWord,
-            answers = questions[currentQuestionIndex].answers.map {
-                it.translation["tr"]?.firstOrNull()?.translation ?: ""
-            },
-            correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
-        )
     }
 
     fun selectAnswer(index: Int) {
-        if (_selectedAnswerIndex.value != null || answeredQuestions.contains(currentQuestionIndex)) return
-
-        answeredQuestions.add(currentQuestionIndex)
-        _selectedAnswerIndex.value = index
-        val correctAnswerIndex = questions[currentQuestionIndex].correctAnswerIndex
-
-        val currentQuestion = questions[currentQuestionIndex]
-        val userAnswer =
-            currentQuestion.answers[index].translation["tr"]?.firstOrNull()?.translation ?: ""
-        val correctAnswer =
-            currentQuestion.answers[correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
-                ?: ""
-        val isCorrect = index == correctAnswerIndex
-
-        // Add question attempt
-        questionAttempts.add(
-            QuestionAttempt(
-                questionId = currentQuestion.questionId,
-                questionWord = currentQuestion.questionWord,
-                userAnswer = userAnswer,
-                correctAnswer = correctAnswer,
-                isCorrect = isCorrect,
-                isSkipped = false
-            )
-        )
-
-        if (isCorrect) {
-            learnedWords.add(currentQuestion.questionId)
-        } else {
-            incorrectAnswers.add(
-                QuestionReview(
-                    question = "What is the meaning of '${currentQuestion.questionWord}'?",
-                    userAnswer = userAnswer,
-                    correctAnswer = correctAnswer
-                )
-            )
-        }
+        val state = _uiState.value
+        if (state.selectedIndex != null || state.current == null) return
+        answers[state.currentIndex] = index
+        _uiState.update { it.copy(selectedIndex = index) }
     }
 
+    /** Moves on without answering (counts as skipped) or after answering. */
     fun nextQuestion() {
-        val nextIndex = currentQuestionIndex + 1
-        if (nextIndex < questions.size) {
-            // Add skipped question attempt if current question wasn't answered
-            if (!answeredQuestions.contains(currentQuestionIndex)) {
-                val currentQuestion = questions[currentQuestionIndex]
-                questionAttempts.add(
-                    QuestionAttempt(
-                        questionId = currentQuestion.questionId,
-                        questionWord = currentQuestion.questionWord,
-                        userAnswer = null,
-                        correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
-                            ?: "",
-                        isCorrect = false,
-                        isSkipped = true
-                    )
-                )
-            }
-
-            currentQuestionIndex = nextIndex
-            _selectedAnswerIndex.value = null
-            _isLastQuestion.value = nextIndex == questions.size - 1
-            updateQuestionScreenData(nextIndex)
-        }
+        val state = _uiState.value
+        if (state.isLastQuestion) return
+        _uiState.update { it.copy(currentIndex = it.currentIndex + 1, selectedIndex = null) }
     }
 
-    private fun calculateQuizResult() {
-        val totalQuestions = questions.size
-        val correctAnswers = learnedWords.size
-        val accuracy = ((correctAnswers.toFloat() / totalQuestions.toFloat()) * 100).toInt()
+    fun completeQuiz() {
+        val state = _uiState.value
+        if (state.isSubmitting || state.result != null) return
 
-        _quizResult.value = QuizResult(
-            totalQuestions = totalQuestions,
-            correctAnswers = correctAnswers,
-            accuracy = accuracy,
-            incorrectAnswers = incorrectAnswers.toList(),
-            questionAttempts = questionAttempts.toList()
-        )
-    }
-
-    private suspend fun getQuestions(userId: String): List<Question>? {
-        return getQuestionsUseCase(userId)
-    }
-
-    fun onQuizCompleted() {
-        // Handle last question if not answered
-        if (!answeredQuestions.contains(currentQuestionIndex)) {
-            val currentQuestion = questions[currentQuestionIndex]
-            questionAttempts.add(
-                QuestionAttempt(
-                    questionId = currentQuestion.questionId,
-                    questionWord = currentQuestion.questionWord,
-                    userAnswer = null,
-                    correctAnswer = currentQuestion.answers[currentQuestion.correctAnswerIndex].translation["tr"]?.firstOrNull()?.translation
-                        ?: "",
-                    isCorrect = false,
-                    isSkipped = true
-                )
+        val attempts = state.questions.mapIndexed { index, question ->
+            val picked = answers[index]
+            QuestionAttempt(
+                questionId = question.id,
+                questionWord = question.word,
+                userAnswer = picked?.let { question.options[it] },
+                correctAnswer = question.options[question.correctIndex],
+                isCorrect = picked == question.correctIndex,
+                isSkipped = picked == null,
             )
         }
+        val learnedIds = attempts.filter { it.isCorrect }.map { it.questionId }
 
         viewModelScope.launch {
-            _isLoading.value = true
-            markWordsAsLearnedUseCase(
-                userManager.getUserData()?.userId ?: "",
-                learnedWords.toList()
-            )
-            calculateQuizResult()
-            _isLoading.value = false
+            _uiState.update { it.copy(isSubmitting = true) }
+            val saved = try {
+                if (learnedIds.isNotEmpty()) markWordsAsLearnedUseCase(userId, learnedIds)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            _uiState.update {
+                it.copy(
+                    isSubmitting = false,
+                    result = QuizResult(
+                        totalQuestions = attempts.size,
+                        correctAnswers = learnedIds.size,
+                        attempts = attempts,
+                        progressSaved = saved,
+                    ),
+                )
+            }
         }
-    }
-
-    fun setRetryQuestion(questionId: String) {
-        _retryQuestionId.value = questionId
-    }
-
-    fun clearRetryQuestion() {
-        _retryQuestionId.value = null
     }
 }
 
-data class QuestionScreenData(
-    val questionIndexInfo: String,
-    val questionWord: String,
-    val answers: List<String>,
-    val correctAnswerIndex: Int? = null
-)
+/**
+ * The backend returns the correct word among ~10 distractors, with `correctAnswerIndex` pointing
+ * into that list. We keep the correct answer, add up to three distinct distractors and shuffle,
+ * so the correct answer is always one of the visible choices.
+ */
+internal fun Question.toQuizQuestion(): QuizQuestion? {
+    fun text(answer: com.mea.feature_quiz.data.model.Answer) =
+        answer.translation["tr"]?.firstOrNull()?.translation.orEmpty().trim()
+
+    val correct = answers.getOrNull(correctAnswerIndex)?.let(::text)?.takeIf { it.isNotEmpty() } ?: return null
+    val distractors = answers
+        .filterIndexed { index, _ -> index != correctAnswerIndex }
+        .map(::text)
+        .filter { it.isNotEmpty() && !it.equals(correct, ignoreCase = true) }
+        .distinct()
+        .shuffled()
+        .take(OPTION_COUNT - 1)
+    if (distractors.isEmpty()) return null
+
+    val options = (distractors + correct).shuffled()
+    return QuizQuestion(
+        id = questionId,
+        word = questionWord,
+        partOfSpeech = partOfSpeech,
+        level = level,
+        options = options,
+        correctIndex = options.indexOf(correct),
+    )
+}

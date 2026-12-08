@@ -1,71 +1,73 @@
 package com.mea.feature_main.ui
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
-import com.mea.core_data.base.BaseViewModel
 import com.mea.core_data.data.model.Word
 import com.mea.core_data.today
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import com.mea.feature_main.domain.usecase.GetRecommendedWordsUseCase
-import com.mea.feature_main.domain.usecase.GetWordsUseCase
 import com.mea.feature_main.domain.usecase.UpdateUserActivityUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.Date
 import javax.inject.Inject
 
+data class HomeUiState(
+    val isLoading: Boolean = true,
+    val hasError: Boolean = false,
+    val activity: UpdateUserActivityResponse? = null,
+    val recommendedWords: List<Word> = emptyList(),
+)
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val getWordsUseCase: GetWordsUseCase,
     private val updateUserActivityUseCase: UpdateUserActivityUseCase,
     private val getRecommendedWordsUseCase: GetRecommendedWordsUseCase,
-    private val userManager: UserManager
-) : BaseViewModel() {
+    private val userManager: UserManager,
+) : ViewModel() {
 
-    private val _isLoading = MutableLiveData<Boolean>()
-    val isLoading: LiveData<Boolean> = _isLoading
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    private var _updateUserActivityResponse = MutableLiveData<UpdateUserActivityResponse?>()
-    val updateUserActivityResponse: LiveData<UpdateUserActivityResponse?> =
-        _updateUserActivityResponse
-
-    private var _recommendedWordsResponse = MutableLiveData<List<Word>?>()
-    val recommendedWordsResponse: LiveData<List<Word>?> = _recommendedWordsResponse
+    private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
     init {
-        loadData()
+        load()
     }
 
-    private fun loadData() {
+    /** Full (re)load: streak first, then recommendations. Shows the loading state. */
+    fun load() {
         viewModelScope.launch {
-            _isLoading.value = true
+            _uiState.update { it.copy(isLoading = true, hasError = false) }
             try {
-                val userActivity = updateUserActivity()
-                _updateUserActivityResponse.value = userActivity
-                val recommendedWords = getRecommendedWords()
-                _recommendedWordsResponse.value = recommendedWords
-            } finally {
-                _isLoading.value = false
+                val activity = updateUserActivityUseCase(userId = userId, loginDate = Date().today())
+                val words = getRecommendedWordsUseCase(userId).orEmpty()
+                _uiState.update { it.copy(isLoading = false, activity = activity, recommendedWords = words) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, hasError = true) }
             }
         }
     }
 
-    private suspend fun getWords(): List<Word>? {
-        return getWordsUseCase()
+    /** Quiet refresh used when coming back from a session; keeps current content on failure. */
+    fun refreshRecommended() {
+        if (_uiState.value.isLoading) return
+        viewModelScope.launch {
+            try {
+                val words = getRecommendedWordsUseCase(userId).orEmpty()
+                _uiState.update { it.copy(recommendedWords = words) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
+        }
     }
-
-    private suspend fun getRecommendedWords(): List<Word>? {
-        val userId = userManager.getUserData()?.userId ?: ""
-        return getRecommendedWordsUseCase(userId)
-    }
-
-    private suspend fun updateUserActivity(): UpdateUserActivityResponse? {
-        return updateUserActivityUseCase.invoke(
-            userId = userManager.getUserData()?.userId ?: "",
-            loginDate = Date().today()
-        )
-    }
-
 }

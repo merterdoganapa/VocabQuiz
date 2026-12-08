@@ -1,27 +1,44 @@
 package com.mea.feature_main.ui
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import com.bumptech.glide.Glide
-import com.mea.core_data.base.BaseViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserData
 import com.mea.core_data.data.UserManager
-import com.mea.core_data.data.model.Word
+import com.mea.feature_main.domain.usecase.GetMyWordsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+data class ProfileUiState(
+    val user: UserData? = null,
+    /** Null until loaded (or if loading failed), so the UI can hide the stat. */
+    val learnedWordsCount: Int? = null,
+)
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    userManager: UserManager
-) : BaseViewModel() {
+    private val userManager: UserManager,
+    private val getMyWordsUseCase: GetMyWordsUseCase,
+) : ViewModel() {
 
-    private var _userData = MutableLiveData<UserData?>()
-    val userData: LiveData<UserData?> = _userData
+    private val _uiState = MutableStateFlow(ProfileUiState(user = userManager.getUserData()))
+    val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
-    init {
-        userManager.getUserData()?.let {
-            _userData.value = it
+    fun refresh() {
+        val userId = userManager.getUserData()?.userId ?: return
+        viewModelScope.launch {
+            try {
+                val count = getMyWordsUseCase(userId)?.size
+                _uiState.update { it.copy(learnedWordsCount = count) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
         }
     }
-
 }

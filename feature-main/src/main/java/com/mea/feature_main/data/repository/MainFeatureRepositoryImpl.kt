@@ -14,10 +14,6 @@ class MainFeatureRepositoryImpl @Inject constructor(
     private val mainFeatureMockDataSource: MainFeatureMockDataSource
 ) : MainFeatureRepository {
 
-    override suspend fun getWords(): List<Word> {
-        return mainFeatureRemoteDataSource.getWords()
-    }
-
     override suspend fun getMyWords(userId: String): List<Word> {
         return mainFeatureRemoteDataSource.getMyWords(userId)
     }

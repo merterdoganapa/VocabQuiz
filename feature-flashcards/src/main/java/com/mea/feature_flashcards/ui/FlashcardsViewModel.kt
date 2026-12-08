@@ -1,150 +1,106 @@
 package com.mea.feature_flashcards.ui
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
-import com.mea.core_data.base.BaseViewModel
 import com.mea.feature_flashcards.domain.model.Flashcard
 import com.mea.feature_flashcards.domain.usecase.GetFlashcardsUseCase
 import com.mea.feature_flashcards.domain.usecase.MarkWordsAsLearnedUseCase
-import com.yuyakaido.android.cardstackview.Direction
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+enum class FlashcardAnswer { Know, DontKnow }
+
+data class FlashcardResponse(
+    val flashcard: Flashcard,
+    val answer: FlashcardAnswer,
+)
+
+data class FlashcardsUiState(
+    val isLoading: Boolean = true,
+    val hasError: Boolean = false,
+    val cards: List<Flashcard> = emptyList(),
+    val currentIndex: Int = 0,
+    val isFlipped: Boolean = false,
+    val responses: List<FlashcardResponse> = emptyList(),
+    val isSubmitting: Boolean = false,
+    val isFinished: Boolean = false,
+    /** False when sending the known words to the server failed. */
+    val progressSaved: Boolean = true,
+) {
+    val current: Flashcard? get() = cards.getOrNull(currentIndex)
+    val isEmpty: Boolean get() = !isLoading && !hasError && cards.isEmpty()
+}
 
 @HiltViewModel
 class FlashcardsViewModel @Inject constructor(
     private val getFlashcardsUseCase: GetFlashcardsUseCase,
     private val markWordsAsLearnedUseCase: MarkWordsAsLearnedUseCase,
     private val userManager: UserManager,
-) : BaseViewModel() {
+) : ViewModel() {
 
-    private var _flashcardsData = MutableLiveData<FlashcardsScreenData>()
-    val flashcardsData: LiveData<FlashcardsScreenData> = _flashcardsData
+    private val _uiState = MutableStateFlow(FlashcardsUiState())
+    val uiState: StateFlow<FlashcardsUiState> = _uiState.asStateFlow()
 
-    private var _currentFlashcardIndex = MutableLiveData<Int>()
-    val currentFlashcardIndex: LiveData<Int> = _currentFlashcardIndex
-
-    private var _progress = MutableLiveData<Int>()
-    val progress: LiveData<Int> = _progress
-
-    private var _userResponses = MutableLiveData<List<FlashcardResponse>>()
-    val userResponses: LiveData<List<FlashcardResponse>> = _userResponses
-
-    private var _navigateToResult = MutableLiveData<Boolean>()
-    val navigateToResult: LiveData<Boolean> = _navigateToResult
-
-    private var _isEmptyFlashcards = MutableLiveData<Boolean>()
-    val isEmptyFlashcards: LiveData<Boolean> = _isEmptyFlashcards
-
-    private val responses = mutableListOf<FlashcardResponse>()
+    private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
     init {
+        load()
+    }
+
+    fun load() {
         viewModelScope.launch {
-            showLoader()
-            val flashcards = getFlashcardsUseCase(userManager.getUserData()?.userId ?: "")
-            if (flashcards.isEmpty()) {
-                _isEmptyFlashcards.value = true
-            } else {
-                _flashcardsData.value = FlashcardsScreenData(
-                    flashCards = flashcards
-                )
-                _currentFlashcardIndex.value = 0
-                _progress.value = 0
+            _uiState.value = FlashcardsUiState(isLoading = true)
+            try {
+                val cards = getFlashcardsUseCase(userId)
+                _uiState.value = FlashcardsUiState(isLoading = false, cards = cards)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = FlashcardsUiState(isLoading = false, hasError = true)
             }
-            hideLoader()
         }
     }
 
-    fun onCardSwiped(direction: Direction) {
-        val currentData = _flashcardsData.value ?: return
-        val currentIndex = _currentFlashcardIndex.value ?: 0
-        val currentFlashcard = currentData.flashCards.getOrNull(currentIndex) ?: return
-
-        val response = when (direction) {
-            Direction.Right -> Response.Know
-            Direction.Left -> Response.DontKnow
-            else -> return
-        }
-
-        val flashCardResponse = FlashcardResponse(
-            flashcard = currentFlashcard,
-            response = response
-        )
-
-        handleResponse(flashCardResponse)
+    fun flip() {
+        _uiState.update { it.copy(isFlipped = !it.isFlipped) }
     }
 
-    fun onKnowButtonClicked() {
-        val currentData = _flashcardsData.value ?: return
-        val currentIndex = _currentFlashcardIndex.value ?: 0
-        val currentFlashcard = currentData.flashCards.getOrNull(currentIndex) ?: return
-        handleResponse(
-            FlashcardResponse(
-                flashcard = currentFlashcard,
-                response = Response.Know
-            )
-        )
-    }
+    fun answer(answer: FlashcardAnswer) {
+        val state = _uiState.value
+        val card = state.current ?: return
+        if (state.isSubmitting || state.isFinished) return
 
-    fun onDontKnowButtonClicked() {
-        val currentData = _flashcardsData.value ?: return
-        val currentIndex = _currentFlashcardIndex.value ?: 0
-        val currentFlashcard = currentData.flashCards.getOrNull(currentIndex) ?: return
-        handleResponse(
-            FlashcardResponse(
-                flashcard = currentFlashcard,
-                response = Response.DontKnow
-            )
-        )
-    }
-
-    private fun handleResponse(flashcardResponse: FlashcardResponse) {
-        responses.add(flashcardResponse)
-        _userResponses.value = responses.toList()
-        
-        val currentData = _flashcardsData.value ?: return
-        val nextIndex = (_currentFlashcardIndex.value ?: 0) + 1
-
-        // Update progress
-        val totalCards = currentData.flashCards.size
-        val progressPercentage = ((nextIndex.toFloat() / totalCards) * 100).toInt()
-        _progress.value = progressPercentage
-
-        if (nextIndex < currentData.flashCards.size) {
-            _currentFlashcardIndex.value = nextIndex
+        val responses = state.responses + FlashcardResponse(card, answer)
+        val nextIndex = state.currentIndex + 1
+        if (nextIndex < state.cards.size) {
+            _uiState.update { it.copy(responses = responses, currentIndex = nextIndex, isFlipped = false) }
         } else {
-            // All cards completed, mark words as learned and navigate to result
-            val learnedWordIds = responses
-                .filter { it.response == Response.Know }
-                .map { it.flashcard.id }
-
-            viewModelScope.launch {
-                markWordsAsLearnedUseCase(
-                    userId = userManager.getUserData()?.userId ?: "",
-                    wordIds = learnedWordIds
-                )
-                _navigateToResult.value = true
-            }
+            finish(responses)
         }
     }
 
-    fun onNavigatedToResult() {
-        _navigateToResult.value = false
+    private fun finish(responses: List<FlashcardResponse>) {
+        val knownIds = responses.filter { it.answer == FlashcardAnswer.Know }.map { it.flashcard.id }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(responses = responses, currentIndex = it.cards.size, isFlipped = false, isSubmitting = true)
+            }
+            val saved = try {
+                if (knownIds.isNotEmpty()) markWordsAsLearnedUseCase(userId, knownIds)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            _uiState.update { it.copy(isSubmitting = false, isFinished = true, progressSaved = saved) }
+        }
     }
-}
-
-data class FlashcardsScreenData(
-    val flashCards: List<Flashcard>
-)
-
-data class FlashcardResponse(
-    val flashcard: Flashcard,
-    val response: Response
-)
-
-enum class Response {
-    Know,
-    DontKnow
 }

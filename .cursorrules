@@ -9,133 +9,43 @@ Update the PROJECT_STATE.md file with the current status and tasks for each runn
 
 ### 1.1 Multi-Module Architecture
 
-The project follows a **multi-module architecture** for better maintainability and scalability. The main modules are:
-
-- **:app****/** → The entry point of the application.
-- **:core****/** → Shared utilities and common components.
-  - **:core-ui****/** → Common UI components and themes.
-  - **:core-network****/** → Retrofit setup, interceptors, and API configurations.
-  - **:core-database****/** → Room database, DAOs, and data persistence.
-  - **:core-domain****/** → Shared domain models and business logic.
-- **Feature Modules** (Each feature has its own domain & data layers):
-  - **:feature-wordlist****/**
-    - **:feature-wordlist-domain****/** → Use cases and business logic.
-    - **:feature-wordlist-data****/** → Repository and API communication.
-    - **:feature-wordlist-ui****/** → XML-based layouts and UI logic.
-
-This structure ensures modularization, better testability, and independent feature development.
+- **:app** → Entry point. `MainActivity` + `AppNavHost` (Navigation Compose) wire the feature graphs together.
+- **:core-ui** → Lexicon theme (`LexiconTheme`) and shared Compose components. All new UI goes through these.
+- **:core-data** → `UserManager`, `TokenManager`, `Word` models and mappers, shared strings (EN + TR).
+- **:core-network** → Ktor client and `NetworkRequestable`.
+- **Feature modules** (each with `ui / domain / data`): `:feature-splash`, `:feature-auth`, `:feature-main`
+  (Home, Profile, My Words), `:feature-quiz`, `:feature-flashcards`.
 
 ---
 
 ## 2. Architecture & Patterns
 
-### 2.1 Clean Architecture
+- **Compose UI only** (no XML layouts, no DataBinding, no Fragments).
+- **MVVM**: a `@HiltViewModel` exposes `StateFlow<XxxUiState>`; screens collect it with `collectAsStateWithLifecycle()`.
+- A screen is split into a stateful `XxxRoute` (gets the ViewModel) and a stateless `XxxScreen` (state + callbacks).
+- Each feature exposes its destinations as `NavGraphBuilder.xxxScreen(...)`; navigation is decided in `AppNavHost`.
+- Use cases in `domain`, repositories in `data`, Hilt modules `@Binds` repositories.
 
-Each feature module follows **Clean Architecture** principles:
+## 3. Design System
 
-- **UI Layer** → XML-based layouts and state handling.
-- **Domain Layer** → Use cases, business logic, and models.
-- **Data Layer** → Repositories, API calls, and data sources.
+- Use `LexiconTheme`, `MaterialTheme.colorScheme` and `LexiconTheme.colors`; never hard-code colors.
+- Words use `WordFontFamily` (serif). Spacing comes from `Spacing`.
+- Strings live in `:core-data` (`values/` and `values-tr/`); every user-facing string needs both languages.
 
-### 2.2 MVVM with UiState
+## 4. Network & Data
 
-- **ViewModel** handles state and exposes `StateFlow` for UI.
-- **UiState** is used to manage UI updates effectively.
-- **Hilt** is used for dependency injection.
+- Ktor via `NetworkRequestable`; responses are wrapped in `Response<T>` (`status`, `message`, `data`).
+- Catch network exceptions in ViewModels (rethrow `CancellationException`) and expose an error state with retry.
 
----
+## 5. Build System
 
-## 3. Dependency Injection
+- Version catalog `gradle/libs.versions.toml`; each module declares only what it needs.
+- Hilt uses KSP in library modules.
 
-- **Hilt** is used for DI.
-- Each module has its own DI setup to avoid unnecessary dependencies.
-- `@InstallIn(SingletonComponent::class)` is used for shared components.
-- Feature modules should provide `@Binds` repositories to ensure testability.
+## 6. Testing
 
----
+- JUnit + MockK for ViewModels; Compose UI tests for screens.
 
-## 4. State Management
+## 7. Code Quality
 
-- **StateFlow & SharedFlow** are preferred over LiveData.
-- **LiveData** can be used where necessary for UI updates in XML-based layouts.
-
----
-
-## 5. Network & Data Handling
-
-### 5.1 Retrofit Setup
-
-- Uses `OkHttpClient` with interceptors.
-- Responses are wrapped in `sealed class ApiResult<T>` for error handling.
-
-### 5.2 Offline Support
-
-- Room is used for local storage.
-- API data is cached to improve performance.
-
----
-
-## 6. Build System & Dependency Management
-
-- Uses **BuildSrc & Version Catalog (libs.versions.toml)** for dependency management.
-- Each module declares only the dependencies it needs.
-- Avoids unnecessary transitive dependencies.
-
----
-
-## 7. Testing
-
-### 7.1 Unit & Integration Testing
-
-- **Junit5 + MockK** for unit tests.
-- **Espresso & UIAutomator** for UI tests.
-- **Mockito + Hilt** for integration tests.
-
-### 7.2 CI/CD Testing
-
-- GitHub Actions for automated CI/CD pipeline.
-- Firebase Test Lab for UI testing on real devices.
-
----
-
-## 8. Security & Performance
-
-### 8.1 ProGuard & R8 Optimizations
-
-- Obfuscation rules are applied for sensitive libraries.
-- ProGuard rules are optimized for XML-based UI.
-
-### 8.2 Performance Optimizations
-
-- Uses **Baseline Profiles** to improve startup time.
-- Ensures proper View optimizations in XML.
-- Avoids excessive View redraws using `ViewStub` and `RecyclerView.ViewHolder` optimizations.
-
----
-
-## 9. Navigation
-
-- Uses **Jetpack Navigation Component (XML-based).**
-- Each feature module has its own `NavGraph`.
-- Deep links are supported for in-app navigation.
-
----
-
-## 10. Code Quality
-
-- **Ktlint** for code formatting.
-- **Detekt** for static code analysis.
-- **Lint rules** to enforce best practices.
-- **Conventional commits** for commit messages.
-
----
-
-## 11. Internationalization (i18n)
-
-- Strings are stored in `res/values/strings.xml`.
-- Supports multiple languages using `LocaleManager`.
-
----
-
-This updated structure improves maintainability, performance, and scalability while following best practices.
-
+- Ktlint / Detekt, conventional commits.

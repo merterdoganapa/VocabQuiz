@@ -1,0 +1,359 @@
+package com.mea.feature_flashcards.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Cached
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.ThumbDown
+import androidx.compose.material.icons.rounded.ThumbUp
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.mea.core_data.R as CoreR
+import com.mea.core_data.data.model.primaryTranslation
+import com.mea.core_ui.components.ConfirmDialog
+import com.mea.core_ui.components.LevelBadge
+import com.mea.core_ui.components.LexiconProgressBar
+import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.PartOfSpeechChip
+import com.mea.core_ui.components.SwipeCardStack
+import com.mea.core_ui.components.SwipeDirection
+import com.mea.core_ui.components.rememberSwipeCardState
+import com.mea.core_ui.theme.LexiconTheme
+import com.mea.core_ui.theme.Spacing
+import com.mea.core_ui.theme.WordFontFamily
+import com.mea.feature_flashcards.domain.model.Flashcard
+import kotlinx.coroutines.launch
+import java.util.Locale
+
+const val FLASHCARDS_ROUTE = "flashcards"
+
+fun NavGraphBuilder.flashcardsScreen(onExit: () -> Unit) {
+    composable(FLASHCARDS_ROUTE) { FlashcardsRoute(onExit = onExit) }
+}
+
+@Composable
+fun FlashcardsRoute(onExit: () -> Unit, viewModel: FlashcardsViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    FlashcardsScreen(
+        state = state,
+        onAnswer = viewModel::answer,
+        onFlip = viewModel::flip,
+        onRetry = viewModel::load,
+        onExit = onExit,
+    )
+}
+
+@Composable
+fun FlashcardsScreen(
+    state: FlashcardsUiState,
+    onAnswer: (FlashcardAnswer) -> Unit,
+    onFlip: () -> Unit,
+    onRetry: () -> Unit,
+    onExit: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier.fillMaxSize().systemBarsPadding()) {
+        when {
+            state.isFinished -> FlashcardsResultScreen(state, onDone = onExit)
+
+            state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+            }
+
+            state.hasError -> MessageState(
+                message = stringResource(CoreR.string.error_generic),
+                actionText = stringResource(CoreR.string.retry),
+                onAction = onRetry,
+            )
+
+            state.isEmpty -> MessageState(
+                message = stringResource(CoreR.string.no_flashcards_available),
+                actionText = stringResource(CoreR.string.back),
+                onAction = onExit,
+            )
+
+            else -> CardsContent(state, onAnswer, onFlip, onExit)
+        }
+    }
+}
+
+@Composable
+private fun CardsContent(
+    state: FlashcardsUiState,
+    onAnswer: (FlashcardAnswer) -> Unit,
+    onFlip: () -> Unit,
+    onExit: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val swipeState = rememberSwipeCardState()
+    val speaker = rememberSpeaker()
+    var confirmExit by remember { mutableStateOf(false) }
+    BackHandler { confirmExit = true }
+
+    if (confirmExit) {
+        ConfirmDialog(
+            title = stringResource(CoreR.string.warning),
+            message = stringResource(CoreR.string.exit_confirmation),
+            confirmText = stringResource(CoreR.string.leave),
+            dismissText = stringResource(CoreR.string.cancel),
+            onConfirm = onExit,
+            onDismiss = { confirmExit = false },
+        )
+    }
+
+    val total = state.cards.size
+    val onSwiped: (SwipeDirection) -> Unit = {
+        onAnswer(if (it == SwipeDirection.Right) FlashcardAnswer.Know else FlashcardAnswer.DontKnow)
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.padding(horizontal = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { confirmExit = true }) {
+                Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session))
+            }
+            LexiconProgressBar(progress = state.currentIndex.toFloat() / total, modifier = Modifier.weight(1f))
+        }
+        Text(
+            "${state.currentIndex + 1}/$total ${stringResource(CoreR.string.words)}",
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = Spacing.md).padding(top = Spacing.xs),
+        )
+
+        SwipeCardStack(
+            items = state.cards,
+            currentIndex = state.currentIndex,
+            state = swipeState,
+            onSwiped = onSwiped,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = Spacing.md, vertical = Spacing.md),
+        ) { card, index, dragRatio ->
+            FlashcardFace(
+                card = card,
+                tint = LexiconTheme.colors.cardTints[index % LexiconTheme.colors.cardTints.size],
+                isFlipped = index == state.currentIndex && state.isFlipped,
+                dragRatio = dragRatio,
+                onClick = onFlip,
+            )
+        }
+
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AnswerButton(
+                icon = Icons.Rounded.ThumbDown,
+                label = stringResource(CoreR.string.i_dont_know),
+                container = LexiconTheme.colors.dangerContainer,
+                content = LexiconTheme.colors.danger,
+                onClick = { scope.launch { swipeState.swipe(SwipeDirection.Left) } },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                SmallRoundButton(Icons.Rounded.Cached, stringResource(CoreR.string.flip_card), onClick = onFlip)
+                SmallRoundButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word)) {
+                    val card = state.current ?: return@SmallRoundButton
+                    if (state.isFlipped) speaker.speak(card.primaryTranslationTr(), Locale("tr"))
+                    else speaker.speak(card.word, Locale.ENGLISH)
+                }
+            }
+            AnswerButton(
+                icon = Icons.Rounded.ThumbUp,
+                label = stringResource(CoreR.string.i_know),
+                container = LexiconTheme.colors.successContainer,
+                content = LexiconTheme.colors.success,
+                onClick = { scope.launch { swipeState.swipe(SwipeDirection.Right) } },
+            )
+        }
+    }
+}
+
+private fun Flashcard.primaryTranslationTr(): String = translations["tr"]?.firstOrNull()?.translation.orEmpty()
+
+@Composable
+private fun AnswerButton(
+    icon: ImageVector,
+    label: String,
+    container: Color,
+    content: Color,
+    onClick: () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Surface(onClick = onClick, shape = CircleShape, color = container, modifier = Modifier.size(64.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = label, tint = content, modifier = Modifier.size(28.dp))
+            }
+        }
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SmallRoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.size(48.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = description, modifier = Modifier.size(22.dp))
+        }
+    }
+}
+
+/** One card: front shows the English word, back the Turkish meaning. Flips around the Y axis. */
+@Composable
+private fun FlashcardFace(
+    card: Flashcard,
+    tint: Color,
+    isFlipped: Boolean,
+    dragRatio: Float,
+    onClick: () -> Unit,
+) {
+    val rotation by animateFloatAsState(if (isFlipped) 180f else 0f, tween(400), label = "flip")
+    val showBack = rotation > 90f
+    val lexicon = LexiconTheme.colors
+    // Hint colour grows as the card is dragged toward either side.
+    val hintColor = if (dragRatio >= 0f) lexicon.success else lexicon.danger
+    val hintAlpha = (kotlin.math.abs(dragRatio) * 2f).coerceIn(0f, 0.9f)
+
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 14f * density
+            }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = tint,
+        border = BorderStroke(if (hintAlpha > 0f) 3.dp else 1.dp, if (hintAlpha > 0f) hintColor.copy(alpha = hintAlpha) else MaterialTheme.colorScheme.outline),
+    ) {
+        // Counter-rotate the back so its text is not mirrored.
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer { rotationY = if (showBack) 180f else 0f }
+                .padding(Spacing.lg),
+        ) {
+            if (showBack) CardBack(card) else CardFront(card)
+        }
+    }
+}
+
+@Composable
+private fun CardFront(card: Flashcard) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            PartOfSpeechChip(card.partOfSpeech)
+            LevelBadge(card.level)
+        }
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                card.word,
+                style = MaterialTheme.typography.displayMedium.copy(fontFamily = WordFontFamily),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            val example = card.translations["tr"]?.firstNotNullOfOrNull { it.examples.firstOrNull() }
+            if (example != null) {
+                Spacer(Modifier.height(Spacing.md))
+                Text(
+                    example.sentence,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Text(
+            stringResource(CoreR.string.tap_to_flip),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.alpha(0.8f),
+        )
+    }
+}
+
+@Composable
+private fun CardBack(card: Flashcard) {
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                card.primaryTranslationTr().ifEmpty { "—" },
+                style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+            val example = card.translations["tr"]?.firstNotNullOfOrNull { it.examples.firstOrNull() }
+            if (example != null) {
+                Spacer(Modifier.height(Spacing.md))
+                Text(
+                    example.translation,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        Text(
+            stringResource(CoreR.string.tap_to_flip),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.alpha(0.8f),
+        )
+    }
+}

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.hilt.plugin)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.google.services)
@@ -41,7 +42,7 @@ android {
     }
 
     buildFeatures {
-        dataBinding = true
+        compose = true
     }
 }
 
@@ -49,11 +50,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.recyclerview)
     implementation(libs.androidx.lifecycle.viewModel)
-    implementation(libs.fragment.ktx)
 
     // Testing dependencies
     testImplementation(libs.junit)
@@ -66,11 +63,10 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     kapt(libs.hilt.compiler)
 
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
+    implementation(libs.androidx.hilt.navigation.compose)
 
     implementation(project(":core-network"))
-    implementation(project(":core-navigation"))
+    implementation(project(":core-ui"))
     implementation(project(":feature-auth"))
     implementation(project(":feature-splash"))
     implementation(project(":feature-main"))

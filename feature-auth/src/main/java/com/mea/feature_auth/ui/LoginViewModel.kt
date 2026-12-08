@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.IntentSenderRequest
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mea.core_data.base.BaseViewModel
 import com.mea.core_data.data.TokenManager
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.isInternetAvailable
@@ -30,7 +30,7 @@ class LoginViewModel @Inject constructor(
     private val userManager: UserManager,
     private val googleAuthUiClient: GoogleAuthUiClient,
     @ApplicationContext val context: Context
-) : BaseViewModel() {
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -81,7 +81,12 @@ class LoginViewModel @Inject constructor(
             val signInResult = googleAuthUiClient.signInWithIntent(
                 intent = intent ?: return@launch
             )
-            _uiState.value = LoginUiState.Success(signInResult.data?.idToken ?: "")
+            val userData = signInResult.data
+            _uiState.value = if (userData != null) {
+                LoginUiState.Success(userData.idToken)
+            } else {
+                LoginUiState.Error(signInResult.errorMessage ?: "Sign-in failed")
+            }
         }
     }
 

@@ -5,7 +5,6 @@ plugins {
     alias(libs.plugins.hilt.plugin)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
 }
 
 android {
@@ -37,16 +36,12 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true
-        dataBinding = true
     }
 }
 
 dependencies {
 
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
     implementation(libs.play.services.auth)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -70,5 +65,4 @@ dependencies {
     ksp(libs.room.compiler)
 
     implementation(project(":core-network"))
-    implementation(project(":core-navigation"))
 }

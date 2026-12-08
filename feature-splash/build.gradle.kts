@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.hilt.plugin)
     alias(libs.plugins.kotlinx.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -36,22 +37,16 @@ android {
     }
 
     buildFeatures {
-        viewBinding = true
-        dataBinding = true
         buildConfig = true
+        compose = true
     }
 }
 
 dependencies {
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.material)
-    implementation(libs.androidx.activity)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.recyclerview)
     implementation(libs.androidx.lifecycle.viewModel)
-    implementation(libs.fragment.ktx)
     implementation(project(":core-data"))
+    implementation(project(":core-ui"))
 
     // Testing dependencies
     testImplementation(libs.junit)
@@ -65,13 +60,10 @@ dependencies {
     ksp(libs.hilt.compiler)
 
     // Navigation
-    implementation(libs.androidx.navigation.ui.ktx)
-    implementation(libs.androidx.navigation.fragment.ktx)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
 
-    implementation(project(":core-navigation"))
 
 }

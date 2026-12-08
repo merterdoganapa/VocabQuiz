@@ -18,30 +18,36 @@ This project aims to help users learn the **Oxford 3000** words, a curated list 
 ## 3. Technologies & Architecture
 
 ### 3.1 UI & Framework
-- Traditional **XML-based UI**.
-- Uses **ViewModel + LiveData** for state management.
-- **Navigation Component** for screen transitions.
+- **Jetpack Compose** with Material 3 and the custom **Lexicon** theme (`:core-ui`).
+- Single `MainActivity` hosting **Navigation Compose**; every feature module exposes its screens as a
+  `NavGraphBuilder` extension (e.g. `splashScreen`, `loginScreen`, `mainScreen`, `quizScreen`, `flashcardsScreen`).
+- **ViewModel + StateFlow** with one `UiState` data class per screen.
 
 ### 3.2 Data & Storage
-- **Room Database** for storing words and user progress.
-- **Shared Preferences** for simple data persistence.
-- **Retrofit** for potential future API integrations.
+- **Ktor** client (+ Gson) against Firebase Cloud Functions (`https://vocab-quiz-a098c.web.app/api/...`).
+- **DataStore** for tokens; user session held in `UserManager`.
+- **Firebase Auth** with Google One Tap sign-in.
 
 ### 3.3 Architecture
-- **MVVM (Model-View-ViewModel)**
-- Modular structure for scalability and maintainability.
+- **MVVM + Clean Architecture** (ui / domain / data per feature), **Hilt** for DI.
+- Multi-module: `:app`, `:core-ui`, `:core-data`, `:core-network`, `:feature-splash`, `:feature-auth`,
+  `:feature-main`, `:feature-quiz`, `:feature-flashcards`.
+
+### 3.4 Design system (Lexicon)
+- Ink-navy on warm paper (`#1F2A44` / `#FAF6EE`), gold accent (`#FFD54F`), sage green for correct, coral for wrong.
+- Serif font for words (dictionary-entry look), sans-serif for UI. Light and dark themes.
+- Reusable components live in `:core-ui` (`LexiconButton`, `LexiconCard`, `AnswerOption`, `WeeklyStreak`,
+  `SwipeCardStack`, `ScoreRing`, ...). Semantic colors: `LexiconTheme.colors`.
 
 ## 4. Features
 - **Word Categories**: Words grouped by difficulty or topic.
 - **Daily Word Reminders**: Notifications to reinforce learning.
 - **Progress Tracking**: Users can see how many words they have mastered.
-- **Offline Mode**: Learning without an internet connection.
 
 ## 5. Future Improvements
+- **Offline Mode**: Learning without an internet connection (not implemented yet).
 - **AI-powered word recommendations** based on user progress.
-- **Pronunciation Guide** with text-to-speech integration.
 - **Leaderboard & Challenges** to encourage engagement.
-- **Dark Mode** for better user experience.
 
 ## 6. Deployment & Maintenance
 - The app will be published on **Google Play Store**.

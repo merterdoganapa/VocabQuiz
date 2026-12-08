@@ -1,9 +1,7 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.VocabQuiz" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-         <item name="colorPrimary">@color/primary</item>
-    </style>
 
-    <style name="Theme.VocabQuiz" parent="Base.Theme.VocabQuiz" />
+    <!-- App theme: matches the Lexicon background so there is no white flash before Compose draws. -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/lexicon_background</item>
+    </style>
 </resources>
