@@ -41,9 +41,10 @@ object NetworkModule {
     @Singleton
     fun provideNetworkRequestable(
         client: HttpClient,
-        gson: Gson
+        gson: Gson,
+        idTokenProvider: IdTokenProvider,
     ): NetworkRequestable {
-        return KtorNetworkRequestable(client, gson)
+        return KtorNetworkRequestable(client, gson, idTokenProvider)
     }
 
 }

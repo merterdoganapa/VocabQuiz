@@ -5,5 +5,4 @@ import com.mea.feature_flashcards.domain.model.Flashcard
 
 interface FlashcardsRepository {
     suspend fun getRandomFlashcards(userId: String): List<Flashcard>
-    suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>?
 }

@@ -15,9 +15,4 @@ class FlashcardsRepositoryImpl @Inject constructor(
             it.toDomain()
         }
     }
-
-    override suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
-        return flashcardsRemoteDataSource.markWordsAsLearned(userId, wordIds)
-    }
-
 }

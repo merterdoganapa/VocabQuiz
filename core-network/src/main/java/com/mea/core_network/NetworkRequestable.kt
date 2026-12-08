@@ -24,3 +24,8 @@ sealed class NetworkError : Exception() {
     object Unauthorized : NetworkError()
     data class Custom(override val message: String) : NetworkError()
 }
+
+/** Supplies the signed-in user's current Firebase ID token, or null when nobody is signed in. */
+fun interface IdTokenProvider {
+    suspend fun idToken(): String?
+}

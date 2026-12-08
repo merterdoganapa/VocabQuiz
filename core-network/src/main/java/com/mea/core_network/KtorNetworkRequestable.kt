@@ -14,7 +14,8 @@ import javax.inject.Inject
 
 class KtorNetworkRequestable @Inject constructor(
     private val client: HttpClient,
-    private val gson: Gson
+    private val gson: Gson,
+    private val idTokenProvider: IdTokenProvider,
 ) : NetworkRequestable {
     override suspend fun <T> request(
         endpoint: String,
@@ -23,6 +24,15 @@ class KtorNetworkRequestable @Inject constructor(
         headers: Map<String, String>,
         responseType: TypeToken<T>
     ): T {
+        val token = if (headers.keys.any { it.equals("Authorization", ignoreCase = true) }) null else
+            try {
+                idTokenProvider.idToken()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+
         val response = client.request {
             url(endpoint)
 
@@ -36,6 +46,7 @@ class KtorNetworkRequestable @Inject constructor(
             headers.forEach { (key, value) ->
                 header(key, value)
             }
+            if (token != null) header("Authorization", "Bearer $token")
 
             if (body != null) {
                 contentType(ContentType.Application.Json)

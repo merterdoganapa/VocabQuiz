@@ -4,5 +4,4 @@ import com.mea.feature_quiz.data.model.Question
 
 interface QuizRepository {
     suspend fun getQuestions(userId: String): List<Question>?
-    suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>?
 }

@@ -14,12 +14,6 @@ data class GetFlashcardsResponse(
     val flashcards: List<FlashcardDto>
 )
 
-class MarkWordsAsLearnedApiResponse : Response<MarkWordsAsLearnedResponse>()
-
-data class MarkWordsAsLearnedResponse(
-    val wordIds: List<String>
-)
-
 class FlashcardsRemoteDataSource @Inject constructor(
     private val networkRequestable: NetworkRequestable
 ) {
@@ -37,20 +31,5 @@ class FlashcardsRemoteDataSource @Inject constructor(
         )
 
         return apiResponse.data?.flashcards ?: emptyList()
-    }
-
-    suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
-        val apiResponse = networkRequestable.request(
-            endpoint = "/api/mark-words-learned",
-            method = HttpMethod.POST,
-            body = mapOf(
-                "userId" to userId,
-                "wordIds" to wordIds,
-                "flashcard" to true
-            ),
-            responseType = object : TypeToken<MarkWordsAsLearnedApiResponse>() {}
-        )
-
-        return apiResponse.data?.wordIds
     }
 }

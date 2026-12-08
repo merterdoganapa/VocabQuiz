@@ -2,14 +2,18 @@ package com.mea.feature_flashcards
 
 import com.mea.core_data.data.UserData
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.session.SessionAnswer
+import com.mea.core_data.session.SessionRepository
+import com.mea.core_data.session.SessionResult
+import com.mea.core_data.session.SessionType
 import com.mea.feature_flashcards.domain.model.Flashcard
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
 import com.mea.feature_flashcards.domain.usecase.GetFlashcardsUseCase
-import com.mea.feature_flashcards.domain.usecase.MarkWordsAsLearnedUseCase
 import com.mea.feature_flashcards.ui.FlashcardAnswer
 import com.mea.feature_flashcards.ui.FlashcardsViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -18,22 +22,40 @@ private fun card(id: String) = Flashcard(id = id, word = "word-$id", translation
 
 private class FakeFlashcardsRepository(
     var cards: () -> List<Flashcard> = { emptyList() },
-    var markResult: () -> List<String>? = { emptyList() },
 ) : FlashcardsRepository {
-    val marked = mutableListOf<List<String>>()
     override suspend fun getRandomFlashcards(userId: String) = cards()
-    override suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
-        marked += wordIds
-        return markResult()
+}
+
+private class FakeSessionRepository(
+    var result: () -> SessionResult = { SessionResult(streak = 2, longestStreak = 4, learnedCount = 9, newBadges = emptyList()) },
+) : SessionRepository {
+    class Call(val sessionId: String, val type: SessionType, val answers: List<SessionAnswer>, val durationSec: Int)
+
+    val calls = mutableListOf<Call>()
+
+    override suspend fun complete(
+        sessionId: String,
+        type: SessionType,
+        answers: List<SessionAnswer>,
+        startedAtMs: Long,
+        durationSec: Int,
+    ): SessionResult {
+        calls += Call(sessionId, type, answers, durationSec)
+        return result()
     }
 }
 
 class FlashcardsViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
-    private fun viewModel(repo: FakeFlashcardsRepository): FlashcardsViewModel {
+    private var now = 5_000_000L
+
+    private fun viewModel(
+        repo: FakeFlashcardsRepository,
+        sessions: FakeSessionRepository = FakeSessionRepository(),
+    ): FlashcardsViewModel {
         val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
-        return FlashcardsViewModel(GetFlashcardsUseCase(repo), MarkWordsAsLearnedUseCase(repo), users)
+        return FlashcardsViewModel(GetFlashcardsUseCase(repo), sessions, users).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
     }
 
     @Test
@@ -70,55 +92,62 @@ class FlashcardsViewModelTest {
     }
 
     @Test
-    fun `finishing marks only known words as learned`() {
-        val repo = FakeFlashcardsRepository(cards = { listOf(card("1"), card("2"), card("3")) })
-        val vm = viewModel(repo)
+    fun `finishing reports every answer, known or not`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeFlashcardsRepository(cards = { listOf(card("1"), card("2"), card("3")) }), sessions)
 
         vm.answer(FlashcardAnswer.Know)
         vm.answer(FlashcardAnswer.DontKnow)
+        now += 42_000
         vm.answer(FlashcardAnswer.Know)
 
         val state = vm.uiState.value
         assertTrue(state.isFinished)
         assertTrue(state.progressSaved)
+        assertEquals(9, state.session?.learnedCount)
         assertEquals(3, state.responses.size)
-        assertEquals(listOf(listOf("1", "3")), repo.marked)
+
+        val call = sessions.calls.single()
+        assertEquals(SessionType.Flashcard, call.type)
+        assertEquals(
+            listOf(SessionAnswer("1", true), SessionAnswer("2", false), SessionAnswer("3", true)),
+            call.answers,
+        )
+        assertEquals(42, call.durationSec)
     }
 
     @Test
-    fun `nothing is sent when no card was known`() {
-        val repo = FakeFlashcardsRepository(cards = { listOf(card("1")) })
-        val vm = viewModel(repo)
+    fun `a session where nothing was known is still recorded`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeFlashcardsRepository(cards = { listOf(card("1")) }), sessions)
 
         vm.answer(FlashcardAnswer.DontKnow)
 
         assertTrue(vm.uiState.value.isFinished)
-        assertTrue(repo.marked.isEmpty())
+        assertEquals(listOf(SessionAnswer("1", false)), sessions.calls.single().answers)
     }
 
     @Test
     fun `save failure still finishes the session but reports it`() {
-        val repo = FakeFlashcardsRepository(
-            cards = { listOf(card("1")) },
-            markResult = { throw RuntimeException("offline") },
-        )
-        val vm = viewModel(repo)
+        val sessions = FakeSessionRepository(result = { throw RuntimeException("offline") })
+        val vm = viewModel(FakeFlashcardsRepository(cards = { listOf(card("1")) }), sessions)
 
         vm.answer(FlashcardAnswer.Know)
 
         assertTrue(vm.uiState.value.isFinished)
         assertFalse(vm.uiState.value.progressSaved)
+        assertNull(vm.uiState.value.session)
     }
 
     @Test
     fun `answers after the session ended are ignored`() {
-        val repo = FakeFlashcardsRepository(cards = { listOf(card("1")) })
-        val vm = viewModel(repo)
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeFlashcardsRepository(cards = { listOf(card("1")) }), sessions)
 
         vm.answer(FlashcardAnswer.Know)
         vm.answer(FlashcardAnswer.Know)
 
         assertEquals(1, vm.uiState.value.responses.size)
-        assertEquals(1, repo.marked.size)
+        assertEquals(1, sessions.calls.size)
     }
 }

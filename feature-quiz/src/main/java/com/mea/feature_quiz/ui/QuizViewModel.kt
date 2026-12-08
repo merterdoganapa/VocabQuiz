@@ -3,9 +3,12 @@ package com.mea.feature_quiz.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.session.SessionAnswer
+import com.mea.core_data.session.SessionRepository
+import com.mea.core_data.session.SessionResult
+import com.mea.core_data.session.SessionType
 import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
-import com.mea.feature_quiz.domain.usecase.MarkWordsAsLearnedUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 import javax.inject.Inject
 
 /** Number of choices shown per question. The backend sends more; we trim to this. */
@@ -41,8 +45,10 @@ data class QuizResult(
     val totalQuestions: Int,
     val correctAnswers: Int,
     val attempts: List<QuestionAttempt>,
-    /** False when sending the learned words to the server failed. */
+    /** False when sending the session to the server failed. */
     val progressSaved: Boolean,
+    /** Streak, learned count and new badges as the server reports them; null if saving failed. */
+    val session: SessionResult? = null,
 )
 
 data class QuizUiState(
@@ -63,7 +69,7 @@ data class QuizUiState(
 @HiltViewModel
 class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
-    private val markWordsAsLearnedUseCase: MarkWordsAsLearnedUseCase,
+    private val sessions: SessionRepository,
     private val userManager: UserManager,
 ) : ViewModel() {
 
@@ -75,6 +81,11 @@ class QuizViewModel @Inject constructor(
 
     private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
+    /** Stays the same across retries so the server never counts this quiz twice. */
+    private val sessionId = UUID.randomUUID().toString()
+    private var startedAt = 0L
+    internal var clock: () -> Long = { System.currentTimeMillis() }
+
     init {
         load()
     }
@@ -85,6 +96,7 @@ class QuizViewModel @Inject constructor(
             try {
                 val questions = getQuestionsUseCase(userId).orEmpty().mapNotNull { it.toQuizQuestion() }
                 answers.clear()
+                startedAt = clock()
                 _uiState.update { QuizUiState(isLoading = false, questions = questions) }
             } catch (e: CancellationException) {
                 throw e
@@ -123,26 +135,34 @@ class QuizViewModel @Inject constructor(
                 isSkipped = picked == null,
             )
         }
-        val learnedIds = attempts.filter { it.isCorrect }.map { it.questionId }
+        val answered = attempts.filter { !it.isSkipped }.map { SessionAnswer(it.questionId, it.isCorrect) }
+        val correctCount = attempts.count { it.isCorrect }
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
-            val saved = try {
-                if (learnedIds.isNotEmpty()) markWordsAsLearnedUseCase(userId, learnedIds)
-                true
+            val session = try {
+                if (answered.isEmpty()) null else sessions.complete(
+                    sessionId = sessionId,
+                    type = SessionType.Quiz,
+                    answers = answered,
+                    startedAtMs = startedAt,
+                    durationSec = ((clock() - startedAt) / 1000).toInt().coerceAtLeast(0),
+                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                false
+                null
             }
+            val saved = answered.isEmpty() || session != null
             _uiState.update {
                 it.copy(
                     isSubmitting = false,
                     result = QuizResult(
                         totalQuestions = attempts.size,
-                        correctAnswers = learnedIds.size,
+                        correctAnswers = correctCount,
                         attempts = attempts,
                         progressSaved = saved,
+                        session = session,
                     ),
                 )
             }

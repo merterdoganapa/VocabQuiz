@@ -3,11 +3,14 @@ package com.mea.feature_quiz
 import com.mea.core_data.data.UserData
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.data.model.WordTranslation
+import com.mea.core_data.session.SessionAnswer
+import com.mea.core_data.session.SessionRepository
+import com.mea.core_data.session.SessionResult
+import com.mea.core_data.session.SessionType
 import com.mea.feature_quiz.data.model.Answer
 import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.repository.QuizRepository
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
-import com.mea.feature_quiz.domain.usecase.MarkWordsAsLearnedUseCase
 import com.mea.feature_quiz.ui.OPTION_COUNT
 import com.mea.feature_quiz.ui.QuizViewModel
 import com.mea.feature_quiz.ui.toQuizQuestion
@@ -37,13 +40,26 @@ private fun question(id: String, correctIndex: Int = 3, count: Int = 11): Questi
 
 private class FakeQuizRepository(
     var questions: () -> List<Question>? = { emptyList() },
-    var markResult: () -> List<String>? = { emptyList() },
 ) : QuizRepository {
-    val markedIds = mutableListOf<List<String>>()
     override suspend fun getQuestions(userId: String) = questions()
-    override suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
-        markedIds += wordIds
-        return markResult()
+}
+
+private class FakeSessionRepository(
+    var result: () -> SessionResult = { SessionResult(streak = 3, longestStreak = 5, learnedCount = 12, newBadges = emptyList()) },
+) : SessionRepository {
+    class Call(val sessionId: String, val type: SessionType, val answers: List<SessionAnswer>, val startedAtMs: Long, val durationSec: Int)
+
+    val calls = mutableListOf<Call>()
+
+    override suspend fun complete(
+        sessionId: String,
+        type: SessionType,
+        answers: List<SessionAnswer>,
+        startedAtMs: Long,
+        durationSec: Int,
+    ): SessionResult {
+        calls += Call(sessionId, type, answers, startedAtMs, durationSec)
+        return result()
     }
 }
 
@@ -94,10 +110,14 @@ class QuizQuestionMappingTest {
 class QuizViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
-    private fun viewModel(repo: FakeQuizRepository): QuizViewModel {
+    private var now = 1_000_000L
+
+    private fun viewModel(repo: FakeQuizRepository, sessions: FakeSessionRepository = FakeSessionRepository()): QuizViewModel {
         val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
-        return QuizViewModel(GetQuestionsUseCase(repo), MarkWordsAsLearnedUseCase(repo), users)
+        return QuizViewModel(GetQuestionsUseCase(repo), sessions, users).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
     }
+
+    private fun wrongIndex(vm: QuizViewModel) = (vm.uiState.value.current!!.correctIndex + 1) % OPTION_COUNT
 
     @Test
     fun `loads questions on init`() {
@@ -135,7 +155,7 @@ class QuizViewModelTest {
     fun `only the first answer per question counts`() {
         val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1")) }))
         val correct = vm.uiState.value.current!!.correctIndex
-        val wrong = (correct + 1) % OPTION_COUNT
+        val wrong = wrongIndex(vm)
 
         vm.selectAnswer(wrong)
         vm.selectAnswer(correct)
@@ -158,49 +178,63 @@ class QuizViewModelTest {
     }
 
     @Test
-    fun `complete quiz scores answers, marks only correct words and counts skips`() {
-        val repo = FakeQuizRepository(questions = { listOf(question("1"), question("2"), question("3")) })
-        val vm = viewModel(repo)
+    fun `complete quiz scores answers and reports every answered question, skipping none`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1"), question("2"), question("3")) }), sessions)
 
         // 1: correct
         vm.selectAnswer(vm.uiState.value.current!!.correctIndex)
         vm.nextQuestion()
         // 2: wrong
-        vm.selectAnswer((vm.uiState.value.current!!.correctIndex + 1) % OPTION_COUNT)
+        vm.selectAnswer(wrongIndex(vm))
         vm.nextQuestion()
         // 3: skipped (never answered)
+        now += 95_000
         vm.completeQuiz()
 
         val result = vm.uiState.value.result!!
         assertEquals(3, result.totalQuestions)
         assertEquals(1, result.correctAnswers)
         assertTrue(result.progressSaved)
-        assertEquals(listOf(listOf("1")), repo.markedIds)
+        assertEquals(12, result.session?.learnedCount)
         assertTrue(result.attempts[0].isCorrect)
         assertFalse(result.attempts[1].isCorrect)
-        assertFalse(result.attempts[1].isSkipped)
         assertTrue(result.attempts[2].isSkipped)
         assertNull(result.attempts[2].userAnswer)
+
+        val call = sessions.calls.single()
+        assertEquals(SessionType.Quiz, call.type)
+        assertEquals(listOf(SessionAnswer("1", true), SessionAnswer("2", false)), call.answers)
+        assertEquals(95, call.durationSec)
     }
 
     @Test
-    fun `nothing is sent when no answer is correct`() {
-        val repo = FakeQuizRepository(questions = { listOf(question("1")) })
-        val vm = viewModel(repo)
+    fun `a wrong answer is still reported so accuracy and hard words can be tracked`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1")) }), sessions)
+        vm.selectAnswer(wrongIndex(vm))
 
         vm.completeQuiz()
 
-        assertTrue(repo.markedIds.isEmpty())
+        assertEquals(listOf(SessionAnswer("1", false)), sessions.calls.single().answers)
         assertEquals(0, vm.uiState.value.result!!.correctAnswers)
     }
 
     @Test
+    fun `nothing is sent when every question was skipped`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1")) }), sessions)
+
+        vm.completeQuiz()
+
+        assertTrue(sessions.calls.isEmpty())
+        assertTrue(vm.uiState.value.result!!.progressSaved)
+    }
+
+    @Test
     fun `save failure is reported but result is still shown`() {
-        val repo = FakeQuizRepository(
-            questions = { listOf(question("1")) },
-            markResult = { throw RuntimeException("offline") },
-        )
-        val vm = viewModel(repo)
+        val sessions = FakeSessionRepository(result = { throw RuntimeException("offline") })
+        val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1")) }), sessions)
         vm.selectAnswer(vm.uiState.value.current!!.correctIndex)
 
         vm.completeQuiz()
@@ -208,18 +242,19 @@ class QuizViewModelTest {
         val result = vm.uiState.value.result
         assertNotNull(result)
         assertFalse(result!!.progressSaved)
+        assertNull(result.session)
         assertEquals(1, result.correctAnswers)
     }
 
     @Test
     fun `completing twice does not submit twice`() {
-        val repo = FakeQuizRepository(questions = { listOf(question("1")) })
-        val vm = viewModel(repo)
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(FakeQuizRepository(questions = { listOf(question("1")) }), sessions)
         vm.selectAnswer(vm.uiState.value.current!!.correctIndex)
 
         vm.completeQuiz()
         vm.completeQuiz()
 
-        assertEquals(1, repo.markedIds.size)
+        assertEquals(1, sessions.calls.size)
     }
 }

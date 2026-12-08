@@ -12,9 +12,4 @@ class QuizRepositoryImpl @Inject constructor(
     override suspend fun getQuestions(userId: String): List<Question> {
         return quizRemoteDataSource.getQuestions(userId)
     }
-
-    override suspend fun markWordsAsLearned(userId: String, wordIds: List<String>): List<String>? {
-        return quizRemoteDataSource.markWordsAsLearned(userId, wordIds)
-    }
-
 }

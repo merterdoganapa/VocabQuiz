@@ -1,0 +1,103 @@
+package com.mea.core_data.session
+
+import com.google.gson.reflect.TypeToken
+import com.mea.core_data.data.UserManager
+import com.mea.core_data.today
+import com.mea.core_network.HttpMethod
+import com.mea.core_network.NetworkRequestable
+import com.mea.core_network.Response
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import java.util.Date
+import javax.inject.Inject
+import javax.inject.Singleton
+
+enum class SessionType(val wire: String) {
+    Quiz("quiz"),
+    Flashcard("flashcard"),
+    Review("review"),
+}
+
+/** One answered word: [correct] is "got it right" for quizzes and "I know" for flashcards. */
+data class SessionAnswer(val wordId: String, val correct: Boolean)
+
+data class EarnedBadge(val id: String)
+
+/** What the server says after recording a session. */
+data class SessionResult(
+    val streak: Int,
+    val longestStreak: Int,
+    val learnedCount: Int,
+    val newBadges: List<EarnedBadge>,
+)
+
+interface SessionRepository {
+    /**
+     * Sends a finished session. [sessionId] must be the same on every retry of the same session
+     * so the server does not count it twice.
+     */
+    suspend fun complete(
+        sessionId: String,
+        type: SessionType,
+        answers: List<SessionAnswer>,
+        startedAtMs: Long,
+        durationSec: Int,
+    ): SessionResult
+}
+
+internal class SessionApiResponse : Response<SessionDto>()
+
+internal data class SessionDto(
+    val streak: Int = 0,
+    val longestStreak: Int = 0,
+    val learnedCount: Int = 0,
+    val newBadges: List<BadgeDto>? = null,
+)
+
+internal data class BadgeDto(val id: String = "")
+
+@Singleton
+internal class RemoteSessionRepository @Inject constructor(
+    private val network: NetworkRequestable,
+    private val userManager: UserManager,
+) : SessionRepository {
+
+    override suspend fun complete(
+        sessionId: String,
+        type: SessionType,
+        answers: List<SessionAnswer>,
+        startedAtMs: Long,
+        durationSec: Int,
+    ): SessionResult {
+        val response = network.request(
+            endpoint = "/api/complete-session",
+            method = HttpMethod.POST,
+            body = mapOf(
+                "userId" to userManager.getUserData()?.userId.orEmpty(),
+                "sessionId" to sessionId,
+                "type" to type.wire,
+                "localDate" to Date().today(),
+                "startedAt" to startedAtMs,
+                "durationSec" to durationSec,
+                "answers" to answers.map { mapOf("wordId" to it.wordId, "correct" to it.correct) },
+            ),
+            responseType = object : TypeToken<SessionApiResponse>() {},
+        )
+        val data = response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
+        return SessionResult(
+            streak = data.streak,
+            longestStreak = data.longestStreak,
+            learnedCount = data.learnedCount,
+            newBadges = data.newBadges.orEmpty().filter { it.id.isNotBlank() }.map { EarnedBadge(it.id) },
+        )
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SessionModule {
+    @Binds
+    abstract fun bindSessionRepository(impl: RemoteSessionRepository): SessionRepository
+}
