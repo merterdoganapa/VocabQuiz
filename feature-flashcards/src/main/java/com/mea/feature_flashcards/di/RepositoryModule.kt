@@ -2,8 +2,6 @@ package com.mea.feature_flashcards.di
 
 import com.mea.core_network.NetworkRequestable
 import com.mea.feature_flashcards.data.repository.FlashcardsRepositoryImpl
-import com.mea.feature_flashcards.data.source.FlashcardsLocalDataSource
-import com.mea.feature_flashcards.data.source.FlashcardsMockDataSource
 import com.mea.feature_flashcards.data.source.FlashcardsRemoteDataSource
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
 import dagger.Module
@@ -18,18 +16,11 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideFlashcardsRepository(
-        localDataSource: FlashcardsLocalDataSource,
-        remoteDataSource: FlashcardsRemoteDataSource,
-        mockDataSource: FlashcardsMockDataSource
+        remoteDataSource: FlashcardsRemoteDataSource
     ): FlashcardsRepository {
-        return FlashcardsRepositoryImpl(localDataSource, remoteDataSource, mockDataSource)
+        return FlashcardsRepositoryImpl(remoteDataSource)
     }
 
-    @Provides
-    @Singleton
-    fun provideFlashcardsLocalDataSource(): FlashcardsLocalDataSource {
-        return FlashcardsLocalDataSource()
-    }
 
     @Provides
     @Singleton
@@ -41,9 +32,4 @@ object RepositoryModule {
         )
     }
 
-    @Provides
-    @Singleton
-    fun provideFlashcardsMockDataSource(): FlashcardsMockDataSource {
-        return FlashcardsMockDataSource()
-    }
 }

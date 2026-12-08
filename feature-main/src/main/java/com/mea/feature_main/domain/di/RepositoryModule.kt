@@ -2,8 +2,6 @@ package com.mea.feature_main.domain.di
 
 import com.mea.core_network.NetworkRequestable
 import com.mea.feature_main.data.repository.MainFeatureRepositoryImpl
-import com.mea.feature_main.data.source.MainFeatureLocalDataSource
-import com.mea.feature_main.data.source.MainFeatureMockDataSource
 import com.mea.feature_main.data.source.MainFeatureRemoteDataSource
 import com.mea.feature_main.domain.repository.MainFeatureRepository
 import dagger.Module
@@ -18,18 +16,11 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRepository(
-        localDataSource: MainFeatureLocalDataSource,
-        remoteDataSource: MainFeatureRemoteDataSource,
-        mockDataSource: MainFeatureMockDataSource
+        remoteDataSource: MainFeatureRemoteDataSource
     ): MainFeatureRepository {
-        return MainFeatureRepositoryImpl(localDataSource, remoteDataSource, mockDataSource)
+        return MainFeatureRepositoryImpl(remoteDataSource)
     }
 
-    @Provides
-    @Singleton
-    fun provideLocalDataSource(): MainFeatureLocalDataSource {
-        return MainFeatureLocalDataSource()
-    }
 
     @Provides
     @Singleton
@@ -41,9 +32,4 @@ object RepositoryModule {
         )
     }
 
-    @Provides
-    @Singleton
-    fun provideMockDataSource(): MainFeatureMockDataSource {
-        return MainFeatureMockDataSource()
-    }
 }

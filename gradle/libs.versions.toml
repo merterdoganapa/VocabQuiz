@@ -20,7 +20,6 @@ coil = "2.7.0"
 kotlinx-serialization-json = "1.6.2"
 kotlinx-datetime = "0.5.0"
 ktor = "2.3.0"
-room = "2.5.0-rc01"
 firebaseBom = "33.7.0"
 playServicesAuth = "21.3.0"
 googleServices = "4.4.2"
@@ -78,10 +77,6 @@ ktor-client-serialization = { module = "io.ktor:ktor-client-serialization", vers
 ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-gson = { module = "io.ktor:ktor-serialization-gson", version.ref = "ktor" }
-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
-room-testing = { group = "androidx.room", name = "room-testing", version.ref = "room" }
 billing = { module = "com.android.billingclient:billing", version = "7.1.1" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-config = { module = "com.google.firebase:firebase-config" }

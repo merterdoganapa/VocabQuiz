@@ -1,17 +1,13 @@
 package com.mea.feature_flashcards.data.repository
 
 import com.mea.feature_flashcards.data.mapper.toDomain
-import com.mea.feature_flashcards.data.source.FlashcardsLocalDataSource
-import com.mea.feature_flashcards.data.source.FlashcardsMockDataSource
 import com.mea.feature_flashcards.data.source.FlashcardsRemoteDataSource
 import com.mea.feature_flashcards.domain.model.Flashcard
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
 import javax.inject.Inject
 
 class FlashcardsRepositoryImpl @Inject constructor(
-    private val flashcardsLocalDataSource: FlashcardsLocalDataSource,
-    private val flashcardsRemoteDataSource: FlashcardsRemoteDataSource,
-    private val flashcardsMockDataSource: FlashcardsMockDataSource
+    private val flashcardsRemoteDataSource: FlashcardsRemoteDataSource
 ) : FlashcardsRepository {
 
     override suspend fun getRandomFlashcards(userId: String): List<Flashcard> {
