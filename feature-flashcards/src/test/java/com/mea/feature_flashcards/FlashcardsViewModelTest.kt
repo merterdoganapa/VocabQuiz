@@ -8,6 +8,7 @@ import com.mea.core_data.session.SessionResult
 import com.mea.core_data.session.SessionType
 import com.mea.feature_flashcards.domain.model.Flashcard
 import androidx.lifecycle.SavedStateHandle
+import com.mea.core_data.settings.SettingsStore
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
 import com.mea.feature_flashcards.ui.REVIEW_ARG
 import com.mea.feature_flashcards.domain.usecase.GetFlashcardsUseCase
@@ -26,8 +27,22 @@ private class FakeFlashcardsRepository(
     var cards: () -> List<Flashcard> = { emptyList() },
     var review: () -> List<Flashcard> = { emptyList() },
 ) : FlashcardsRepository {
-    override suspend fun getRandomFlashcards(userId: String) = cards()
+    var lastLevel: String? = "unset"
+    override suspend fun getRandomFlashcards(userId: String, level: String?): List<Flashcard> {
+        lastLevel = level
+        return cards()
+    }
     override suspend fun getReviewFlashcards(userId: String) = review()
+}
+
+private class FakeSettings(level: String? = null) : SettingsStore {
+    override val dailyGoal = kotlinx.coroutines.flow.MutableStateFlow(10)
+    override val reminder = kotlinx.coroutines.flow.MutableStateFlow(com.mea.core_data.settings.Reminder())
+    override val flashcardLevel = kotlinx.coroutines.flow.MutableStateFlow(level)
+    override var lastStudyDate: String? = null
+    override fun setDailyGoal(goal: Int) { dailyGoal.value = goal }
+    override fun setReminder(reminder: com.mea.core_data.settings.Reminder) { this.reminder.value = reminder }
+    override fun setFlashcardLevel(level: String?) { flashcardLevel.value = level }
 }
 
 private class FakeSessionRepository(
@@ -58,9 +73,10 @@ class FlashcardsViewModelTest {
         repo: FakeFlashcardsRepository,
         sessions: FakeSessionRepository = FakeSessionRepository(),
         reviewMode: Boolean = false,
+        settings: SettingsStore = FakeSettings(),
     ): FlashcardsViewModel {
         val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
-        return FlashcardsViewModel(GetFlashcardsUseCase(repo), sessions, users, SavedStateHandle(mapOf(REVIEW_ARG to reviewMode))).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
+        return FlashcardsViewModel(GetFlashcardsUseCase(repo), sessions, users, settings, SavedStateHandle(mapOf(REVIEW_ARG to reviewMode))).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
     }
 
     @Test
@@ -167,5 +183,12 @@ class FlashcardsViewModelTest {
         assertEquals("old", vm.uiState.value.cards.single().id)
         vm.answer(FlashcardAnswer.Know)
         assertEquals(SessionType.Review, sessions.calls.single().type)
+    }
+
+    @Test
+    fun `new words are limited to the chosen level`() {
+        val repo = FakeFlashcardsRepository(cards = { listOf(card("1")) })
+        viewModel(repo, settings = FakeSettings(level = "A2"))
+        assertEquals("A2", repo.lastLevel)
     }
 }

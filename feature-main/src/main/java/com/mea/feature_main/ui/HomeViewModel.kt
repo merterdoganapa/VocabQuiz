@@ -32,6 +32,8 @@ data class HomeUiState(
     val dailyGoal: Int = DEFAULT_DAILY_GOAL,
     /** Known words whose spaced-repetition review is due. */
     val reviewDue: Int = 0,
+    /** CEFR level new flashcards are limited to; null means all levels. */
+    val flashcardLevel: String? = null,
 )
 
 @HiltViewModel
@@ -43,15 +45,18 @@ class HomeViewModel @Inject constructor(
     private val userManager: UserManager,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value))
+    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
     init {
         viewModelScope.launch { settings.dailyGoal.collect { goal -> _uiState.update { it.copy(dailyGoal = goal) } } }
+        viewModelScope.launch { settings.flashcardLevel.collect { level -> _uiState.update { it.copy(flashcardLevel = level) } } }
         load()
     }
+
+    fun setFlashcardLevel(level: String?) = settings.setFlashcardLevel(level)
 
     /** Full (re)load: streak first, then recommendations. Shows the loading state. */
     fun load() {

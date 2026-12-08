@@ -155,4 +155,15 @@
     <string name="review_due">%1$d kelime tekrar bekliyor</string>
     <string name="review_nothing_due">Bugün tekrar edilecek kelime yok</string>
     <string name="no_review_available">Tekrar zamanı gelen kelime yok. Daha sonra tekrar gel.</string>
+    <string name="cloze_prompt">Boşluğa uyan kelimeyi seç</string>
+    <string name="listening_prompt">Dinle ve anlamını seç</string>
+    <string name="quiz_mode_title">Quiz türünü seç</string>
+    <string name="quiz_mode_meaning">Anlam</string>
+    <string name="quiz_mode_meaning_desc">Kelimeyi gör, Türkçe anlamını seç</string>
+    <string name="quiz_mode_cloze">Boşluk doldurma</string>
+    <string name="quiz_mode_cloze_desc">Örnek cümleyi tamamla</string>
+    <string name="quiz_mode_listening">Dinleme</string>
+    <string name="quiz_mode_listening_desc">Kelimeyi duy, anlamını seç</string>
+    <string name="level_filter_title">Yeni kelime seviyesi</string>
+    <string name="level_all">Tümü</string>
 </resources>

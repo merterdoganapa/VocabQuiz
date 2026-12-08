@@ -15,7 +15,9 @@ data class Question(
     val partOfSpeech: String,
     val level: String,
     val answers: List<Answer>,
-    val correctAnswerIndex: Int
+    val correctAnswerIndex: Int,
+    /** Example sentence with the word blanked out; only sent for cloze quizzes. */
+    val clozeSentence: String? = null,
 )
 
 data class Answer(

@@ -19,7 +19,7 @@ only after the new app version is the one most users have (older versions send n
 | 1 Foundation | ID-token verification, `complete-session` (idempotent), session/daily/stats records, study-day streak, DB rules locked, client `SessionRepository` + `Authorization` header | done |
 | 2 Stats and badges | `get-stats`, badge rules on the server, Statistics tab, Badges page, badge card on result screens | done (server `get-stats` + client Statistics tab, Badges page, new-badge card) |
 | 3 Habit | Review mode (spaced repetition, `get-review-words`), daily goal ring, reminder notification, settings | done (server `get-review-words`; client review card, daily goal, reminder, settings) |
-| 4 Variety | Level picker for flashcards, cloze quiz, listening quiz | planned |
+| 4 Variety | Level picker for flashcards, cloze quiz, listening quiz | done (level filter on Home; cloze and listening quiz via `mode`) |
 
 ## Next Tasks
 - Backend (separate work item, see `VocabQuizBackend`): verify Firebase ID tokens in Cloud Functions, renew the expired

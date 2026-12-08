@@ -1,8 +1,10 @@
 package com.mea.feature_quiz.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.session.QuizMode
 import com.mea.core_data.session.SessionAnswer
 import com.mea.core_data.session.SessionRepository
 import com.mea.core_data.session.SessionResult
@@ -22,6 +24,8 @@ import javax.inject.Inject
 /** Number of choices shown per question. The backend sends more; we trim to this. */
 internal const val OPTION_COUNT = 4
 
+const val MODE_ARG = "mode"
+
 /** One question, already reduced to [OPTION_COUNT] choices. */
 data class QuizQuestion(
     val id: String,
@@ -30,6 +34,8 @@ data class QuizQuestion(
     val level: String,
     val options: List<String>,
     val correctIndex: Int,
+    /** Sentence with a blank, for cloze questions. */
+    val clozeSentence: String? = null,
 )
 
 data class QuestionAttempt(
@@ -60,6 +66,7 @@ data class QuizUiState(
     val selectedIndex: Int? = null,
     val isSubmitting: Boolean = false,
     val result: QuizResult? = null,
+    val mode: QuizMode = QuizMode.Meaning,
 ) {
     val current: QuizQuestion? get() = questions.getOrNull(currentIndex)
     val isLastQuestion: Boolean get() = currentIndex == questions.lastIndex
@@ -71,7 +78,10 @@ class QuizViewModel @Inject constructor(
     private val getQuestionsUseCase: GetQuestionsUseCase,
     private val sessions: SessionRepository,
     private val userManager: UserManager,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+
+    private val mode = QuizMode.fromWire(savedStateHandle[MODE_ARG])
 
     private val _uiState = MutableStateFlow(QuizUiState())
     val uiState: StateFlow<QuizUiState> = _uiState.asStateFlow()
@@ -92,16 +102,16 @@ class QuizViewModel @Inject constructor(
 
     fun load() {
         viewModelScope.launch {
-            _uiState.update { QuizUiState(isLoading = true) }
+            _uiState.update { QuizUiState(isLoading = true, mode = mode) }
             try {
-                val questions = getQuestionsUseCase(userId).orEmpty().mapNotNull { it.toQuizQuestion() }
+                val questions = getQuestionsUseCase(userId, mode).orEmpty().mapNotNull { it.toQuizQuestion(mode) }
                 answers.clear()
                 startedAt = clock()
-                _uiState.update { QuizUiState(isLoading = false, questions = questions) }
+                _uiState.update { QuizUiState(isLoading = false, questions = questions, mode = mode) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.update { QuizUiState(isLoading = false, hasError = true) }
+                _uiState.update { QuizUiState(isLoading = false, hasError = true, mode = mode) }
             }
         }
     }
@@ -175,9 +185,12 @@ class QuizViewModel @Inject constructor(
  * into that list. We keep the correct answer, add up to three distinct distractors and shuffle,
  * so the correct answer is always one of the visible choices.
  */
-internal fun Question.toQuizQuestion(): QuizQuestion? {
+internal fun Question.toQuizQuestion(mode: QuizMode = QuizMode.Meaning): QuizQuestion? {
+    // Cloze options are the English words themselves; the other modes show Turkish meanings.
     fun text(answer: com.mea.feature_quiz.data.model.Answer) =
-        answer.translation["tr"]?.firstOrNull()?.translation.orEmpty().trim()
+        if (mode == QuizMode.Cloze) answer.word.trim()
+        else answer.translation["tr"]?.firstOrNull()?.translation.orEmpty().trim()
+    if (mode == QuizMode.Cloze && clozeSentence.isNullOrBlank()) return null
 
     val correct = answers.getOrNull(correctAnswerIndex)?.let(::text)?.takeIf { it.isNotEmpty() } ?: return null
     val distractors = answers
@@ -197,5 +210,6 @@ internal fun Question.toQuizQuestion(): QuizQuestion? {
         level = level,
         options = options,
         correctIndex = options.indexOf(correct),
+        clozeSentence = clozeSentence.takeIf { mode == QuizMode.Cloze },
     )
 }

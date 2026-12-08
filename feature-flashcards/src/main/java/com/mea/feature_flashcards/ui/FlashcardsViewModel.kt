@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.session.SessionAnswer
+import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.session.SessionRepository
 import com.mea.core_data.session.SessionResult
 import com.mea.core_data.session.SessionType
@@ -54,6 +55,7 @@ class FlashcardsViewModel @Inject constructor(
     private val getFlashcardsUseCase: GetFlashcardsUseCase,
     private val sessions: SessionRepository,
     private val userManager: UserManager,
+    private val settings: SettingsStore,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -78,7 +80,7 @@ class FlashcardsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = FlashcardsUiState(isLoading = true, isReview = review)
             try {
-                val cards = getFlashcardsUseCase(userId, review)
+                val cards = getFlashcardsUseCase(userId, review, settings.flashcardLevel.value)
                 startedAt = clock()
                 _uiState.value = FlashcardsUiState(isLoading = false, cards = cards, isReview = review)
             } catch (e: CancellationException) {

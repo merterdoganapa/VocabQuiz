@@ -3,6 +3,8 @@ package com.mea.feature_quiz
 import com.mea.core_data.data.UserData
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.data.model.WordTranslation
+import androidx.lifecycle.SavedStateHandle
+import com.mea.core_data.session.QuizMode
 import com.mea.core_data.session.SessionAnswer
 import com.mea.core_data.session.SessionRepository
 import com.mea.core_data.session.SessionResult
@@ -11,6 +13,7 @@ import com.mea.feature_quiz.data.model.Answer
 import com.mea.feature_quiz.data.model.Question
 import com.mea.feature_quiz.domain.repository.QuizRepository
 import com.mea.feature_quiz.domain.usecase.GetQuestionsUseCase
+import com.mea.feature_quiz.ui.MODE_ARG
 import com.mea.feature_quiz.ui.OPTION_COUNT
 import com.mea.feature_quiz.ui.QuizViewModel
 import com.mea.feature_quiz.ui.toQuizQuestion
@@ -41,7 +44,11 @@ private fun question(id: String, correctIndex: Int = 3, count: Int = 11): Questi
 private class FakeQuizRepository(
     var questions: () -> List<Question>? = { emptyList() },
 ) : QuizRepository {
-    override suspend fun getQuestions(userId: String) = questions()
+    var lastMode: QuizMode? = null
+    override suspend fun getQuestions(userId: String, mode: QuizMode): List<Question>? {
+        lastMode = mode
+        return questions()
+    }
 }
 
 private class FakeSessionRepository(
@@ -112,9 +119,13 @@ class QuizViewModelTest {
 
     private var now = 1_000_000L
 
-    private fun viewModel(repo: FakeQuizRepository, sessions: FakeSessionRepository = FakeSessionRepository()): QuizViewModel {
+    private fun viewModel(
+        repo: FakeQuizRepository,
+        sessions: FakeSessionRepository = FakeSessionRepository(),
+        mode: QuizMode = QuizMode.Meaning,
+    ): QuizViewModel {
         val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
-        return QuizViewModel(GetQuestionsUseCase(repo), sessions, users).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
+        return QuizViewModel(GetQuestionsUseCase(repo), sessions, users, SavedStateHandle(mapOf(MODE_ARG to mode.wire))).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
     }
 
     private fun wrongIndex(vm: QuizViewModel) = (vm.uiState.value.current!!.correctIndex + 1) % OPTION_COUNT
@@ -256,5 +267,25 @@ class QuizViewModelTest {
         vm.completeQuiz()
 
         assertEquals(1, sessions.calls.size)
+    }
+
+    @Test
+    fun `cloze mode asks the server for cloze questions and offers english words`() {
+        val repo = FakeQuizRepository(questions = { listOf(question("1").copy(clozeSentence = "I _____ every day.")) })
+        val vm = viewModel(repo, mode = QuizMode.Cloze)
+
+        assertEquals(QuizMode.Cloze, repo.lastMode)
+        val q = vm.uiState.value.current!!
+        assertEquals("I _____ every day.", q.clozeSentence)
+        assertTrue(q.options.all { it.startsWith("a") }) // the Answer.word values, not translations
+        assertEquals("a3", q.options[q.correctIndex])
+    }
+
+    @Test
+    fun `cloze questions without a sentence are dropped and listening keeps translations`() {
+        assertNull(question("1").toQuizQuestion(QuizMode.Cloze))
+        val listening = question("1").toQuizQuestion(QuizMode.Listening)!!
+        assertEquals("dogru", listening.options[listening.correctIndex])
+        assertNull(listening.clozeSentence)
     }
 }

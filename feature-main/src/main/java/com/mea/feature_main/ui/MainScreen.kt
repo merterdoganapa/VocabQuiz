@@ -24,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.mea.core_data.R as CoreR
+import com.mea.core_data.session.QuizMode
 
 const val MAIN_ROUTE = "main"
 
@@ -44,7 +45,7 @@ private val tabs = listOf(
 
 fun NavGraphBuilder.mainScreen(
     onStartFlashcards: () -> Unit,
-    onStartQuiz: () -> Unit,
+    onStartQuiz: (QuizMode) -> Unit,
     onStartReview: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -57,7 +58,7 @@ fun NavGraphBuilder.mainScreen(
 @Composable
 fun MainScreen(
     onStartFlashcards: () -> Unit,
-    onStartQuiz: () -> Unit,
+    onStartQuiz: (QuizMode) -> Unit,
     onStartReview: () -> Unit,
     onLogout: () -> Unit,
 ) {

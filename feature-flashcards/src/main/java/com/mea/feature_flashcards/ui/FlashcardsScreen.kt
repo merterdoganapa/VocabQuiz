@@ -61,6 +61,7 @@ import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.PartOfSpeechChip
 import com.mea.core_ui.components.SwipeCardStack
+import com.mea.core_ui.components.rememberSpeaker
 import com.mea.core_ui.components.SwipeDirection
 import com.mea.core_ui.components.rememberSwipeCardState
 import com.mea.core_ui.theme.LexiconTheme

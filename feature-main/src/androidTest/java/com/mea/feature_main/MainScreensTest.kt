@@ -61,6 +61,7 @@ class HomeScreenTest {
 
         rule.onNodeWithText(str(CoreR.string.learn_today)).performClick()
         rule.onNodeWithText(str(CoreR.string.start_quiz)).performClick()
+        rule.onNodeWithText(str(CoreR.string.quiz_mode_cloze)).performClick()
 
         assertEquals(1, learn)
         assertEquals(1, quiz)

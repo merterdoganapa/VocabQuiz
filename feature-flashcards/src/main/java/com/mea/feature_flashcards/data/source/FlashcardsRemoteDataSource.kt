@@ -21,13 +21,15 @@ class FlashcardsRemoteDataSource @Inject constructor(
     suspend fun getFlashcards(
         userId: String,
         endpoint: String = "/api/get-random-flashcards",
+        level: String? = null,
     ): List<FlashcardDto> {
         val apiResponse = networkRequestable.request(
             endpoint = endpoint,
             method = HttpMethod.POST,
-            body = mapOf(
-                "userId" to userId
-            ),
+            body = buildMap {
+                put("userId", userId)
+                if (level != null) put("level", level)
+            },
             responseType = object : TypeToken<GetFlashcardsApiResponse>() {}
         )
 

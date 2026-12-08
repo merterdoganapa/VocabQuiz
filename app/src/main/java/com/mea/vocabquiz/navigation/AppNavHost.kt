@@ -11,7 +11,7 @@ import com.mea.feature_flashcards.ui.REVIEW_ROUTE
 import com.mea.feature_flashcards.ui.flashcardsScreen
 import com.mea.feature_main.ui.MAIN_ROUTE
 import com.mea.feature_main.ui.mainScreen
-import com.mea.feature_quiz.ui.QUIZ_ROUTE
+import com.mea.feature_quiz.ui.quizRoute
 import com.mea.feature_quiz.ui.quizScreen
 import com.mea.feature_splash.ui.SPLASH_ROUTE
 import com.mea.feature_splash.ui.splashScreen
@@ -47,7 +47,7 @@ fun AppNavHost(
         flashcardsScreen(onExit = { navController.popBackStack() })
         mainScreen(
             onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },
-            onStartQuiz = { navController.navigate(QUIZ_ROUTE) },
+            onStartQuiz = { mode -> navController.navigate(quizRoute(mode)) },
             onStartReview = { navController.navigate(REVIEW_ROUTE) },
             onLogout = {
                 navController.navigate(loginRoute(isLogout = true)) {

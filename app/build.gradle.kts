@@ -63,6 +63,7 @@ dependencies {
 
     implementation(libs.androidx.hilt.navigation.compose)
 
+    implementation(project(":core-data"))
     implementation(project(":core-network"))
     implementation(project(":core-ui"))
     implementation(project(":feature-auth"))

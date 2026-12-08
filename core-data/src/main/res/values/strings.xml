@@ -155,4 +155,15 @@
     <string name="review_due">%1$d words due</string>
     <string name="review_nothing_due">Nothing to review today</string>
     <string name="no_review_available">No words are due for review. Come back later.</string>
+    <string name="cloze_prompt">Choose the word that fits the blank</string>
+    <string name="listening_prompt">Listen and choose the meaning</string>
+    <string name="quiz_mode_title">Choose a quiz</string>
+    <string name="quiz_mode_meaning">Meaning</string>
+    <string name="quiz_mode_meaning_desc">See a word, pick its Turkish meaning</string>
+    <string name="quiz_mode_cloze">Fill in the blank</string>
+    <string name="quiz_mode_cloze_desc">Complete an example sentence</string>
+    <string name="quiz_mode_listening">Listening</string>
+    <string name="quiz_mode_listening_desc">Hear a word, pick its meaning</string>
+    <string name="level_filter_title">New words level</string>
+    <string name="level_all">All</string>
 </resources>

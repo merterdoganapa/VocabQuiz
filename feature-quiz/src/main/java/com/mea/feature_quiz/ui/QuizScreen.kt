@@ -3,6 +3,7 @@ package com.mea.feature_quiz.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,12 +16,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,8 +36,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.mea.core_data.R as CoreR
+import java.util.Locale
 import com.mea.core_ui.components.AnswerOption
 import com.mea.core_ui.components.AnswerState
 import com.mea.core_ui.components.ConfirmDialog
@@ -42,15 +48,22 @@ import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.LexiconProgressBar
+import com.mea.core_data.session.QuizMode
 import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.rememberSpeaker
 import com.mea.core_ui.components.PartOfSpeechChip
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
 
-const val QUIZ_ROUTE = "quiz"
+const val QUIZ_ROUTE = "quiz?$MODE_ARG=meaning"
+
+fun quizRoute(mode: QuizMode) = "quiz?$MODE_ARG=${mode.wire}"
 
 fun NavGraphBuilder.quizScreen(onExit: () -> Unit) {
-    composable(QUIZ_ROUTE) { QuizRoute(onExit = onExit) }
+    composable(
+        route = "quiz?$MODE_ARG={$MODE_ARG}",
+        arguments = listOf(navArgument(MODE_ARG) { type = NavType.StringType; defaultValue = QuizMode.Meaning.wire }),
+    ) { QuizRoute(onExit = onExit) }
 }
 
 @Composable
@@ -164,16 +177,34 @@ private fun QuestionContent(
                     LevelBadge(question.level)
                 }
                 Spacer(Modifier.height(Spacing.md))
-                Text(
-                    question.word,
-                    style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
+                when (state.mode) {
+                    QuizMode.Cloze -> Text(
+                        question.clozeSentence.orEmpty(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                    )
+
+                    QuizMode.Listening -> ListenPrompt(question.word)
+
+                    QuizMode.Meaning -> Text(
+                        question.word,
+                        style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                    )
+                }
                 Spacer(Modifier.height(Spacing.xs))
                 Text(
-                    stringResource(CoreR.string.choose_the_correct_answer_from_the_options_below),
+                    stringResource(
+                        when (state.mode) {
+                            QuizMode.Cloze -> CoreR.string.cloze_prompt
+                            QuizMode.Listening -> CoreR.string.listening_prompt
+                            QuizMode.Meaning -> CoreR.string.choose_the_correct_answer_from_the_options_below
+                        },
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.fillMaxWidth(),
@@ -220,4 +251,25 @@ private fun answerState(index: Int, correctIndex: Int, selectedIndex: Int?): Ans
     index == correctIndex -> AnswerState.Correct
     index == selectedIndex -> AnswerState.Wrong
     else -> AnswerState.Dimmed
+}
+
+/** Speaks the word on first show and whenever the button is pressed; the word itself stays hidden. */
+@Composable
+private fun ListenPrompt(word: String) {
+    val speaker = rememberSpeaker()
+    LaunchedEffect(word) {
+        // The engine needs a moment to initialise on the first question.
+        kotlinx.coroutines.delay(600)
+        speaker.speak(word, Locale.US)
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        IconButton(onClick = { speaker.speak(word, Locale.US) }, modifier = Modifier.size(72.dp)) {
+            Icon(
+                Icons.Rounded.VolumeUp,
+                contentDescription = stringResource(CoreR.string.speak_word),
+                modifier = Modifier.size(48.dp),
+                tint = MaterialTheme.colorScheme.secondary,
+            )
+        }
+    }
 }

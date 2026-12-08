@@ -39,6 +39,8 @@ private class FakeNetwork(private val json: String) : NetworkRequestable {
 private class FakeSettings : com.mea.core_data.settings.SettingsStore {
     override val dailyGoal = kotlinx.coroutines.flow.MutableStateFlow(10)
     override val reminder = kotlinx.coroutines.flow.MutableStateFlow(com.mea.core_data.settings.Reminder())
+    override val flashcardLevel = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    override fun setFlashcardLevel(level: String?) { flashcardLevel.value = level }
     override var lastStudyDate: String? = null
     override fun setDailyGoal(goal: Int) { dailyGoal.value = goal }
     override fun setReminder(reminder: com.mea.core_data.settings.Reminder) { this.reminder.value = reminder }

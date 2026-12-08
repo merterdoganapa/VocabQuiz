@@ -18,17 +18,22 @@ data class Reminder(val enabled: Boolean = false, val hour: Int = 20, val minute
 
 const val DEFAULT_DAILY_GOAL = 10
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
+val FLASHCARD_LEVELS = listOf("A1", "A2", "B1")
 
 /** Small on-device preferences: the daily word goal, the reminder and the last study day. */
 interface SettingsStore {
     val dailyGoal: StateFlow<Int>
     val reminder: StateFlow<Reminder>
 
+    /** CEFR level new flashcards are limited to (A1, A2, B1), or null for all levels. */
+    val flashcardLevel: StateFlow<String?>
+
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
     var lastStudyDate: String?
 
     fun setDailyGoal(goal: Int)
     fun setReminder(reminder: Reminder)
+    fun setFlashcardLevel(level: String?)
 }
 
 @Singleton
@@ -44,6 +49,14 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         Reminder(prefs.getBoolean(REMINDER_ON, false), prefs.getInt(REMINDER_HOUR, 20), prefs.getInt(REMINDER_MINUTE, 0)),
     )
     override val reminder: StateFlow<Reminder> = _reminder.asStateFlow()
+
+    private val _flashcardLevel = MutableStateFlow(prefs.getString(LEVEL, null))
+    override val flashcardLevel: StateFlow<String?> = _flashcardLevel.asStateFlow()
+
+    override fun setFlashcardLevel(level: String?) {
+        prefs.edit().putString(LEVEL, level).apply()
+        _flashcardLevel.value = level
+    }
 
     override var lastStudyDate: String?
         get() = prefs.getString(LAST_STUDY, null)
@@ -69,6 +82,7 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val REMINDER_ON = "reminder_on"
         private const val REMINDER_HOUR = "reminder_hour"
         private const val REMINDER_MINUTE = "reminder_minute"
+        private const val LEVEL = "flashcard_level"
         private const val LAST_STUDY = "last_study_date"
     }
 }

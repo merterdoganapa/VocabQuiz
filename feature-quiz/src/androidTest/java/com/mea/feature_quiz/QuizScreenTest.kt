@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mea.core_data.R as CoreR
+import com.mea.core_data.session.QuizMode
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.feature_quiz.ui.QuestionAttempt
 import com.mea.feature_quiz.ui.QuizQuestion
@@ -162,5 +163,24 @@ class QuizScreenTest {
         rule.onNodeWithText(str(CoreR.string.done)).performClick()
 
         assertEquals(1, calls.exit)
+    }
+
+    @Test
+    fun clozeShowsTheSentenceAndHidesNothingElse() {
+        val cloze = QuizQuestion("1", "gather", "verb", "A2", listOf("gather", "break", "fly", "write"), correctIndex = 0, clozeSentence = "We _____ at noon.")
+        show(QuizUiState(isLoading = false, questions = listOf(cloze), mode = QuizMode.Cloze))
+
+        rule.onNodeWithText("We _____ at noon.").assertIsDisplayed()
+        rule.onNodeWithText(str(CoreR.string.cloze_prompt)).assertIsDisplayed()
+        rule.onNodeWithText("break").assertIsDisplayed()
+    }
+
+    @Test
+    fun listeningHidesTheWordAndOffersAPlayButton() {
+        show(QuizUiState(isLoading = false, questions = questions, mode = QuizMode.Listening))
+
+        rule.onNodeWithText("gather").assertDoesNotExist()
+        rule.onNodeWithContentDescription(str(CoreR.string.speak_word)).assertIsDisplayed()
+        rule.onNodeWithText("toplamak").assertIsDisplayed()
     }
 }

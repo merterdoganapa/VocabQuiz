@@ -1,4 +1,4 @@
-package com.mea.feature_flashcards.ui
+package com.mea.core_ui.components
 
 import android.content.Context
 import android.speech.tts.TextToSpeech

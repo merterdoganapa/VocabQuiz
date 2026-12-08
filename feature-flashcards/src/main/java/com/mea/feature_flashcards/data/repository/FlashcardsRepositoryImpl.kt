@@ -10,8 +10,8 @@ class FlashcardsRepositoryImpl @Inject constructor(
     private val flashcardsRemoteDataSource: FlashcardsRemoteDataSource
 ) : FlashcardsRepository {
 
-    override suspend fun getRandomFlashcards(userId: String): List<Flashcard> {
-        return flashcardsRemoteDataSource.getFlashcards(userId).map {
+    override suspend fun getRandomFlashcards(userId: String, level: String?): List<Flashcard> {
+        return flashcardsRemoteDataSource.getFlashcards(userId, level = level).map {
             it.toDomain()
         }
     }

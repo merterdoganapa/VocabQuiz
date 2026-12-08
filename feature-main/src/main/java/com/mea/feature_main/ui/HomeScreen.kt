@@ -17,13 +17,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +40,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
+import com.mea.core_data.session.QuizMode
+import com.mea.core_data.settings.FLASHCARD_LEVELS
 import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
@@ -49,7 +57,7 @@ import com.mea.core_ui.theme.WordFontFamily
 @Composable
 fun HomeRoute(
     onLearnClick: () -> Unit,
-    onQuizClick: () -> Unit,
+    onQuizClick: (QuizMode) -> Unit,
     onReviewClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -61,18 +69,27 @@ fun HomeRoute(
         onPauseOrDispose {}
     }
 
-    HomeScreen(state, onLearnClick, onQuizClick, onReviewClick, onRetry = viewModel::load)
+    HomeScreen(
+        state, onLearnClick, onQuizClick, onReviewClick,
+        onRetry = viewModel::load,
+        onLevelChange = viewModel::setFlashcardLevel,
+    )
 }
 
 @Composable
 fun HomeScreen(
     state: HomeUiState,
     onLearnClick: () -> Unit,
-    onQuizClick: () -> Unit,
+    onQuizClick: (QuizMode) -> Unit,
     onReviewClick: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
+    onLevelChange: (String?) -> Unit = {},
 ) {
+    var chooseQuiz by remember { mutableStateOf(false) }
+    if (chooseQuiz) {
+        QuizModeDialog(onPick = { chooseQuiz = false; onQuizClick(it) }, onDismiss = { chooseQuiz = false })
+    }
     when {
         state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
@@ -115,11 +132,12 @@ fun HomeScreen(
                         icon = Icons.Rounded.Quiz,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
-                        onClick = onQuizClick,
+                        onClick = { chooseQuiz = true },
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
+            item { LevelFilter(state.flashcardLevel, onLevelChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
             if (state.recommendedWords.isNotEmpty()) {
@@ -148,6 +166,49 @@ private fun dayLabels(): List<String> = listOf(
     stringResource(CoreR.string.fri),
     stringResource(CoreR.string.sat),
 )
+
+/** Limits the "Learn today" words to one CEFR level (or all). */
+@Composable
+private fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.level_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            FilterChip(selected == null, { onChange(null) }, { Text(stringResource(CoreR.string.level_all)) })
+            FLASHCARD_LEVELS.forEach { level ->
+                FilterChip(selected == level, { onChange(level) }, { Text(level) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuizModeDialog(onPick: (QuizMode) -> Unit, onDismiss: () -> Unit) {
+    val options = listOf(
+        Triple(QuizMode.Meaning, CoreR.string.quiz_mode_meaning, CoreR.string.quiz_mode_meaning_desc),
+        Triple(QuizMode.Cloze, CoreR.string.quiz_mode_cloze, CoreR.string.quiz_mode_cloze_desc),
+        Triple(QuizMode.Listening, CoreR.string.quiz_mode_listening, CoreR.string.quiz_mode_listening_desc),
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(CoreR.string.quiz_mode_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                options.forEach { (mode, title, description) ->
+                    LexiconCard(Modifier.fillMaxWidth(), onClick = { onPick(mode) }) {
+                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.cancel)) } },
+    )
+}
 
 @Composable
 private fun DailyGoalCard(studied: Int, goal: Int) {
