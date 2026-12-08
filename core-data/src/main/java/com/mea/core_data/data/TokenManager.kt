@@ -17,7 +17,7 @@ import javax.inject.Singleton
 class TokenManager @Inject constructor(
     private val context: Context,
     private val dataStore: DataStore<Preferences>
-) {
+) : TokenCleaner {
     companion object {
         private val ACCESS_TOKEN_KEY = stringPreferencesKey("access_token")
         private val REFRESH_TOKEN_KEY = stringPreferencesKey("refresh_token")
@@ -57,7 +57,7 @@ class TokenManager @Inject constructor(
         return dataStore.data.first()[REFRESH_TOKEN_KEY]
     }
 
-    suspend fun clearTokens() {
+    override suspend fun clearTokens() {
         dataStore.edit { preferences ->
             preferences.remove(ACCESS_TOKEN_KEY)
             preferences.remove(REFRESH_TOKEN_KEY)
@@ -69,3 +69,8 @@ data class RefreshTokenResponse(
     val accessToken: String,
     val refreshToken: String
 )
+
+/** The part of [TokenManager] that sign-out needs. */
+interface TokenCleaner {
+    suspend fun clearTokens()
+}

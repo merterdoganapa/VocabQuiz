@@ -5,9 +5,14 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import com.google.android.gms.auth.api.identity.Identity
+import com.mea.core_data.data.TokenCleaner
 import com.mea.core_data.data.TokenManager
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.isInternetAvailable
+import com.mea.feature_auth.AuthClient
+import com.mea.feature_auth.ConnectivityInfo
 import com.mea.feature_auth.GoogleAuthUiClient
+import com.mea.feature_auth.ui.SessionChecker
 import com.mea.feature_auth.data.repository.AuthRepositoryImpl
 import com.mea.feature_auth.domain.repository.AuthRepository
 import com.mea.feature_auth.domain.usecase.CheckUserUseCase
@@ -75,4 +80,20 @@ object LoginModule {
         return TokenManager(context, dataStore)
     }
 
+    @Provides
+    fun provideAuthClient(client: GoogleAuthUiClient): AuthClient = client
+
+    @Provides
+    fun provideSessionChecker(useCase: CheckUserUseCase): SessionChecker = useCase
+
+    @Provides
+    fun provideTokenCleaner(tokenManager: TokenManager): TokenCleaner = tokenManager
+
+    @Provides
+    fun provideConnectivityInfo(@ApplicationContext context: Context): ConnectivityInfo =
+        object : ConnectivityInfo {
+            override fun isOnline() = context.isInternetAvailable()
+            override fun offlineMessage() =
+                context.getString(com.mea.core_data.R.string.check_internet_connection)
+        }
 }

@@ -20,11 +20,11 @@ class GoogleAuthUiClient @Inject constructor(
     private val oneTapClient: SignInClient,
     private val tokenManager: TokenManager,
     private val userManager: UserManager
-) {
+) : AuthClient {
     private val auth = Firebase.auth
     private var idToken: String? = null
 
-    suspend fun signIn(): IntentSender? {
+    override suspend fun signIn(): IntentSender? {
         val result = try {
             oneTapClient.beginSignIn(
                 buildSignInRequest()
@@ -36,7 +36,7 @@ class GoogleAuthUiClient @Inject constructor(
         return result?.pendingIntent?.intentSender
     }
 
-    suspend fun signInWithIntent(intent: Intent): SignInResult {
+    override suspend fun signInWithIntent(intent: Intent): SignInResult {
         val credential = oneTapClient.getSignInCredentialFromIntent(intent)
         val googleIdToken = credential.googleIdToken
         val googleCredentials = GoogleAuthProvider.getCredential(googleIdToken, null)
@@ -70,7 +70,7 @@ class GoogleAuthUiClient @Inject constructor(
         }
     }
 
-    suspend fun signOut() {
+    override suspend fun signOut() {
         try {
             oneTapClient.signOut().await()
             auth.signOut()

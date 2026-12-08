@@ -1,6 +1,7 @@
 package com.mea.feature_auth.ui
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -109,7 +110,9 @@ fun LoginRoute(
     LoginScreen(
         isLoading = uiState is LoginUiState.Loading,
         snackbarHostState = snackbarHostState,
-        onGoogleSignIn = { viewModel.onGoogleSignInClick(signInLauncher) },
+        onGoogleSignIn = { viewModel.onGoogleSignInClick { sender ->
+            signInLauncher.launch(IntentSenderRequest.Builder(sender).build())
+        } },
     )
 }
 
