@@ -232,7 +232,11 @@ private fun AnswerButton(
 ) {
     // The label is part of the tap target, not just the circle.
     Column(
-        modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+        // Padding sits inside the clip so the rounded corners do not cut the wider label.
+        modifier = Modifier
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

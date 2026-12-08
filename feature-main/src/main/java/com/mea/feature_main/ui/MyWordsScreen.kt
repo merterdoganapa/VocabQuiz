@@ -1,6 +1,7 @@
 package com.mea.feature_main.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -71,6 +72,8 @@ fun MyWordsScreen(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                // MainScreen already pads for the status bar; adding it here doubled the gap.
+                windowInsets = WindowInsets(0),
             )
         },
     ) { padding ->
