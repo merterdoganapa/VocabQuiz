@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -221,8 +223,13 @@ private fun AnswerButton(
     content: Color,
     onClick: () -> Unit,
 ) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Surface(onClick = onClick, shape = CircleShape, color = container, modifier = Modifier.size(64.dp)) {
+    // The label is part of the tap target, not just the circle.
+    Column(
+        modifier = Modifier.clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Surface(shape = CircleShape, color = container, modifier = Modifier.size(64.dp)) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = label, tint = content, modifier = Modifier.size(28.dp))
             }
