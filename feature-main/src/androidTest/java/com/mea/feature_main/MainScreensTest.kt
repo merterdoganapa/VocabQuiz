@@ -91,7 +91,7 @@ class ProfileScreenTest {
     private var logout = 0
 
     private fun show(state: ProfileUiState) = rule.setContent {
-        LexiconTheme { ProfileScreen(state, onMyWordsClick = { myWords++ }, onLogoutClick = { logout++ }) }
+        LexiconTheme { ProfileScreen(state, onMyWordsClick = { myWords++ }, onBadgesClick = {}, onLogoutClick = { logout++ }) }
     }
 
     private val user = UserData("token", "uid", "Ada Lovelace", null)

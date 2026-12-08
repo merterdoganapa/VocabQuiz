@@ -2,6 +2,7 @@ package com.mea.feature_main.ui
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Icon
@@ -27,13 +28,16 @@ import com.mea.core_data.R as CoreR
 const val MAIN_ROUTE = "main"
 
 private const val TAB_HOME = "home"
+private const val TAB_STATS = "stats"
 private const val TAB_PROFILE = "profile"
 private const val MY_WORDS = "my_words"
+private const val BADGES = "badges"
 
 private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab(TAB_HOME, CoreR.string.home, Icons.Rounded.Home),
+    Tab(TAB_STATS, CoreR.string.statistics, Icons.Rounded.BarChart),
     Tab(TAB_PROFILE, CoreR.string.profile, Icons.Rounded.Person),
 )
 
@@ -62,7 +66,7 @@ fun MainScreen(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             // My Words is a detail page with its own back button, so the bar hides there.
-            if (route != MY_WORDS) {
+            if (route != MY_WORDS && route != BADGES) {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     tabs.forEach { tab ->
                         NavigationBarItem(
@@ -91,11 +95,18 @@ fun MainScreen(
             composable(TAB_HOME) {
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz)
             }
+            composable(TAB_STATS) {
+                StatsRoute()
+            }
             composable(TAB_PROFILE) {
                 ProfileRoute(
                     onMyWordsClick = { navController.navigate(MY_WORDS) },
+                    onBadgesClick = { navController.navigate(BADGES) },
                     onLogoutClick = onLogout,
                 )
+            }
+            composable(BADGES) {
+                BadgesRoute(onBack = { navController.popBackStack() })
             }
             composable(MY_WORDS) {
                 MyWordsRoute(onBack = { navController.popBackStack() })

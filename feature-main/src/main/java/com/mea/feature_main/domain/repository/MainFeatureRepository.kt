@@ -1,6 +1,7 @@
 package com.mea.feature_main.domain.repository
 
 import com.mea.core_data.data.model.Word
+import com.mea.feature_main.domain.model.Stats
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 
 interface MainFeatureRepository {
@@ -11,6 +12,6 @@ interface MainFeatureRepository {
     ): UpdateUserActivityResponse?
 
     suspend fun getRecommendedWords(userId: String): List<Word>?
+
+    suspend fun getStats(userId: String, localDate: String): Stats?
 }
-
-

@@ -37,10 +37,12 @@ private class FakeMainRepository(
     var myWords: () -> List<Word>? = { emptyList() },
     var recommended: () -> List<Word>? = { emptyList() },
     var activity: () -> UpdateUserActivityResponse? = { null },
+    var stats: () -> com.mea.feature_main.domain.model.Stats? = { null },
 ) : MainFeatureRepository {
     override suspend fun getMyWords(userId: String) = myWords()
     override suspend fun updateUserLoginActivity(userId: String, loginDate: String) = activity()
     override suspend fun getRecommendedWords(userId: String) = recommended()
+    override suspend fun getStats(userId: String, localDate: String) = stats()
 }
 
 private fun users() = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }

@@ -8,6 +8,8 @@ import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
 import com.mea.feature_main.data.model.RecommendedWordsApiResponse
+import com.mea.feature_main.data.model.StatsApiResponse
+import com.mea.feature_main.data.model.StatsResponse
 import com.mea.feature_main.data.model.UpdateUserActivityApiResponse
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import javax.inject.Inject
@@ -63,5 +65,15 @@ class MainFeatureRemoteDataSource @Inject constructor(
         return apiResponse.data?.recommended?.map {
             it.toDomain()
         }
+    }
+
+    suspend fun getStats(userId: String, localDate: String): StatsResponse? {
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/get-stats",
+            method = HttpMethod.POST,
+            body = mapOf("userId" to userId, "localDate" to localDate),
+            responseType = object : TypeToken<StatsApiResponse>() {}
+        )
+        return apiResponse.data
     }
 }
