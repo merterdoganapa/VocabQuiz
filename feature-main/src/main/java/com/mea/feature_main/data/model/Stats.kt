@@ -37,7 +37,8 @@ data class HardWordDto(
     val word: String?,
     val level: String?,
     val partOfSpeech: String?,
-    val translations: List<String>?,
+    /** Same shape as everywhere else: language code to translations. */
+    val translations: Map<String, List<com.mea.core_data.data.model.WordTranslation>>?,
     val wrongCount: Int?,
 )
 data class BadgeProgressDto(

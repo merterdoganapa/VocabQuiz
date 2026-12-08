@@ -87,8 +87,17 @@ class HomeViewModel @Inject constructor(
             try {
                 val words = getRecommendedWordsUseCase(userId).orEmpty()
                 val stats = loadStats()
+                // Coming back from a session the streak and week may have changed too.
+                val activity = try {
+                    updateUserActivityUseCase(userId = userId, loginDate = Date().today())
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null
+                }
                 _uiState.update {
                     it.copy(
+                        activity = activity ?: it.activity,
                         recommendedWords = words,
                         todayStudied = stats?.todayStudied ?: it.todayStudied,
                         reviewDue = stats?.reviewDue ?: it.reviewDue,

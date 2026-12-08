@@ -36,6 +36,16 @@ private class StatsRepo(var result: () -> Stats?) : MainFeatureRepository {
 
 class StatsMappingTest {
     @Test
+    fun `parses the real server payload, hard word translations are keyed by language`() {
+        val json = """{"data":{"summary":{"learnedCount":2},"hardWords":[{"id":"w1","word":"read","level":"A1","partOfSpeech":"verb",
+            "translations":{"tr":[{"translation":"okumak","examples":[{"sentence":"x","translation":"-"}]}]},"wrongCount":1}],
+            "badges":[{"id":"habit","group":"streak","current":4,"target":30,"earned":false,"earnedAt":null}]}}"""
+        val stats = com.google.gson.Gson().fromJson(json, com.mea.feature_main.data.model.StatsApiResponse::class.java).data!!.toDomain()
+        assertEquals("okumak", stats.hardWords.single().translation)
+        assertEquals(2, stats.learnedCount)
+    }
+
+    @Test
     fun `null fields from the wire map to safe defaults`() {
         val stats = StatsResponse(
             summary = null, today = null, levels = null, activeDates = null, daily = null,
@@ -53,7 +63,7 @@ class StatsMappingTest {
             today = null, levels = null, activeDates = listOf("2026-12-01"),
             daily = listOf(DailyDto("2026-12-01", 5, 4, 1), DailyDto(null, 1, 1, 0)),
             weeklyAccuracy = null,
-            hardWords = listOf(HardWordDto("w1", "cat", "A1", "noun", listOf("kedi"), 3), HardWordDto(null, "x", null, null, null, 1)),
+            hardWords = listOf(HardWordDto("w1", "cat", "A1", "noun", mapOf("tr" to listOf(com.mea.core_data.data.model.WordTranslation("kedi", emptyList()))), 3), HardWordDto(null, "x", null, null, null, 1)),
             reviewDue = 6,
             badges = listOf(BadgeProgressDto("first_page", "words", 10, 10, true, 1L), BadgeProgressDto("habit", "streak", 4, 30, false, null)),
         ).toDomain()

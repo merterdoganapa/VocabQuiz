@@ -74,7 +74,7 @@ fun StatsResponse.toDomain(): Stats = Stats(
     },
     hardWords = hardWords.orEmpty().mapNotNull { h ->
         val id = h.id ?: return@mapNotNull null
-        HardWord(id, h.word.orEmpty(), h.level.orEmpty(), h.translations?.firstOrNull().orEmpty(), h.wrongCount ?: 0)
+        HardWord(id, h.word.orEmpty(), h.level.orEmpty(), h.translations?.get("tr")?.firstOrNull()?.translation.orEmpty(), h.wrongCount ?: 0)
     },
     reviewDue = reviewDue ?: 0,
     badges = badges.orEmpty().mapNotNull { b ->

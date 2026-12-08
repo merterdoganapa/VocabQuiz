@@ -26,6 +26,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -104,8 +105,8 @@ private fun SummaryGrid(stats: Stats) {
             StatTile(stringResource(CoreR.string.stats_quiz_mastered), stats.quizMasteredCount.toString(), Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile(stringResource(CoreR.string.stats_streak), stringResource(CoreR.string.days_count, stats.streak), Modifier.weight(1f))
-            StatTile(stringResource(CoreR.string.stats_longest_streak), stringResource(CoreR.string.days_count, stats.longestStreak), Modifier.weight(1f))
+            StatTile(stringResource(CoreR.string.stats_streak), pluralStringResource(CoreR.plurals.days_count, stats.streak, stats.streak), Modifier.weight(1f))
+            StatTile(stringResource(CoreR.string.stats_longest_streak), pluralStringResource(CoreR.plurals.days_count, stats.longestStreak, stats.longestStreak), Modifier.weight(1f))
         }
         StatTile(stringResource(CoreR.string.stats_study_time), formatDuration(stats.totalStudySec), Modifier.fillMaxWidth())
     }
@@ -258,7 +259,7 @@ private fun HardWordsCard(stats: Stats) {
                             Text(w.translation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(
-                            stringResource(CoreR.string.stats_mistakes_count, w.wrongCount),
+                            pluralStringResource(CoreR.plurals.stats_mistakes_count, w.wrongCount, w.wrongCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )

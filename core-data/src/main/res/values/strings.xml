@@ -126,13 +126,11 @@
     <string name="stats_accuracy">Quiz accuracy</string>
     <string name="stats_accuracy_hint">Correct answers per week</string>
     <string name="stats_hard_words">Words you struggle with</string>
-    <string name="stats_mistakes_count">%1$d mistakes</string>
     <string name="stats_empty_chart">Complete a session to see this chart</string>
     <string name="stats_empty_hard">No mistakes recorded yet</string>
     <string name="stats_of_total">of %1$d</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>
-    <string name="days_count">%1$d days</string>
     <string name="stats_empty_hint">Complete your first quiz or flashcard session and your statistics will appear here.</string>
     <string name="badge_group_words">Words</string>
     <string name="badge_group_streak">Streak</string>
@@ -166,4 +164,12 @@
     <string name="quiz_mode_listening_desc">Hear a word, pick its meaning</string>
     <string name="level_filter_title">New words level</string>
     <string name="level_all">All</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="stats_mistakes_count">
+        <item quantity="one">%1$d mistake</item>
+        <item quantity="other">%1$d mistakes</item>
+    </plurals>
 </resources>

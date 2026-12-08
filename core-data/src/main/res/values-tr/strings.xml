@@ -126,13 +126,11 @@
     <string name="stats_accuracy">Quiz doğruluğu</string>
     <string name="stats_accuracy_hint">Haftalık doğru cevap oranı</string>
     <string name="stats_hard_words">Zorlandığın kelimeler</string>
-    <string name="stats_mistakes_count">%1$d hata</string>
     <string name="stats_empty_chart">Bu grafiği görmek için bir oturum tamamla</string>
     <string name="stats_empty_hard">Henüz kayıtlı hata yok</string>
     <string name="stats_of_total">/ %1$d</string>
     <string name="duration_minutes">%1$d dk</string>
     <string name="duration_hours_minutes">%1$d sa %2$d dk</string>
-    <string name="days_count">%1$d gün</string>
     <string name="stats_empty_hint">İlk quizini veya kart oturumunu tamamla, istatistiklerin burada görünsün.</string>
     <string name="badge_group_words">Kelimeler</string>
     <string name="badge_group_streak">Seri</string>
@@ -166,4 +164,12 @@
     <string name="quiz_mode_listening_desc">Kelimeyi duy, anlamını seç</string>
     <string name="level_filter_title">Yeni kelime seviyesi</string>
     <string name="level_all">Tümü</string>
+    <plurals name="days_count">
+        <item quantity="one">%1$d gün</item>
+        <item quantity="other">%1$d gün</item>
+    </plurals>
+    <plurals name="stats_mistakes_count">
+        <item quantity="one">%1$d hata</item>
+        <item quantity="other">%1$d hata</item>
+    </plurals>
 </resources>
