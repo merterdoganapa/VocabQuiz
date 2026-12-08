@@ -1,4 +1,5 @@
 [versions]
+work = "2.9.1"
 agp = "8.5.2"
 kotlin = "2.0.0"
 kotlin-kapt = "2.0.10"
@@ -49,6 +50,7 @@ lifecycleRuntimeCompose = "2.8.7"
 hiltNavigationCompose = "1.2.0"
 
 [libraries]
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "work" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }

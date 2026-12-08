@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
 import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.PartOfSpeechChip
@@ -48,6 +50,7 @@ import com.mea.core_ui.theme.WordFontFamily
 fun HomeRoute(
     onLearnClick: () -> Unit,
     onQuizClick: () -> Unit,
+    onReviewClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -58,7 +61,7 @@ fun HomeRoute(
         onPauseOrDispose {}
     }
 
-    HomeScreen(state, onLearnClick, onQuizClick, onRetry = viewModel::load)
+    HomeScreen(state, onLearnClick, onQuizClick, onReviewClick, onRetry = viewModel::load)
 }
 
 @Composable
@@ -66,6 +69,7 @@ fun HomeScreen(
     state: HomeUiState,
     onLearnClick: () -> Unit,
     onQuizClick: () -> Unit,
+    onReviewClick: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,6 +120,8 @@ fun HomeScreen(
                     )
                 }
             }
+            item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
+            item { ReviewCard(state.reviewDue, onReviewClick) }
             if (state.recommendedWords.isNotEmpty()) {
                 item {
                     Text(
@@ -142,6 +148,46 @@ private fun dayLabels(): List<String> = listOf(
     stringResource(CoreR.string.fri),
     stringResource(CoreR.string.sat),
 )
+
+@Composable
+private fun DailyGoalCard(studied: Int, goal: Int) {
+    LexiconCard(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(CoreR.string.daily_goal),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Spacer(Modifier.height(Spacing.xs))
+        LexiconProgressBar(if (goal > 0) studied.toFloat() / goal else 0f)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            stringResource(
+                if (studied >= goal) CoreR.string.daily_goal_reached else CoreR.string.daily_goal_progress,
+                *(if (studied >= goal) emptyArray() else arrayOf<Any>(studied, goal)),
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Spaced-repetition entry point; tapping is only possible when something is due. */
+@Composable
+private fun ReviewCard(due: Int, onClick: () -> Unit) {
+    LexiconCard(Modifier.fillMaxWidth(), onClick = if (due > 0) onClick else null) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Icon(Icons.Rounded.Replay, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(CoreR.string.review), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    if (due > 0) stringResource(CoreR.string.review_due, due) else stringResource(CoreR.string.review_nothing_due),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun ActionCard(

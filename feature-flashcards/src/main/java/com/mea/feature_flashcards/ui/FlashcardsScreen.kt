@@ -50,7 +50,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavType
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.data.model.primaryTranslation
 import com.mea.core_ui.components.ConfirmDialog
@@ -68,10 +70,14 @@ import com.mea.feature_flashcards.domain.model.Flashcard
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-const val FLASHCARDS_ROUTE = "flashcards"
+const val FLASHCARDS_ROUTE = "flashcards?$REVIEW_ARG=false"
+const val REVIEW_ROUTE = "flashcards?$REVIEW_ARG=true"
 
 fun NavGraphBuilder.flashcardsScreen(onExit: () -> Unit) {
-    composable(FLASHCARDS_ROUTE) { FlashcardsRoute(onExit = onExit) }
+    composable(
+        route = "flashcards?$REVIEW_ARG={$REVIEW_ARG}",
+        arguments = listOf(navArgument(REVIEW_ARG) { type = NavType.BoolType; defaultValue = false }),
+    ) { FlashcardsRoute(onExit = onExit) }
 }
 
 @Composable
@@ -110,7 +116,7 @@ fun FlashcardsScreen(
             )
 
             state.isEmpty -> MessageState(
-                message = stringResource(CoreR.string.no_flashcards_available),
+                message = stringResource(if (state.isReview) CoreR.string.no_review_available else CoreR.string.no_flashcards_available),
                 actionText = stringResource(CoreR.string.back),
                 onAction = onExit,
             )

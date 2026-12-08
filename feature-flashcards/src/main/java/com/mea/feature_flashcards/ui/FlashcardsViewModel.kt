@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
@@ -18,6 +19,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
+
+const val REVIEW_ARG = "review"
 
 enum class FlashcardAnswer { Know, DontKnow }
 
@@ -39,6 +42,8 @@ data class FlashcardsUiState(
     val progressSaved: Boolean = true,
     /** Streak, learned count and new badges as the server reports them; null if saving failed. */
     val session: SessionResult? = null,
+    /** Spaced-repetition review rather than new words; changes the empty-state wording. */
+    val isReview: Boolean = false,
 ) {
     val current: Flashcard? get() = cards.getOrNull(currentIndex)
     val isEmpty: Boolean get() = !isLoading && !hasError && cards.isEmpty()
@@ -49,7 +54,11 @@ class FlashcardsViewModel @Inject constructor(
     private val getFlashcardsUseCase: GetFlashcardsUseCase,
     private val sessions: SessionRepository,
     private val userManager: UserManager,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+
+    /** Review mode (spaced repetition) is chosen by the navigation argument. */
+    private val review: Boolean = savedStateHandle[REVIEW_ARG] ?: false
 
     private val _uiState = MutableStateFlow(FlashcardsUiState())
     val uiState: StateFlow<FlashcardsUiState> = _uiState.asStateFlow()
@@ -67,15 +76,15 @@ class FlashcardsViewModel @Inject constructor(
 
     fun load() {
         viewModelScope.launch {
-            _uiState.value = FlashcardsUiState(isLoading = true)
+            _uiState.value = FlashcardsUiState(isLoading = true, isReview = review)
             try {
-                val cards = getFlashcardsUseCase(userId)
+                val cards = getFlashcardsUseCase(userId, review)
                 startedAt = clock()
-                _uiState.value = FlashcardsUiState(isLoading = false, cards = cards)
+                _uiState.value = FlashcardsUiState(isLoading = false, cards = cards, isReview = review)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = FlashcardsUiState(isLoading = false, hasError = true)
+                _uiState.value = FlashcardsUiState(isLoading = false, hasError = true, isReview = review)
             }
         }
     }
@@ -107,7 +116,7 @@ class FlashcardsViewModel @Inject constructor(
             val session = try {
                 sessions.complete(
                     sessionId = sessionId,
-                    type = SessionType.Flashcard,
+                    type = if (review) SessionType.Review else SessionType.Flashcard,
                     answers = answers,
                     startedAtMs = startedAt,
                     durationSec = ((clock() - startedAt) / 1000).toInt().coerceAtLeast(0),

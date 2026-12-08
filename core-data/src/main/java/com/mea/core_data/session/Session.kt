@@ -2,6 +2,7 @@ package com.mea.core_data.session
 
 import com.google.gson.reflect.TypeToken
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.today
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
@@ -62,6 +63,7 @@ internal data class BadgeDto(val id: String = "")
 internal class RemoteSessionRepository @Inject constructor(
     private val network: NetworkRequestable,
     private val userManager: UserManager,
+    private val settings: SettingsStore,
 ) : SessionRepository {
 
     override suspend fun complete(
@@ -86,6 +88,7 @@ internal class RemoteSessionRepository @Inject constructor(
             responseType = object : TypeToken<SessionApiResponse>() {},
         )
         val data = response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
+        settings.lastStudyDate = Date().today()
         return SessionResult(
             streak = data.streak,
             longestStreak = data.longestStreak,

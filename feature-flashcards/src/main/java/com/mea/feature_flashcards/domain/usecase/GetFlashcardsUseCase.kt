@@ -7,7 +7,9 @@ import javax.inject.Inject
 class GetFlashcardsUseCase @Inject constructor(
     private val flashcardsRepository: FlashcardsRepository
 ) {
-    suspend operator fun invoke(userId: String): List<Flashcard> {
-        return flashcardsRepository.getRandomFlashcards(userId)
+    /** [review] picks the words due for spaced-repetition review instead of new ones. */
+    suspend operator fun invoke(userId: String, review: Boolean = false): List<Flashcard> {
+        return if (review) flashcardsRepository.getReviewFlashcards(userId)
+        else flashcardsRepository.getRandomFlashcards(userId)
     }
 }

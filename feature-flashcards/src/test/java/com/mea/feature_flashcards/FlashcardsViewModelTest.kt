@@ -7,7 +7,9 @@ import com.mea.core_data.session.SessionRepository
 import com.mea.core_data.session.SessionResult
 import com.mea.core_data.session.SessionType
 import com.mea.feature_flashcards.domain.model.Flashcard
+import androidx.lifecycle.SavedStateHandle
 import com.mea.feature_flashcards.domain.repository.FlashcardsRepository
+import com.mea.feature_flashcards.ui.REVIEW_ARG
 import com.mea.feature_flashcards.domain.usecase.GetFlashcardsUseCase
 import com.mea.feature_flashcards.ui.FlashcardAnswer
 import com.mea.feature_flashcards.ui.FlashcardsViewModel
@@ -22,8 +24,10 @@ private fun card(id: String) = Flashcard(id = id, word = "word-$id", translation
 
 private class FakeFlashcardsRepository(
     var cards: () -> List<Flashcard> = { emptyList() },
+    var review: () -> List<Flashcard> = { emptyList() },
 ) : FlashcardsRepository {
     override suspend fun getRandomFlashcards(userId: String) = cards()
+    override suspend fun getReviewFlashcards(userId: String) = review()
 }
 
 private class FakeSessionRepository(
@@ -53,9 +57,10 @@ class FlashcardsViewModelTest {
     private fun viewModel(
         repo: FakeFlashcardsRepository,
         sessions: FakeSessionRepository = FakeSessionRepository(),
+        reviewMode: Boolean = false,
     ): FlashcardsViewModel {
         val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
-        return FlashcardsViewModel(GetFlashcardsUseCase(repo), sessions, users).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
+        return FlashcardsViewModel(GetFlashcardsUseCase(repo), sessions, users, SavedStateHandle(mapOf(REVIEW_ARG to reviewMode))).also { it.clock = { now }; it.load() } // reload so the session starts on the test clock
     }
 
     @Test
@@ -149,5 +154,18 @@ class FlashcardsViewModelTest {
 
         assertEquals(1, vm.uiState.value.responses.size)
         assertEquals(1, sessions.calls.size)
+    }
+
+    @Test
+    fun `review mode loads due words and records a review session`() {
+        val sessions = FakeSessionRepository()
+        val vm = viewModel(
+            FakeFlashcardsRepository(cards = { listOf(card("new")) }, review = { listOf(card("old")) }),
+            sessions,
+            reviewMode = true,
+        )
+        assertEquals("old", vm.uiState.value.cards.single().id)
+        vm.answer(FlashcardAnswer.Know)
+        assertEquals(SessionType.Review, sessions.calls.single().type)
     }
 }

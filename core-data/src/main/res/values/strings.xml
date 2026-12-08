@@ -138,4 +138,21 @@
     <string name="badge_group_streak">Streak</string>
     <string name="badge_group_quiz">Quiz</string>
     <string name="badge_group_level">Levels</string>
+    <string name="reminder_channel_name">Study reminder</string>
+    <string name="reminder_title">Time for your words</string>
+    <string name="reminder_text">A few minutes today keeps your streak alive.</string>
+    <string name="settings">Settings</string>
+    <string name="settings_subtitle">Daily goal and reminder</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="daily_goal_option">%1$d words</string>
+    <string name="daily_goal_progress">%1$d / %2$d words today</string>
+    <string name="daily_goal_reached">Goal reached. Great work!</string>
+    <string name="reminder_setting">Daily reminder</string>
+    <string name="reminder_setting_hint">We will remind you if you have not studied yet.</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_permission_denied">Notifications are blocked. Allow them in system settings.</string>
+    <string name="review">Review</string>
+    <string name="review_due">%1$d words due</string>
+    <string name="review_nothing_due">Nothing to review today</string>
+    <string name="no_review_available">No words are due for review. Come back later.</string>
 </resources>

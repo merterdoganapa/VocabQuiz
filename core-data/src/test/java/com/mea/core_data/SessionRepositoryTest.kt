@@ -36,10 +36,19 @@ private class FakeNetwork(private val json: String) : NetworkRequestable {
     }
 }
 
+private class FakeSettings : com.mea.core_data.settings.SettingsStore {
+    override val dailyGoal = kotlinx.coroutines.flow.MutableStateFlow(10)
+    override val reminder = kotlinx.coroutines.flow.MutableStateFlow(com.mea.core_data.settings.Reminder())
+    override var lastStudyDate: String? = null
+    override fun setDailyGoal(goal: Int) { dailyGoal.value = goal }
+    override fun setReminder(reminder: com.mea.core_data.settings.Reminder) { this.reminder.value = reminder }
+}
+
 class SessionRepositoryTest {
+    private val settings = FakeSettings()
     private val users = UserManager().apply { setUserData(UserData("t", "user-1", "Ada", null)) }
 
-    private fun repo(json: String) = FakeNetwork(json).let { it to RemoteSessionRepository(it, users) }
+    private fun repo(json: String) = FakeNetwork(json).let { it to RemoteSessionRepository(it, users, settings) }
 
     @Test
     fun `posts the session to the recording endpoint and maps the server answer`() = runBlocking {
@@ -73,6 +82,7 @@ class SessionRepositoryTest {
         assertEquals(9, result.longestStreak)
         assertEquals(30, result.learnedCount)
         assertEquals(listOf("first_page"), result.newBadges.map { it.id }) // blank ids are dropped
+        assertEquals(body["localDate"], settings.lastStudyDate)
     }
 
     @Test

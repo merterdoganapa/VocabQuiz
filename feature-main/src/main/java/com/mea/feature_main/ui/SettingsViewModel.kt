@@ -1,0 +1,30 @@
+package com.mea.feature_main.ui
+
+import androidx.lifecycle.ViewModel
+import com.mea.core_data.settings.Reminder
+import com.mea.core_data.settings.ReminderApplier
+import com.mea.core_data.settings.SettingsStore
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.StateFlow
+import javax.inject.Inject
+
+@HiltViewModel
+class SettingsViewModel @Inject constructor(
+    private val settings: SettingsStore,
+    private val reminderApplier: ReminderApplier,
+) : ViewModel() {
+
+    val dailyGoal: StateFlow<Int> = settings.dailyGoal
+    val reminder: StateFlow<Reminder> = settings.reminder
+
+    fun setDailyGoal(goal: Int) = settings.setDailyGoal(goal)
+
+    fun setReminderEnabled(enabled: Boolean) = update(settings.reminder.value.copy(enabled = enabled))
+
+    fun setReminderTime(hour: Int, minute: Int) = update(settings.reminder.value.copy(hour = hour, minute = minute))
+
+    private fun update(reminder: Reminder) {
+        settings.setReminder(reminder)
+        reminderApplier.apply(reminder)
+    }
+}

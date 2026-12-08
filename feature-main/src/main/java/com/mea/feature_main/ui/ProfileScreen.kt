@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,12 +47,13 @@ import com.mea.core_ui.theme.Spacing
 fun ProfileRoute(
     onMyWordsClick: () -> Unit,
     onBadgesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
-    ProfileScreen(state, onMyWordsClick, onBadgesClick, onLogoutClick)
+    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick)
 }
 
 @Composable
@@ -59,6 +61,7 @@ fun ProfileScreen(
     state: ProfileUiState,
     onMyWordsClick: () -> Unit,
     onBadgesClick: () -> Unit,
+    onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -97,6 +100,13 @@ fun ProfileScreen(
             title = stringResource(CoreR.string.badges),
             subtitle = stringResource(CoreR.string.badges_your_collection),
             onClick = onBadgesClick,
+        )
+        Spacer(Modifier.height(Spacing.sm))
+        ProfileAction(
+            icon = Icons.Rounded.Settings,
+            title = stringResource(CoreR.string.settings),
+            subtitle = stringResource(CoreR.string.settings_subtitle),
+            onClick = onSettingsClick,
         )
         Spacer(Modifier.height(Spacing.sm))
         ProfileAction(

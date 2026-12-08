@@ -15,4 +15,10 @@ class FlashcardsRepositoryImpl @Inject constructor(
             it.toDomain()
         }
     }
+
+    override suspend fun getReviewFlashcards(userId: String): List<Flashcard> {
+        return flashcardsRemoteDataSource.getFlashcards(userId, endpoint = "/api/get-review-words").map {
+            it.toDomain()
+        }
+    }
 }

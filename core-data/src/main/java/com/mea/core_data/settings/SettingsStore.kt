@@ -1,0 +1,81 @@
+package com.mea.core_data.settings
+
+import android.content.Context
+import android.content.SharedPreferences
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/** Daily reminder preference. Time is the device's local time. */
+data class Reminder(val enabled: Boolean = false, val hour: Int = 20, val minute: Int = 0)
+
+const val DEFAULT_DAILY_GOAL = 10
+val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
+
+/** Small on-device preferences: the daily word goal, the reminder and the last study day. */
+interface SettingsStore {
+    val dailyGoal: StateFlow<Int>
+    val reminder: StateFlow<Reminder>
+
+    /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
+    var lastStudyDate: String?
+
+    fun setDailyGoal(goal: Int)
+    fun setReminder(reminder: Reminder)
+}
+
+@Singleton
+class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsStore {
+
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context.getSharedPreferences(FILE, Context.MODE_PRIVATE))
+
+    private val _dailyGoal = MutableStateFlow(prefs.getInt(GOAL, DEFAULT_DAILY_GOAL))
+    override val dailyGoal: StateFlow<Int> = _dailyGoal.asStateFlow()
+
+    private val _reminder = MutableStateFlow(
+        Reminder(prefs.getBoolean(REMINDER_ON, false), prefs.getInt(REMINDER_HOUR, 20), prefs.getInt(REMINDER_MINUTE, 0)),
+    )
+    override val reminder: StateFlow<Reminder> = _reminder.asStateFlow()
+
+    override var lastStudyDate: String?
+        get() = prefs.getString(LAST_STUDY, null)
+        set(value) = prefs.edit().putString(LAST_STUDY, value).apply()
+
+    override fun setDailyGoal(goal: Int) {
+        prefs.edit().putInt(GOAL, goal).apply()
+        _dailyGoal.value = goal
+    }
+
+    override fun setReminder(reminder: Reminder) {
+        prefs.edit()
+            .putBoolean(REMINDER_ON, reminder.enabled)
+            .putInt(REMINDER_HOUR, reminder.hour)
+            .putInt(REMINDER_MINUTE, reminder.minute)
+            .apply()
+        _reminder.value = reminder
+    }
+
+    companion object {
+        const val FILE = "vocabquiz_settings"
+        private const val GOAL = "daily_goal"
+        private const val REMINDER_ON = "reminder_on"
+        private const val REMINDER_HOUR = "reminder_hour"
+        private const val REMINDER_MINUTE = "reminder_minute"
+        private const val LAST_STUDY = "last_study_date"
+    }
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class SettingsModule {
+    @Binds
+    abstract fun bindSettingsStore(impl: SharedPrefsSettingsStore): SettingsStore
+}

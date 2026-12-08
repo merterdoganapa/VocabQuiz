@@ -39,7 +39,7 @@ class HomeScreenTest {
     private var retry = 0
 
     private fun show(state: HomeUiState) = rule.setContent {
-        LexiconTheme { HomeScreen(state, onLearnClick = { learn++ }, onQuizClick = { quiz++ }, onRetry = { retry++ }) }
+        LexiconTheme { HomeScreen(state, onLearnClick = { learn++ }, onQuizClick = { quiz++ }, onReviewClick = {}, onRetry = { retry++ }) }
     }
 
     private val streak = UpdateUserActivityResponse(streak = 4, lastLogin = "2026-01-01", weekActivity = List(7) { it < 4 })
@@ -91,7 +91,7 @@ class ProfileScreenTest {
     private var logout = 0
 
     private fun show(state: ProfileUiState) = rule.setContent {
-        LexiconTheme { ProfileScreen(state, onMyWordsClick = { myWords++ }, onBadgesClick = {}, onLogoutClick = { logout++ }) }
+        LexiconTheme { ProfileScreen(state, onMyWordsClick = { myWords++ }, onBadgesClick = {}, onSettingsClick = {}, onLogoutClick = { logout++ }) }
     }
 
     private val user = UserData("token", "uid", "Ada Lovelace", null)

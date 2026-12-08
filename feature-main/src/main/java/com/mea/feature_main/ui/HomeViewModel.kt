@@ -4,7 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.data.model.Word
+import com.mea.core_data.settings.DEFAULT_DAILY_GOAL
+import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.today
+import com.mea.feature_main.domain.model.Stats
+import com.mea.feature_main.domain.usecase.GetStatsUseCase
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import com.mea.feature_main.domain.usecase.GetRecommendedWordsUseCase
 import com.mea.feature_main.domain.usecase.UpdateUserActivityUseCase
@@ -23,21 +27,29 @@ data class HomeUiState(
     val hasError: Boolean = false,
     val activity: UpdateUserActivityResponse? = null,
     val recommendedWords: List<Word> = emptyList(),
+    /** Words studied today and the user's goal, for the progress card. */
+    val todayStudied: Int = 0,
+    val dailyGoal: Int = DEFAULT_DAILY_GOAL,
+    /** Known words whose spaced-repetition review is due. */
+    val reviewDue: Int = 0,
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val updateUserActivityUseCase: UpdateUserActivityUseCase,
     private val getRecommendedWordsUseCase: GetRecommendedWordsUseCase,
+    private val getStatsUseCase: GetStatsUseCase,
+    private val settings: SettingsStore,
     private val userManager: UserManager,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState())
+    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
 
     init {
+        viewModelScope.launch { settings.dailyGoal.collect { goal -> _uiState.update { it.copy(dailyGoal = goal) } } }
         load()
     }
 
@@ -48,7 +60,13 @@ class HomeViewModel @Inject constructor(
             try {
                 val activity = updateUserActivityUseCase(userId = userId, loginDate = Date().today())
                 val words = getRecommendedWordsUseCase(userId).orEmpty()
-                _uiState.update { it.copy(isLoading = false, activity = activity, recommendedWords = words) }
+                val stats = loadStats()
+                _uiState.update {
+                    it.copy(
+                        isLoading = false, activity = activity, recommendedWords = words,
+                        todayStudied = stats?.todayStudied ?: 0, reviewDue = stats?.reviewDue ?: 0,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -63,11 +81,27 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 val words = getRecommendedWordsUseCase(userId).orEmpty()
-                _uiState.update { it.copy(recommendedWords = words) }
+                val stats = loadStats()
+                _uiState.update {
+                    it.copy(
+                        recommendedWords = words,
+                        todayStudied = stats?.todayStudied ?: it.todayStudied,
+                        reviewDue = stats?.reviewDue ?: it.reviewDue,
+                    )
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
             }
         }
+    }
+
+    /** Stats only decorate Home (goal ring, review count), so a failure must not break the screen. */
+    private suspend fun loadStats(): Stats? = try {
+        getStatsUseCase(userId, Date().today())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 }

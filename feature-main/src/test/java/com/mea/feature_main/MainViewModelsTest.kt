@@ -104,8 +104,32 @@ class HomeViewModelTest {
 
     private val streak = UpdateUserActivityResponse(streak = 3, lastLogin = "2026-01-01", weekActivity = List(7) { true })
 
-    private fun viewModel(repo: FakeMainRepository) =
-        HomeViewModel(UpdateUserActivityUseCase(repo), GetRecommendedWordsUseCase(repo), users())
+    private fun viewModel(repo: FakeMainRepository, settings: FakeSettings = FakeSettings()) =
+        HomeViewModel(
+            UpdateUserActivityUseCase(repo), GetRecommendedWordsUseCase(repo),
+            com.mea.feature_main.domain.usecase.GetStatsUseCase(repo), settings, users(),
+        )
+
+    @Test
+    fun `exposes today progress, goal and due reviews from stats`() {
+        val stats = com.mea.feature_main.domain.model.Stats(todayStudied = 4, reviewDue = 7)
+        val vm = viewModel(FakeMainRepository(activity = { streak }, stats = { stats }), FakeSettings(goal = 20))
+
+        assertEquals(4, vm.uiState.value.todayStudied)
+        assertEquals(7, vm.uiState.value.reviewDue)
+        assertEquals(20, vm.uiState.value.dailyGoal)
+    }
+
+    @Test
+    fun `changing the goal updates the state and stats failure does not break home`() {
+        val settings = FakeSettings()
+        val vm = viewModel(FakeMainRepository(activity = { streak }, stats = { throw RuntimeException("x") }), settings)
+
+        assertFalse(vm.uiState.value.hasError)
+        assertEquals(0, vm.uiState.value.reviewDue)
+        settings.setDailyGoal(5)
+        assertEquals(5, vm.uiState.value.dailyGoal)
+    }
 
     @Test
     fun `loads streak and recommended words`() {
