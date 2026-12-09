@@ -157,6 +157,7 @@ private fun groupTitle(group: BadgeGroup): Int = when (group) {
     BadgeGroup.Streak -> CoreR.string.badge_group_streak
     BadgeGroup.Quiz -> CoreR.string.badge_group_quiz
     BadgeGroup.Level -> CoreR.string.badge_group_level
+    BadgeGroup.Xp -> CoreR.string.badge_group_xp
 }
 
 @Composable

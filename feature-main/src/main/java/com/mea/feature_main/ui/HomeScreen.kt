@@ -55,6 +55,10 @@ import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.PartOfSpeechChip
 import com.mea.core_ui.components.WeeklyStreak
 import com.mea.core_ui.components.LocalBottomBarInset
+import com.mea.core_data.badges.BadgeCatalog
+import com.mea.core_ui.components.LexiconChip
+import com.mea.core_data.session.XpLevel
+import com.mea.feature_main.domain.model.BadgeStatus
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
 
@@ -123,6 +127,7 @@ fun HomeScreen(
                     )
                 }
             }
+            if (state.xp > 0 || state.freezes > 0) item { LevelCard(state.xp, state.freezes) }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     ActionCard(
@@ -147,6 +152,7 @@ fun HomeScreen(
             item { CategoryFilter(state.flashcardCategory, onCategoryChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
+            state.nextBadge?.let { badge -> item { NextBadgeCard(badge) } }
             if (state.recommendedWords.isNotEmpty()) {
                 item {
                     Text(
@@ -262,6 +268,60 @@ private fun DailyGoalCard(studied: Int, goal: Int) {
                 *(if (studied >= goal) emptyArray() else arrayOf<Any>(studied, goal)),
             ),
             style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Level, XP progress and streak freezes in stock. */
+@Composable
+private fun LevelCard(xp: Int, freezes: Int) {
+    val level = XpLevel.forXp(xp)
+    LexiconCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(CoreR.string.level_label, level.level),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (freezes > 0) {
+                LexiconChip(
+                    stringResource(CoreR.string.streak_freezes, freezes),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        LexiconProgressBar(level.ratio)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            stringResource(CoreR.string.level_xp_progress, level.xpIntoLevel, level.xpForNext),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** The badge closest to done, so the next goal is always in sight. */
+@Composable
+private fun NextBadgeCard(badge: BadgeStatus) {
+    val def = BadgeCatalog.find(badge.id) ?: return
+    LexiconCard(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(CoreR.string.next_badge_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Spacing.xs))
+        Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(stringResource(def.descriptionRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Spacing.xs))
+        LexiconProgressBar(badge.ratio)
+        Spacer(Modifier.height(Spacing.xs))
+        Text(
+            stringResource(CoreR.string.next_badge_remaining, badge.target - badge.current),
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }

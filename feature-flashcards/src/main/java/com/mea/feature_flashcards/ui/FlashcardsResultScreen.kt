@@ -27,6 +27,8 @@ import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.NewBadgesCard
 import com.mea.core_ui.components.LexiconChip
 import com.mea.core_ui.components.ScoreRing
+import com.mea.core_ui.components.SessionCelebrations
+import com.mea.core_ui.components.SessionRewardsCard
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
@@ -46,6 +48,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
     }
     val lexicon = LexiconTheme.colors
 
+    SessionCelebrations(state.session)
     Column(modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -80,8 +83,9 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                     Spacer(Modifier.height(Spacing.lg))
                 }
             }
-            state.session?.newBadges?.takeIf { it.isNotEmpty() }?.let { badges ->
-                item { NewBadgesSection(badges) }
+            state.session?.let { session ->
+                item { SessionRewardsCard(session) }
+                session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }
             if (state.responses.isNotEmpty()) {
                 item {

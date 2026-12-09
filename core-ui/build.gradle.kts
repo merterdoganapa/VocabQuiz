@@ -46,6 +46,7 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.compose)
     api(libs.androidx.navigation.compose)
     api(libs.coil.compose)
+    implementation(project(":core-data"))
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 }

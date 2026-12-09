@@ -59,7 +59,7 @@ class StatsMappingTest {
     @Test
     fun `maps summary, hard words and badges`() {
         val stats = StatsResponse(
-            summary = StatsSummaryDto(12, 3, 100, 4, 9, 7, 2, 600),
+            summary = StatsSummaryDto(12, 3, 100, 4, 9, 7, 2, 600, 130, 1),
             today = null, levels = null, activeDates = listOf("2026-12-01"),
             daily = listOf(DailyDto("2026-12-01", 5, 4, 1), DailyDto(null, 1, 1, 0)),
             weeklyAccuracy = null,

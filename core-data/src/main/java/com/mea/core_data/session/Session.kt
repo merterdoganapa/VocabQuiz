@@ -32,6 +32,15 @@ data class SessionResult(
     val longestStreak: Int,
     val learnedCount: Int,
     val newBadges: List<EarnedBadge>,
+    val xpGained: Int = 0,
+    val totalXp: Int = 0,
+    val level: Int = 1,
+    val previousLevel: Int = 1,
+    /** True when this session was the first of its day, so the streak moved. */
+    val streakExtended: Boolean = false,
+    val freezeUsed: Boolean = false,
+    val freezeEarned: Boolean = false,
+    val freezes: Int = 0,
 )
 
 interface SessionRepository {
@@ -55,6 +64,14 @@ internal data class SessionDto(
     val longestStreak: Int = 0,
     val learnedCount: Int = 0,
     val newBadges: List<BadgeDto>? = null,
+    val xpGained: Int = 0,
+    val totalXp: Int = 0,
+    val level: Int = 1,
+    val previousLevel: Int = 1,
+    val streakExtended: Boolean = false,
+    val freezeUsed: Boolean = false,
+    val freezeEarned: Boolean = false,
+    val freezes: Int = 0,
 )
 
 internal data class BadgeDto(val id: String = "")
@@ -94,6 +111,14 @@ internal class RemoteSessionRepository @Inject constructor(
             longestStreak = data.longestStreak,
             learnedCount = data.learnedCount,
             newBadges = data.newBadges.orEmpty().filter { it.id.isNotBlank() }.map { EarnedBadge(it.id) },
+            xpGained = data.xpGained,
+            totalXp = data.totalXp,
+            level = data.level.coerceAtLeast(1),
+            previousLevel = data.previousLevel.coerceAtLeast(1),
+            streakExtended = data.streakExtended,
+            freezeUsed = data.freezeUsed,
+            freezeEarned = data.freezeEarned,
+            freezes = data.freezes,
         )
     }
 }

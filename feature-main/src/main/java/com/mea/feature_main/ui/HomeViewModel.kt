@@ -7,6 +7,7 @@ import com.mea.core_data.data.model.Word
 import com.mea.core_data.settings.DEFAULT_DAILY_GOAL
 import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.today
+import com.mea.feature_main.domain.model.BadgeStatus
 import com.mea.feature_main.domain.model.Stats
 import com.mea.feature_main.domain.usecase.GetStatsUseCase
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
@@ -36,6 +37,10 @@ data class HomeUiState(
     val flashcardLevel: String? = null,
     /** Word type new flashcards are limited to; null means all types. */
     val flashcardCategory: String? = null,
+    val xp: Int = 0,
+    val freezes: Int = 0,
+    /** The badge closest to being earned, if any. */
+    val nextBadge: BadgeStatus? = null,
 )
 
 @HiltViewModel
@@ -75,6 +80,7 @@ class HomeViewModel @Inject constructor(
                     it.copy(
                         isLoading = false, activity = activity, recommendedWords = words,
                         todayStudied = stats?.todayStudied ?: 0, reviewDue = stats?.reviewDue ?: 0,
+                        xp = stats?.xp ?: 0, freezes = stats?.freezes ?: 0, nextBadge = stats?.nextBadge,
                     )
                 }
             } catch (e: CancellationException) {
@@ -106,6 +112,8 @@ class HomeViewModel @Inject constructor(
                         recommendedWords = words,
                         todayStudied = stats?.todayStudied ?: it.todayStudied,
                         reviewDue = stats?.reviewDue ?: it.reviewDue,
+                        xp = stats?.xp ?: it.xp, freezes = stats?.freezes ?: it.freezes,
+                        nextBadge = if (stats != null) stats.nextBadge else it.nextBadge,
                     )
                 }
             } catch (e: CancellationException) {

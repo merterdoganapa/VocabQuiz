@@ -26,6 +26,8 @@ data class StatsSummaryDto(
     val sessionsCompleted: Int?,
     val quizzesCompleted: Int?,
     val totalStudySec: Int?,
+    val xp: Int?,
+    val freezes: Int?,
 )
 
 data class DayCountsDto(val studied: Int?, val correct: Int?, val wrong: Int?)

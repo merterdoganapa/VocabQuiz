@@ -28,6 +28,8 @@ import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.NewBadgesCard
 import com.mea.core_ui.components.LexiconChip
 import com.mea.core_ui.components.ScoreRing
+import com.mea.core_ui.components.SessionCelebrations
+import com.mea.core_ui.components.SessionRewardsCard
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
@@ -44,6 +46,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
         else -> CoreR.string.motivation_keep_going
     }
 
+    SessionCelebrations(result.session)
     Column(modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
@@ -78,8 +81,9 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                     Spacer(Modifier.height(Spacing.lg))
                 }
             }
-            result.session?.newBadges?.takeIf { it.isNotEmpty() }?.let { badges ->
-                item { NewBadgesSection(badges) }
+            result.session?.let { session ->
+                item { SessionRewardsCard(session) }
+                session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }
             if (result.attempts.isNotEmpty()) {
                 item {

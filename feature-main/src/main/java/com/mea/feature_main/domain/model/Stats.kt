@@ -1,5 +1,7 @@
 package com.mea.feature_main.domain.model
 
+import com.mea.core_data.badges.BadgeCatalog
+import com.mea.core_data.session.XpLevel
 import com.mea.feature_main.data.model.StatsResponse
 
 data class Stats(
@@ -19,10 +21,17 @@ data class Stats(
     val hardWords: List<HardWord> = emptyList(),
     val reviewDue: Int = 0,
     val badges: List<BadgeStatus> = emptyList(),
+    val xp: Int = 0,
+    val freezes: Int = 0,
 ) {
     /** Nothing studied yet: the screen shows guidance instead of empty charts. */
     val isEmpty: Boolean get() = learnedCount == 0 && sessionsCompleted == 0
     val earnedBadges: Int get() = badges.count { it.earned }
+    val xpLevel: XpLevel get() = XpLevel.forXp(xp)
+
+    /** The unearned badge closest to done (ignoring one-shot goals), for the "next badge" card. */
+    val nextBadge: BadgeStatus?
+        get() = badges.filter { !it.earned && it.target > 1 && BadgeCatalog.find(it.id) != null }.maxByOrNull { it.ratio }
 }
 
 data class LevelProgress(val level: String, val learned: Int, val total: Int) {
@@ -63,6 +72,8 @@ fun StatsResponse.toDomain(): Stats = Stats(
     sessionsCompleted = summary?.sessionsCompleted ?: 0,
     quizzesCompleted = summary?.quizzesCompleted ?: 0,
     totalStudySec = summary?.totalStudySec ?: 0,
+    xp = summary?.xp ?: 0,
+    freezes = summary?.freezes ?: 0,
     todayStudied = today?.studied ?: 0,
     levels = levels.orEmpty().mapNotNull { l ->
         l.level?.let { LevelProgress(it, l.learned ?: 0, l.total ?: 0) }
