@@ -54,6 +54,7 @@ import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.PartOfSpeechChip
 import com.mea.core_ui.components.WeeklyStreak
+import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
 
@@ -109,7 +110,7 @@ fun HomeScreen(
 
         else -> LazyColumn(
             modifier = modifier.fillMaxSize(),
-            contentPadding = PaddingValues(Spacing.md),
+            contentPadding = PaddingValues(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             state.activity?.let { activity ->

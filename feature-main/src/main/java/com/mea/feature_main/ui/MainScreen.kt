@@ -1,6 +1,15 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import dev.chrisbanes.haze.HazeState
+import dev.chrisbanes.haze.haze
+import com.mea.core_ui.components.LocalBottomBarInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Home
@@ -68,36 +77,21 @@ fun MainScreen(
     val currentRoute by navController.currentBackStackEntryAsState()
     val route = currentRoute?.destination?.route
 
+    val hazeState = remember { HazeState() }
+    val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS
+    val glassTabs = tabs.map { GlassTab(it.route, stringResource(it.labelRes), it.icon) }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            // My Words is a detail page with its own back button, so the bar hides there.
-            if (route != MY_WORDS && route != BADGES && route != SETTINGS) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = route == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.labelRes)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                        )
-                    }
-                }
-            }
-        },
     ) { padding ->
-        NavHost(navController, startDestination = TAB_HOME, modifier = Modifier.padding(padding)) {
+      Box(Modifier.fillMaxSize()) {
+        // Only the top inset is applied: content runs under the floating bar so the glass has something to blur.
+        CompositionLocalProvider(LocalBottomBarInset provides if (showBar) GlassTabBarInset else 0.dp) {
+        NavHost(
+            navController,
+            startDestination = TAB_HOME,
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState),
+        ) {
             composable(TAB_HOME) {
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview)
             }
@@ -122,5 +116,22 @@ fun MainScreen(
                 MyWordsRoute(onBack = { navController.popBackStack() })
             }
         }
+        }
+        if (showBar) {
+            GlassTabBar(
+                tabs = glassTabs,
+                selectedRoute = route,
+                hazeState = hazeState,
+                onSelect = { target ->
+                    navController.navigate(target) {
+                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+      }
     }
 }

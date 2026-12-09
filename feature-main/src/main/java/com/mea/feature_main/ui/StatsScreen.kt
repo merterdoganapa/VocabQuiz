@@ -37,6 +37,7 @@ import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
 import com.mea.feature_main.domain.model.DailyCount
 import com.mea.feature_main.domain.model.Stats
@@ -75,7 +76,7 @@ fun StatsScreen(
             modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(Spacing.md),
+                .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             Text(

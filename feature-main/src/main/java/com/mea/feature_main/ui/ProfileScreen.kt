@@ -41,6 +41,7 @@ import coil.compose.AsyncImage
 import com.mea.core_data.R as CoreR
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.theme.LexiconTheme
+import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
 
 @Composable
@@ -69,7 +70,7 @@ fun ProfileScreen(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(Spacing.md),
+            .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Spacer(Modifier.height(Spacing.lg))
