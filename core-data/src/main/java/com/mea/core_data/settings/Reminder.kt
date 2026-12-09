@@ -16,9 +16,14 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.mea.core_data.R
+import com.mea.core_data.notifications.NotificationPlanner
+import com.mea.core_data.notifications.ReminderKind
+import com.mea.core_data.notifications.StudySnapshot
+import com.mea.core_data.notifications.studySnapshot
 import com.mea.core_data.today
 import java.time.Duration
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.util.Date
 import java.util.concurrent.TimeUnit
 
@@ -55,33 +60,48 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
             applicationContext.getSharedPreferences(SharedPrefsSettingsStore.FILE, Context.MODE_PRIVATE),
         )
         if (!settings.reminder.value.enabled) return Result.success()
-        // Already studied today: no nagging.
-        if (settings.lastStudyDate == Date().today()) return Result.success()
-        notify(applicationContext)
+        val today = Date().today()
+        // At most one nudge a day, and none while the user is likely asleep.
+        if (settings.lastNotifiedDate == today) return Result.success()
+        if (NotificationPlanner.isQuietHour(LocalTime.now().hour)) return Result.success()
+        val snapshot = settings.studySnapshot()
+        val kind = NotificationPlanner.choose(snapshot) ?: return Result.success()
+        if (notify(applicationContext, kind, snapshot)) settings.lastNotifiedDate = today
         return Result.success()
     }
 
-    private fun notify(context: Context) {
+    private fun notify(context: Context, kind: ReminderKind, s: StudySnapshot): Boolean {
         val allowed = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (!allowed) return
+        if (!allowed) return false
 
+        val (channelId, channelName) = when (kind) {
+            ReminderKind.StreakAtRisk -> "streak_alert" to R.string.channel_streak
+            ReminderKind.ReviewDue -> "review_due" to R.string.channel_review
+            ReminderKind.GoalAlmost -> "goal_nudge" to R.string.channel_goal
+            ReminderKind.Daily -> CHANNEL_ID to R.string.reminder_channel_name
+        }
+        val (title, text) = when (kind) {
+            ReminderKind.StreakAtRisk -> context.getString(R.string.notif_streak_title, s.streak) to context.getString(R.string.notif_streak_text)
+            ReminderKind.ReviewDue -> context.getString(R.string.notif_review_title, s.reviewDue) to context.getString(R.string.notif_review_text)
+            ReminderKind.GoalAlmost -> context.getString(R.string.notif_goal_title) to context.getString(R.string.notif_goal_text, s.dailyGoal - s.todayStudied)
+            ReminderKind.Daily -> context.getString(R.string.reminder_title) to context.getString(R.string.reminder_text)
+        }
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, context.getString(R.string.reminder_channel_name), NotificationManager.IMPORTANCE_DEFAULT),
-        )
+        manager.createNotificationChannel(NotificationChannel(channelId, context.getString(channelName), NotificationManager.IMPORTANCE_DEFAULT))
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val pending = launch?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(context.applicationInfo.icon)
-            .setContentTitle(context.getString(R.string.reminder_title))
-            .setContentText(context.getString(R.string.reminder_text))
+            .setContentTitle(title)
+            .setContentText(text)
             .setContentIntent(pending)
             .setAutoCancel(true)
             .build()
         NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
+        return true
     }
 }
 

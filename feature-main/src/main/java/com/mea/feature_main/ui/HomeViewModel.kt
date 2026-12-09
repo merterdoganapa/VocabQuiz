@@ -8,6 +8,7 @@ import com.mea.core_data.settings.DEFAULT_DAILY_GOAL
 import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.today
 import com.mea.feature_main.domain.model.BadgeStatus
+import com.mea.feature_main.domain.model.Quest
 import com.mea.feature_main.domain.model.Stats
 import com.mea.feature_main.domain.usecase.GetStatsUseCase
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
@@ -41,6 +42,7 @@ data class HomeUiState(
     val freezes: Int = 0,
     /** The badge closest to being earned, if any. */
     val nextBadge: BadgeStatus? = null,
+    val quests: List<Quest> = emptyList(),
 )
 
 @HiltViewModel
@@ -80,7 +82,7 @@ class HomeViewModel @Inject constructor(
                     it.copy(
                         isLoading = false, activity = activity, recommendedWords = words,
                         todayStudied = stats?.todayStudied ?: 0, reviewDue = stats?.reviewDue ?: 0,
-                        xp = stats?.xp ?: 0, freezes = stats?.freezes ?: 0, nextBadge = stats?.nextBadge,
+                        xp = stats?.xp ?: 0, freezes = stats?.freezes ?: 0, nextBadge = stats?.nextBadge, quests = stats?.quests.orEmpty(),
                     )
                 }
             } catch (e: CancellationException) {
@@ -114,6 +116,7 @@ class HomeViewModel @Inject constructor(
                         reviewDue = stats?.reviewDue ?: it.reviewDue,
                         xp = stats?.xp ?: it.xp, freezes = stats?.freezes ?: it.freezes,
                         nextBadge = if (stats != null) stats.nextBadge else it.nextBadge,
+                        quests = stats?.quests ?: it.quests,
                     )
                 }
             } catch (e: CancellationException) {
@@ -123,9 +126,18 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** The reminder worker and widget cannot call the server, so they read what Home last saw. */
+    private fun rememberForReminders(stats: Stats) {
+        settings.knownStreak = stats.streak
+        settings.knownReviewDue = stats.reviewDue
+        settings.knownTodayStudied = stats.todayStudied
+        settings.knownDate = Date().today()
+        com.mea.core_data.widget.StudyWidgetUpdater.refresh()
+    }
+
     /** Stats only decorate Home (goal ring, review count), so a failure must not break the screen. */
     private suspend fun loadStats(): Stats? = try {
-        getStatsUseCase(userId, Date().today())
+        getStatsUseCase(userId, Date().today())?.also { rememberForReminders(it) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

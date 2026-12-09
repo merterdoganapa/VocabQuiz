@@ -7,6 +7,6 @@ import dagger.hilt.android.HiltAndroidApp
 class VocabQuizApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-        // Initialize any libraries or SDKs here
+        com.mea.core_data.widget.StudyWidgetUpdater.init(this)
     }
 }

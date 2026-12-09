@@ -23,6 +23,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -65,8 +66,26 @@ fun NavGraphBuilder.mainScreen(
 }
 
 /** Bottom-navigation shell. Its own NavHost holds the tabs plus the My Words detail page. */
+/** First-run setup runs once before the tabs; everyone else goes straight in. */
 @Composable
 fun MainScreen(
+    onStartFlashcards: () -> Unit,
+    onStartQuiz: (QuizMode) -> Unit,
+    onStartReview: () -> Unit,
+    onStartHardPractice: () -> Unit,
+    onLogout: () -> Unit,
+) {
+    val onboarding: OnboardingViewModel = androidx.hilt.navigation.compose.hiltViewModel()
+    val done by onboarding.done.collectAsStateWithLifecycle()
+    if (!done) {
+        OnboardingRoute(onboarding)
+    } else {
+        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout)
+    }
+}
+
+@Composable
+private fun MainTabs(
     onStartFlashcards: () -> Unit,
     onStartQuiz: (QuizMode) -> Unit,
     onStartReview: () -> Unit,

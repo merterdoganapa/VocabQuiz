@@ -59,6 +59,8 @@ import com.mea.core_data.badges.BadgeCatalog
 import com.mea.core_ui.components.LexiconChip
 import com.mea.core_data.session.XpLevel
 import com.mea.feature_main.domain.model.BadgeStatus
+import com.mea.feature_main.domain.model.Quest
+import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
 
@@ -151,6 +153,7 @@ fun HomeScreen(
             item { LevelFilter(state.flashcardLevel, onLevelChange) }
             item { CategoryFilter(state.flashcardCategory, onCategoryChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
+            if (state.quests.isNotEmpty()) item { QuestsCard(state.quests) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
             state.nextBadge?.let { badge -> item { NextBadgeCard(badge) } }
             if (state.recommendedWords.isNotEmpty()) {
@@ -301,6 +304,48 @@ private fun LevelCard(xp: Int, freezes: Int) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
+}
+
+/** The day's three quests; each finished one pays bonus XP at the end of the session that completes it. */
+@Composable
+private fun QuestsCard(quests: List<Quest>) {
+    LexiconCard(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(CoreR.string.quests_title),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            stringResource(CoreR.string.quests_bonus, 15),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        quests.forEach { quest ->
+            Spacer(Modifier.height(Spacing.sm))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    questLabel(quest),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (quest.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    if (quest.done) "✓" else "${quest.current} / ${quest.target}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (quest.done) LexiconTheme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(Spacing.xs))
+            LexiconProgressBar(quest.ratio)
+        }
+    }
+}
+
+@Composable
+private fun questLabel(quest: Quest): String = when (quest.id) {
+    "words" -> stringResource(CoreR.string.quest_words, quest.target)
+    "quiz" -> if (quest.target == 1) stringResource(CoreR.string.quest_quiz_one) else stringResource(CoreR.string.quest_quiz_many, quest.target)
+    "review" -> stringResource(CoreR.string.quest_review, quest.target)
+    else -> quest.id
 }
 
 /** The badge closest to done, so the next goal is always in sight. */

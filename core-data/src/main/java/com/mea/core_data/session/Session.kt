@@ -41,6 +41,8 @@ data class SessionResult(
     val freezeUsed: Boolean = false,
     val freezeEarned: Boolean = false,
     val freezes: Int = 0,
+    /** Ids of daily quests this session finished (each paid bonus XP). */
+    val questsCompleted: List<String> = emptyList(),
 )
 
 interface SessionRepository {
@@ -72,6 +74,7 @@ internal data class SessionDto(
     val freezeUsed: Boolean = false,
     val freezeEarned: Boolean = false,
     val freezes: Int = 0,
+    val questsCompleted: List<String>? = null,
 )
 
 internal data class BadgeDto(val id: String = "")
@@ -105,7 +108,12 @@ internal class RemoteSessionRepository @Inject constructor(
             responseType = object : TypeToken<SessionApiResponse>() {},
         )
         val data = response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
-        settings.lastStudyDate = Date().today()
+        val today = Date().today()
+        settings.lastStudyDate = today
+        settings.knownStreak = data.streak
+        settings.knownTodayStudied = (if (settings.knownDate == today) settings.knownTodayStudied else 0) + answers.size
+        settings.knownDate = today
+        com.mea.core_data.widget.StudyWidgetUpdater.refresh()
         return SessionResult(
             streak = data.streak,
             longestStreak = data.longestStreak,
@@ -119,6 +127,7 @@ internal class RemoteSessionRepository @Inject constructor(
             freezeUsed = data.freezeUsed,
             freezeEarned = data.freezeEarned,
             freezes = data.freezes,
+            questsCompleted = data.questsCompleted.orEmpty(),
         )
     }
 }

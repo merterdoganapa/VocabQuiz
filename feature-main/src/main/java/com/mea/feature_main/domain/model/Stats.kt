@@ -23,6 +23,7 @@ data class Stats(
     val badges: List<BadgeStatus> = emptyList(),
     val xp: Int = 0,
     val freezes: Int = 0,
+    val quests: List<Quest> = emptyList(),
 ) {
     /** Nothing studied yet: the screen shows guidance instead of empty charts. */
     val isEmpty: Boolean get() = learnedCount == 0 && sessionsCompleted == 0
@@ -32,6 +33,11 @@ data class Stats(
     /** The unearned badge closest to done (ignoring one-shot goals), for the "next badge" card. */
     val nextBadge: BadgeStatus?
         get() = badges.filter { !it.earned && it.target > 1 && BadgeCatalog.find(it.id) != null }.maxByOrNull { it.ratio }
+}
+
+/** One of the day's quests; [id] is "words", "quiz" or "review". */
+data class Quest(val id: String, val current: Int, val target: Int, val done: Boolean) {
+    val ratio: Float get() = if (target == 0) 0f else (current.toFloat() / target).coerceIn(0f, 1f)
 }
 
 data class LevelProgress(val level: String, val learned: Int, val total: Int) {
@@ -74,6 +80,9 @@ fun StatsResponse.toDomain(): Stats = Stats(
     totalStudySec = summary?.totalStudySec ?: 0,
     xp = summary?.xp ?: 0,
     freezes = summary?.freezes ?: 0,
+    quests = quests.orEmpty().mapNotNull { q ->
+        q.id?.let { Quest(it, q.current ?: 0, q.target ?: 0, q.done == true) }
+    },
     todayStudied = today?.studied ?: 0,
     levels = levels.orEmpty().mapNotNull { l ->
         l.level?.let { LevelProgress(it, l.learned ?: 0, l.total ?: 0) }

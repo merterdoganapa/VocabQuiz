@@ -51,6 +51,13 @@ fun SessionRewardsCard(result: SessionResult, modifier: Modifier = Modifier) {
                     color = MaterialTheme.colorScheme.onSurface,
                 )
             }
+            if (result.questsCompleted.isNotEmpty()) {
+                Text(
+                    stringResource(CoreR.string.quest_complete, result.questsCompleted.size * 15),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = com.mea.core_ui.theme.LexiconTheme.colors.success,
+                )
+            }
             LexiconProgressBar(level.ratio, Modifier.fillMaxWidth())
             Text(
                 stringResource(CoreR.string.level_xp_progress, level.xpIntoLevel, level.xpForNext),

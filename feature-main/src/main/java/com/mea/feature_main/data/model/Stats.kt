@@ -15,7 +15,10 @@ data class StatsResponse(
     val hardWords: List<HardWordDto>?,
     val reviewDue: Int?,
     val badges: List<BadgeProgressDto>?,
+    val quests: List<QuestDto>? = null,
 )
+
+data class QuestDto(val id: String?, val target: Int?, val current: Int?, val done: Boolean?)
 
 data class StatsSummaryDto(
     val learnedCount: Int?,

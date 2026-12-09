@@ -48,6 +48,33 @@ interface SettingsStore {
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
     var lastStudyDate: String?
 
+    /**
+     * What the device last learned about the user's day (from Home and finished sessions). The reminder worker and the
+     * home-screen widget read it because they cannot call the server. [knownDate] is the day those numbers are from.
+     */
+    var knownStreak: Int
+        get() = 0
+        set(_) {}
+    var knownReviewDue: Int
+        get() = 0
+        set(_) {}
+    var knownTodayStudied: Int
+        get() = 0
+        set(_) {}
+    var knownDate: String?
+        get() = null
+        set(_) {}
+
+    /** Whether the first-run setup was finished or skipped. Fakes and tests default to done. */
+    var onboardingDone: Boolean
+        get() = true
+        set(_) {}
+
+    /** yyyy-MM-dd of the last notification shown, so at most one goes out per day. */
+    var lastNotifiedDate: String?
+        get() = null
+        set(_) {}
+
     fun setDailyGoal(goal: Int)
     fun setReminder(reminder: Reminder)
     fun setFlashcardLevel(level: String?)
@@ -97,6 +124,31 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         get() = prefs.getString(LAST_STUDY, null)
         set(value) = prefs.edit().putString(LAST_STUDY, value).apply()
 
+    override var knownStreak: Int
+        get() = prefs.getInt(KNOWN_STREAK, 0)
+        set(value) = prefs.edit().putInt(KNOWN_STREAK, value).apply()
+
+    override var knownReviewDue: Int
+        get() = prefs.getInt(KNOWN_REVIEW, 0)
+        set(value) = prefs.edit().putInt(KNOWN_REVIEW, value).apply()
+
+    override var knownTodayStudied: Int
+        get() = prefs.getInt(KNOWN_TODAY, 0)
+        set(value) = prefs.edit().putInt(KNOWN_TODAY, value).apply()
+
+    override var knownDate: String?
+        get() = prefs.getString(KNOWN_DATE, null)
+        set(value) = prefs.edit().putString(KNOWN_DATE, value).apply()
+
+    /** People who already studied on this device before onboarding existed are not shown it. */
+    override var onboardingDone: Boolean
+        get() = if (prefs.contains(ONBOARDING)) prefs.getBoolean(ONBOARDING, false) else lastStudyDate != null
+        set(value) = prefs.edit().putBoolean(ONBOARDING, value).apply()
+
+    override var lastNotifiedDate: String?
+        get() = prefs.getString(LAST_NOTIFIED, null)
+        set(value) = prefs.edit().putString(LAST_NOTIFIED, value).apply()
+
     override fun setDailyGoal(goal: Int) {
         prefs.edit().putInt(GOAL, goal).apply()
         _dailyGoal.value = goal
@@ -121,6 +173,12 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val CATEGORY = "flashcard_category"
         private const val THEME = "theme_mode"
         private const val LAST_STUDY = "last_study_date"
+        private const val KNOWN_STREAK = "known_streak"
+        private const val KNOWN_REVIEW = "known_review_due"
+        private const val KNOWN_TODAY = "known_today_studied"
+        private const val KNOWN_DATE = "known_date"
+        private const val ONBOARDING = "onboarding_done"
+        private const val LAST_NOTIFIED = "last_notified_date"
     }
 }
 
