@@ -44,6 +44,7 @@ import com.mea.core_data.badges.BadgeGroup
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.tactile
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
 import com.mea.feature_main.domain.model.Stats
@@ -68,7 +69,7 @@ fun BadgesScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(CoreR.string.badges), style = MaterialTheme.typography.headlineSmall) },
+                title = { Text(stringResource(CoreR.string.badges), style = MaterialTheme.typography.headlineMedium) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(CoreR.string.back))
@@ -135,7 +136,7 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
                             if (!status.earned && status.target > 1) {
                                 Spacer(Modifier.height(Spacing.xs))
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                    LexiconProgressBar(status.ratio, Modifier.weight(1f))
+                                    LexiconProgressBar(status.ratio, Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, height = 10.dp)
                                     Text(
                                         stringResource(CoreR.string.badges_progress, status.current, status.target),
                                         style = MaterialTheme.typography.bodySmall,
@@ -164,7 +165,10 @@ private fun groupTitle(group: BadgeGroup): Int = when (group) {
 internal fun BadgeMedal(earned: Boolean, modifier: Modifier = Modifier) {
     val bg = if (earned) LexiconTheme.colors.streakContainer else MaterialTheme.colorScheme.surfaceVariant
     val fg = if (earned) LexiconTheme.colors.streak else MaterialTheme.colorScheme.onSurfaceVariant
-    Box(modifier.size(48.dp).clip(CircleShape).background(bg), contentAlignment = Alignment.Center) {
+    Box(
+        modifier.size(width = 48.dp, height = 52.dp).tactile(CircleShape, bg, if (earned) androidx.compose.ui.graphics.lerp(bg, fg, 0.45f) else MaterialTheme.colorScheme.outlineVariant, edge = 3.dp, borderColor = null),
+        contentAlignment = Alignment.Center,
+    ) {
         Icon(if (earned) Icons.Rounded.EmojiEvents else Icons.Rounded.Lock, null, tint = fg, modifier = Modifier.size(26.dp))
     }
 }

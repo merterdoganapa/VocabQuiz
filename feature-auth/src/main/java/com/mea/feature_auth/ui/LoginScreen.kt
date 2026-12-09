@@ -25,6 +25,8 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import com.mea.core_ui.components.TactileBox
+import com.mea.core_ui.components.edge
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -139,11 +141,11 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             // The illustration has a white background, so it always sits on a white card.
-            Surface(
+            TactileBox(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.large,
-                color = Color.White,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                container = Color.White,
+                edgeColor = MaterialTheme.colorScheme.outlineVariant,
             ) {
                 Image(
                     painter = painterResource(R.drawable.welcoming_page),
@@ -171,7 +173,7 @@ fun LoginScreen(
 
             Spacer(Modifier.height(Spacing.xl))
 
-            Box(Modifier.height(56.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
                 if (isLoading) {
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
                 } else {
@@ -198,16 +200,16 @@ fun LoginScreen(
 
 @Composable
 private fun EmailSignInButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
+    TactileBox(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.primary,
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        container = MaterialTheme.colorScheme.primary,
+        edgeColor = MaterialTheme.colorScheme.primary.edge(),
+        borderColor = null,
     ) {
         Row(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxWidth().height(52.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -229,17 +231,15 @@ private fun EmailSignInButton(onClick: () -> Unit, modifier: Modifier = Modifier
 
 @Composable
 private fun GoogleSignInButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
+    TactileBox(
         onClick = onClick,
-        modifier = modifier
-            .fillMaxWidth()
-            .height(56.dp),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = modifier.fillMaxWidth(),
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        container = MaterialTheme.colorScheme.surface,
+        edgeColor = MaterialTheme.colorScheme.outlineVariant,
     ) {
         Row(
-            Modifier.fillMaxSize(),
+            Modifier.fillMaxWidth().height(52.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -1,6 +1,7 @@
 package com.mea.feature_main.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -77,7 +78,7 @@ fun ProfileScreen(
         Avatar(url = state.user?.profilePictureUrl)
         Spacer(Modifier.height(Spacing.md))
         state.user?.username?.let {
-            Text(it, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onBackground)
+            Text(it, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
         }
         state.learnedWordsCount?.let {
             Spacer(Modifier.height(Spacing.xxs))
@@ -116,6 +117,7 @@ fun ProfileScreen(
             subtitle = stringResource(CoreR.string.sign_out_of_your_account),
             onClick = onLogoutClick,
             iconTint = LexiconTheme.colors.danger,
+            danger = true,
         )
     }
 }
@@ -126,7 +128,8 @@ private fun Avatar(url: String?) {
         Modifier
             .size(112.dp)
             .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .border(4.dp, MaterialTheme.colorScheme.primary, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(Icons.Rounded.Person, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
@@ -147,11 +150,20 @@ private fun ProfileAction(
     title: String,
     subtitle: String,
     onClick: () -> Unit,
-    iconTint: Color = MaterialTheme.colorScheme.onSurface,
+    iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    danger: Boolean = false,
 ) {
     LexiconCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Icon(icon, null, tint = iconTint, modifier = Modifier.size(28.dp))
+            Box(
+                Modifier.size(44.dp).background(
+                    if (danger) LexiconTheme.colors.dangerContainer else MaterialTheme.colorScheme.primaryContainer,
+                    MaterialTheme.shapes.medium,
+                ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, null, tint = iconTint, modifier = Modifier.size(26.dp))
+            }
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -119,7 +119,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             LexiconCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Row(
                     Modifier.padding(top = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -130,7 +130,7 @@ fun SettingsScreen(
                 }
             }
             LexiconCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(CoreR.string.theme_setting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Text(stringResource(CoreR.string.theme_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Row(
                     Modifier.padding(top = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
