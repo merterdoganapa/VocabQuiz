@@ -29,3 +29,8 @@ only after the new app version is the one most users have (older versions send n
 - Remove unused scaffolding: Room dependency in `:core-data`, mock/local data sources, example tests, stale
   `mipmap` folders in `:feature-main`.
 - Enable minify/R8 for release.
+
+
+## Round 2 (local only, not deployed)
+- Word-type (noun/verb/adjective/adverb) filter for new flashcards, backend `category` param.
+- Smart Home recommendations (most-missed word first, then current level) and "Practice these words" from Statistics (`focus: hard`).
