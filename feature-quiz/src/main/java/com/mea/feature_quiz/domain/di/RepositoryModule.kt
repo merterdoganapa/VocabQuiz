@@ -16,9 +16,11 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideQuizRepository(
-        remoteDataSource: QuizRemoteDataSource
+        remoteDataSource: QuizRemoteDataSource,
+        cache: com.mea.core_data.OfflineCache,
+        gson: com.google.gson.Gson,
     ): QuizRepository {
-        return QuizRepositoryImpl(remoteDataSource)
+        return QuizRepositoryImpl(remoteDataSource, cache, gson)
     }
 
 

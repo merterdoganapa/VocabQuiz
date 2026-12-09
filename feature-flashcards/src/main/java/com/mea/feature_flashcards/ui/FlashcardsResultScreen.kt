@@ -72,7 +72,15 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    if (!state.progressSaved) {
+                    if (state.session?.savedOffline == true) {
+                        Text(
+                            stringResource(CoreR.string.progress_saved_offline),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = Spacing.xs),
+                        )
+                    } else if (!state.progressSaved) {
                         Text(
                             stringResource(CoreR.string.progress_not_saved),
                             style = MaterialTheme.typography.bodyMedium,
@@ -83,7 +91,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                     Spacer(Modifier.height(Spacing.lg))
                 }
             }
-            state.session?.let { session ->
+            state.session?.takeIf { !it.savedOffline }?.let { session ->
                 item { SessionRewardsCard(session) }
                 session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }

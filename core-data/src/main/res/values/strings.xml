@@ -273,4 +273,25 @@
     <string name="quiz_feedback_answer">Correct answer: %1$s</string>
     <string name="flash_session">Daily session</string>
     <string name="flash_turkish_meaning">Turkish meaning</string>
+    <string name="topic_filter_title">New words topic</string>
+    <string name="topic_food">Food</string>
+    <string name="topic_travel">Travel</string>
+    <string name="topic_home">Home</string>
+    <string name="topic_family">Family</string>
+    <string name="topic_work">Work</string>
+    <string name="topic_health">Health</string>
+    <string name="topic_school">School</string>
+    <string name="topic_nature">Nature</string>
+    <string name="topic_shopping">Shopping</string>
+    <string name="topic_tech">Technology</string>
+    <string name="topic_sports">Sports &amp; hobbies</string>
+    <string name="topic_feelings">Feelings</string>
+    <string name="progress_saved_offline">You are offline. Your progress is saved on this device and will sync automatically.</string>
+    <string name="match_title">Match words</string>
+    <string name="match_sub">Pair English words with their Turkish meaning</string>
+    <string name="match_hint">Tap an English word, then its Turkish meaning.</string>
+    <string name="match_not_enough">Learn at least %1$d words first, then come back to match them.</string>
+    <string name="match_perfect">Perfect match!</string>
+    <string name="match_done">Well done!</string>
+    <string name="match_summary">%1$d of %2$d pairs without a mistake · %3$d wrong taps · %4$d s</string>
 </resources>

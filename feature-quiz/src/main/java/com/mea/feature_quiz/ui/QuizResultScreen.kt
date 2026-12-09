@@ -70,7 +70,15 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                     )
-                    if (!result.progressSaved) {
+                    if (result.session?.savedOffline == true) {
+                        Text(
+                            stringResource(CoreR.string.progress_saved_offline),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(top = Spacing.xs),
+                        )
+                    } else if (!result.progressSaved) {
                         Text(
                             stringResource(CoreR.string.progress_not_saved),
                             style = MaterialTheme.typography.bodyMedium,
@@ -81,7 +89,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                     Spacer(Modifier.height(Spacing.lg))
                 }
             }
-            result.session?.let { session ->
+            result.session?.takeIf { !it.savedOffline }?.let { session ->
                 item { SessionRewardsCard(session) }
                 session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }

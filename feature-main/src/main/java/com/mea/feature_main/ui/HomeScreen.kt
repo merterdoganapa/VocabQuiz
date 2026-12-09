@@ -56,6 +56,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.session.QuizMode
 import com.mea.core_data.settings.FLASHCARD_CATEGORIES
+import com.mea.core_data.settings.FLASHCARD_TOPICS
 import com.mea.core_data.settings.FLASHCARD_LEVELS
 import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
@@ -82,6 +83,7 @@ fun HomeRoute(
     onLearnClick: () -> Unit,
     onQuizClick: (QuizMode) -> Unit,
     onReviewClick: () -> Unit,
+    onMatchClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -97,6 +99,8 @@ fun HomeRoute(
         onRetry = viewModel::load,
         onLevelChange = viewModel::setFlashcardLevel,
         onCategoryChange = viewModel::setFlashcardCategory,
+        onTopicChange = viewModel::setFlashcardTopic,
+        onMatchClick = onMatchClick,
     )
 }
 
@@ -110,6 +114,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onLevelChange: (String?) -> Unit = {},
     onCategoryChange: (String?) -> Unit = {},
+    onTopicChange: (String?) -> Unit = {},
+    onMatchClick: () -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
     if (chooseQuiz) {
@@ -171,8 +177,20 @@ fun HomeScreen(
                     )
                 }
             }
+            item {
+                ActionCard(
+                    text = stringResource(CoreR.string.match_title),
+                    subtitle = stringResource(CoreR.string.match_sub),
+                    icon = Icons.Rounded.Quiz,
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
+                    onClick = onMatchClick,
+                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 0.dp),
+                )
+            }
             item { LevelFilter(state.flashcardLevel, onLevelChange) }
             item { CategoryFilter(state.flashcardCategory, onCategoryChange) }
+            item { TopicFilter(state.flashcardTopic, onTopicChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             if (state.quests.isNotEmpty()) item { QuestsCard(state.quests) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
@@ -241,6 +259,42 @@ private fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
             }
         }
     }
+}
+
+/** Limits the "Learn today" words to a theme (food, travel, work, ...). */
+@Composable
+private fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.topic_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
+            FLASHCARD_TOPICS.forEach { topic ->
+                TactileChip(stringResource(topicLabel(topic)), selected == topic, { onChange(topic) })
+            }
+        }
+    }
+}
+
+private fun topicLabel(topic: String): Int = when (topic) {
+    "food" -> CoreR.string.topic_food
+    "travel" -> CoreR.string.topic_travel
+    "home" -> CoreR.string.topic_home
+    "family" -> CoreR.string.topic_family
+    "work" -> CoreR.string.topic_work
+    "health" -> CoreR.string.topic_health
+    "school" -> CoreR.string.topic_school
+    "nature" -> CoreR.string.topic_nature
+    "shopping" -> CoreR.string.topic_shopping
+    "tech" -> CoreR.string.topic_tech
+    "sports" -> CoreR.string.topic_sports
+    else -> CoreR.string.topic_feelings
 }
 
 private fun categoryLabel(category: String): Int = when (category) {

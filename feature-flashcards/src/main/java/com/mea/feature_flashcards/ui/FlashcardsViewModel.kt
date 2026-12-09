@@ -84,7 +84,7 @@ class FlashcardsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = FlashcardsUiState(isLoading = true, isReview = review)
             try {
-                val cards = getFlashcardsUseCase(userId, review, settings.flashcardLevel.value, settings.flashcardCategory.value, hard)
+                val cards = getFlashcardsUseCase(userId, review, settings.flashcardLevel.value, settings.flashcardCategory.value, hard, settings.flashcardTopic.value)
                 startedAt = clock()
                 _uiState.value = FlashcardsUiState(isLoading = false, cards = cards, isReview = review)
             } catch (e: CancellationException) {

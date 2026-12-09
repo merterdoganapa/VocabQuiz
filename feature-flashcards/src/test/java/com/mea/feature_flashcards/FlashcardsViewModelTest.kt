@@ -31,8 +31,10 @@ private class FakeFlashcardsRepository(
     var hard: () -> List<Flashcard> = { emptyList() }
     var lastLevel: String? = "unset"
     var lastCategory: String? = "unset"
+    var lastTopic: String? = "unset"
     override suspend fun getHardFlashcards(userId: String) = hard()
-    override suspend fun getRandomFlashcards(userId: String, level: String?, category: String?): List<Flashcard> {
+    override suspend fun getRandomFlashcards(userId: String, level: String?, category: String?, topic: String?): List<Flashcard> {
+        lastTopic = topic
         lastLevel = level
         lastCategory = category
         return cards()

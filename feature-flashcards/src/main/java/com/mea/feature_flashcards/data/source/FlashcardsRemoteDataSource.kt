@@ -24,6 +24,7 @@ class FlashcardsRemoteDataSource @Inject constructor(
         level: String? = null,
         category: String? = null,
         focus: String? = null,
+        topic: String? = null,
     ): List<FlashcardDto> {
         val apiResponse = networkRequestable.request(
             endpoint = endpoint,
@@ -33,6 +34,7 @@ class FlashcardsRemoteDataSource @Inject constructor(
                 if (level != null) put("level", level)
                 if (category != null) put("category", category)
                 if (focus != null) put("focus", focus)
+                if (topic != null) put("topic", topic)
             },
             responseType = object : TypeToken<GetFlashcardsApiResponse>() {}
         )

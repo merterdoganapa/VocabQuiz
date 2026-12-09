@@ -16,9 +16,11 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideFlashcardsRepository(
-        remoteDataSource: FlashcardsRemoteDataSource
+        remoteDataSource: FlashcardsRemoteDataSource,
+        cache: com.mea.core_data.OfflineCache,
+        gson: com.google.gson.Gson,
     ): FlashcardsRepository {
-        return FlashcardsRepositoryImpl(remoteDataSource)
+        return FlashcardsRepositoryImpl(remoteDataSource, cache, gson)
     }
 
 

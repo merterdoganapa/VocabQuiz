@@ -32,6 +32,9 @@ enum class ThemeMode(val wire: String) {
 /** Word types the server understands in `category`. */
 val FLASHCARD_CATEGORIES = listOf("noun", "verb", "adjective", "adverb")
 
+/** Topics the server can filter new words by (`topic`), in display order. */
+val FLASHCARD_TOPICS = listOf("food", "travel", "home", "family", "work", "health", "school", "nature", "shopping", "tech", "sports", "feelings")
+
 /** Small on-device preferences: the daily word goal, the reminder and the last study day. */
 interface SettingsStore {
     val dailyGoal: StateFlow<Int>
@@ -42,6 +45,9 @@ interface SettingsStore {
 
     /** Word type new flashcards are limited to (noun, verb, adjective, adverb), or null for all. */
     val flashcardCategory: StateFlow<String?>
+
+    /** Topic new flashcards are limited to (one of [FLASHCARD_TOPICS]), or null for all. */
+    val flashcardTopic: StateFlow<String?> get() = MutableStateFlow(null)
 
     val themeMode: StateFlow<ThemeMode>
 
@@ -79,6 +85,7 @@ interface SettingsStore {
     fun setReminder(reminder: Reminder)
     fun setFlashcardLevel(level: String?)
     fun setFlashcardCategory(category: String?)
+    fun setFlashcardTopic(topic: String?) {}
     fun setThemeMode(mode: ThemeMode)
 }
 
@@ -105,6 +112,14 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
     override fun setFlashcardCategory(category: String?) {
         prefs.edit().putString(CATEGORY, category).apply()
         _flashcardCategory.value = category
+    }
+
+    private val _flashcardTopic = MutableStateFlow(prefs.getString(TOPIC, null))
+    override val flashcardTopic: StateFlow<String?> = _flashcardTopic.asStateFlow()
+
+    override fun setFlashcardTopic(topic: String?) {
+        prefs.edit().putString(TOPIC, topic).apply()
+        _flashcardTopic.value = topic
     }
 
     private val _themeMode = MutableStateFlow(ThemeMode.fromWire(prefs.getString(THEME, null)))
@@ -177,6 +192,7 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val KNOWN_REVIEW = "known_review_due"
         private const val KNOWN_TODAY = "known_today_studied"
         private const val KNOWN_DATE = "known_date"
+        private const val TOPIC = "flashcard_topic"
         private const val ONBOARDING = "onboarding_done"
         private const val LAST_NOTIFIED = "last_notified_date"
     }

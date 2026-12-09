@@ -13,6 +13,8 @@ import com.mea.feature_flashcards.ui.flashcardsScreen
 import com.mea.feature_main.ui.MAIN_ROUTE
 import com.mea.feature_main.ui.mainScreen
 import com.mea.feature_quiz.ui.quizRoute
+import com.mea.feature_quiz.ui.MATCH_ROUTE
+import com.mea.feature_quiz.ui.matchScreen
 import com.mea.feature_quiz.ui.quizScreen
 import com.mea.feature_splash.ui.SPLASH_ROUTE
 import com.mea.feature_splash.ui.splashScreen
@@ -45,12 +47,14 @@ fun AppNavHost(
             },
         )
         quizScreen(onExit = { navController.popBackStack() })
+        matchScreen(onExit = { navController.popBackStack() })
         flashcardsScreen(onExit = { navController.popBackStack() })
         mainScreen(
             onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },
             onStartQuiz = { mode -> navController.navigate(quizRoute(mode)) },
             onStartReview = { navController.navigate(REVIEW_ROUTE) },
             onStartHardPractice = { navController.navigate(HARD_ROUTE) },
+            onStartMatch = { navController.navigate(MATCH_ROUTE) },
             onLogout = {
                 navController.navigate(loginRoute(isLogout = true)) {
                     popUpTo(0) { inclusive = true }

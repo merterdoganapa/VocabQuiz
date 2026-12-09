@@ -14,11 +14,12 @@ class GetFlashcardsUseCase @Inject constructor(
         level: String? = null,
         category: String? = null,
         hard: Boolean = false,
+        topic: String? = null,
     ): List<Flashcard> {
         return when {
             hard -> flashcardsRepository.getHardFlashcards(userId)
             review -> flashcardsRepository.getReviewFlashcards(userId)
-            else -> flashcardsRepository.getRandomFlashcards(userId, level, category)
+            else -> flashcardsRepository.getRandomFlashcards(userId, level, category, topic)
         }
     }
 }

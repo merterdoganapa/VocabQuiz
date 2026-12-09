@@ -38,6 +38,7 @@ data class HomeUiState(
     val flashcardLevel: String? = null,
     /** Word type new flashcards are limited to; null means all types. */
     val flashcardCategory: String? = null,
+    val flashcardTopic: String? = null,
     val xp: Int = 0,
     val freezes: Int = 0,
     /** The badge closest to being earned, if any. */
@@ -54,7 +55,7 @@ class HomeViewModel @Inject constructor(
     private val userManager: UserManager,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value, flashcardCategory = settings.flashcardCategory.value))
+    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value, flashcardCategory = settings.flashcardCategory.value, flashcardTopic = settings.flashcardTopic.value))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
@@ -63,8 +64,11 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { settings.dailyGoal.collect { goal -> _uiState.update { it.copy(dailyGoal = goal) } } }
         viewModelScope.launch { settings.flashcardLevel.collect { level -> _uiState.update { it.copy(flashcardLevel = level) } } }
         viewModelScope.launch { settings.flashcardCategory.collect { c -> _uiState.update { it.copy(flashcardCategory = c) } } }
+        viewModelScope.launch { settings.flashcardTopic.collect { t -> _uiState.update { it.copy(flashcardTopic = t) } } }
         load()
     }
+
+    fun setFlashcardTopic(topic: String?) = settings.setFlashcardTopic(topic)
 
     fun setFlashcardCategory(category: String?) = settings.setFlashcardCategory(category)
 

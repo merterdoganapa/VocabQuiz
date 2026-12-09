@@ -11,6 +11,7 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CancellationException
 import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -19,6 +20,7 @@ enum class SessionType(val wire: String) {
     Quiz("quiz"),
     Flashcard("flashcard"),
     Review("review"),
+    Match("match"),
 }
 
 /** One answered word: [correct] is "got it right" for quizzes and "I know" for flashcards. */
@@ -43,6 +45,8 @@ data class SessionResult(
     val freezes: Int = 0,
     /** Ids of daily quests this session finished (each paid bonus XP). */
     val questsCompleted: List<String> = emptyList(),
+    /** True when the device was offline: the session is stored and will be sent later, so no rewards are known yet. */
+    val savedOffline: Boolean = false,
 )
 
 interface SessionRepository {
@@ -57,6 +61,9 @@ interface SessionRepository {
         startedAtMs: Long,
         durationSec: Int,
     ): SessionResult
+
+    /** Sends sessions that were finished offline. Safe to call at any time; stops quietly while still offline. */
+    suspend fun syncPending() {}
 }
 
 internal class SessionApiResponse : Response<SessionDto>()
@@ -84,6 +91,7 @@ internal class RemoteSessionRepository @Inject constructor(
     private val network: NetworkRequestable,
     private val userManager: UserManager,
     private val settings: SettingsStore,
+    private val pending: PendingSessionStore = InMemoryPendingSessionStore(),
 ) : SessionRepository {
 
     override suspend fun complete(
@@ -93,27 +101,35 @@ internal class RemoteSessionRepository @Inject constructor(
         startedAtMs: Long,
         durationSec: Int,
     ): SessionResult {
-        val response = network.request(
-            endpoint = "/api/complete-session",
-            method = HttpMethod.POST,
-            body = mapOf(
-                "userId" to userManager.getUserData()?.userId.orEmpty(),
-                "sessionId" to sessionId,
-                "type" to type.wire,
-                "localDate" to Date().today(),
-                "startedAt" to startedAtMs,
-                "durationSec" to durationSec,
-                "answers" to answers.map { mapOf("wordId" to it.wordId, "correct" to it.correct) },
-            ),
-            responseType = object : TypeToken<SessionApiResponse>() {},
+        val session = PendingSession(
+            sessionId = sessionId,
+            type = type.wire,
+            localDate = Date().today(),
+            startedAt = startedAtMs,
+            durationSec = durationSec,
+            answers = answers.map { PendingAnswer(it.wordId, it.correct) },
         )
-        val data = response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
-        val today = Date().today()
-        settings.lastStudyDate = today
-        settings.knownStreak = data.streak
-        settings.knownTodayStudied = (if (settings.knownDate == today) settings.knownTodayStudied else 0) + answers.size
-        settings.knownDate = today
-        com.mea.core_data.widget.StudyWidgetUpdater.refresh()
+        val data = try {
+            send(session)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IllegalStateException) {
+            // The server answered and refused the session; retrying the same data would not help.
+            throw e
+        } catch (e: Exception) {
+            // No connection: keep the session and send it when the device is back online.
+            pending.add(session)
+            noteStudied(answers.size, settings.knownStreak)
+            return SessionResult(
+                streak = settings.knownStreak,
+                longestStreak = settings.knownStreak,
+                learnedCount = 0,
+                newBadges = emptyList(),
+                savedOffline = true,
+            )
+        }
+        noteStudied(answers.size, data.streak)
+        syncPending()
         return SessionResult(
             streak = data.streak,
             longestStreak = data.longestStreak,
@@ -129,6 +145,54 @@ internal class RemoteSessionRepository @Inject constructor(
             freezes = data.freezes,
             questsCompleted = data.questsCompleted.orEmpty(),
         )
+    }
+
+    override suspend fun syncPending() {
+        for (session in pending.all()) {
+            try {
+                settings.knownStreak = send(session).streak
+                pending.remove(session.sessionId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalStateException) {
+                // Refused by the server. Keep it a while in case it was only busy, then give up.
+                if (System.currentTimeMillis() - session.queuedAt > GIVE_UP_AFTER_MS) pending.remove(session.sessionId)
+            } catch (e: Exception) {
+                return // still offline: try again later
+            }
+        }
+    }
+
+    private suspend fun send(session: PendingSession): SessionDto {
+        val response = network.request(
+            endpoint = "/api/complete-session",
+            method = HttpMethod.POST,
+            body = mapOf(
+                "userId" to userManager.getUserData()?.userId.orEmpty(),
+                "sessionId" to session.sessionId,
+                "type" to session.type,
+                "localDate" to session.localDate,
+                "startedAt" to session.startedAt,
+                "durationSec" to session.durationSec,
+                "answers" to session.answers.map { mapOf("wordId" to it.wordId, "correct" to it.correct) },
+            ),
+            responseType = object : TypeToken<SessionApiResponse>() {},
+        )
+        return response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
+    }
+
+    /** Keeps the on-device numbers the reminder and the widget read in step with what was just studied. */
+    private fun noteStudied(count: Int, streak: Int) {
+        val today = Date().today()
+        settings.lastStudyDate = today
+        settings.knownStreak = streak
+        settings.knownTodayStudied = (if (settings.knownDate == today) settings.knownTodayStudied else 0) + count
+        settings.knownDate = today
+        com.mea.core_data.widget.StudyWidgetUpdater.refresh()
+    }
+
+    private companion object {
+        const val GIVE_UP_AFTER_MS = 7L * 24 * 60 * 60 * 1000
     }
 }
 

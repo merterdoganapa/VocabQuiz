@@ -273,4 +273,25 @@
     <string name="quiz_feedback_answer">Doğru cevap: %1$s</string>
     <string name="flash_session">Günlük oturum</string>
     <string name="flash_turkish_meaning">Türkçe anlamı</string>
+    <string name="topic_filter_title">Yeni kelime konusu</string>
+    <string name="topic_food">Yiyecek</string>
+    <string name="topic_travel">Seyahat</string>
+    <string name="topic_home">Ev</string>
+    <string name="topic_family">Aile</string>
+    <string name="topic_work">İş</string>
+    <string name="topic_health">Sağlık</string>
+    <string name="topic_school">Okul</string>
+    <string name="topic_nature">Doğa</string>
+    <string name="topic_shopping">Alışveriş</string>
+    <string name="topic_tech">Teknoloji</string>
+    <string name="topic_sports">Spor ve hobi</string>
+    <string name="topic_feelings">Duygular</string>
+    <string name="progress_saved_offline">Çevrimdışısın. İlerlemen bu cihazda saklandı, bağlantı gelince otomatik gönderilecek.</string>
+    <string name="match_title">Kelime eşleştir</string>
+    <string name="match_sub">İngilizce kelimeleri Türkçe karşılıklarıyla eşleştir</string>
+    <string name="match_hint">Bir İngilizce kelimeye, sonra Türkçe karşılığına dokun.</string>
+    <string name="match_not_enough">Önce en az %1$d kelime öğren, sonra eşleştirmeye dön.</string>
+    <string name="match_perfect">Kusursuz eşleştirme!</string>
+    <string name="match_done">Tebrikler!</string>
+    <string name="match_summary">%2$d çiftin %1$d tanesi hatasız · %3$d yanlış dokunuş · %4$d sn</string>
 </resources>

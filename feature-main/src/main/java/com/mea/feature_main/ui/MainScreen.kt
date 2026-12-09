@@ -62,9 +62,10 @@ fun NavGraphBuilder.mainScreen(
     onStartReview: () -> Unit,
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
+    onStartMatch: () -> Unit = {},
 ) {
     composable(MAIN_ROUTE) {
-        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout)
+        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch)
     }
 }
 
@@ -77,6 +78,7 @@ fun MainScreen(
     onStartReview: () -> Unit,
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
+    onStartMatch: () -> Unit = {},
 ) {
     val onboarding: OnboardingViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val done by onboarding.done.collectAsStateWithLifecycle()
@@ -93,7 +95,7 @@ fun MainScreen(
             }
             LaunchTarget.consume()
         }
-        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout)
+        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch)
     }
 }
 
@@ -104,6 +106,7 @@ private fun MainTabs(
     onStartReview: () -> Unit,
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
+    onStartMatch: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val currentRoute by navController.currentBackStackEntryAsState()
@@ -125,7 +128,7 @@ private fun MainTabs(
             modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState),
         ) {
             composable(TAB_HOME) {
-                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview)
+                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch)
             }
             composable(TAB_STATS) {
                 StatsRoute(onPracticeHard = onStartHardPractice)

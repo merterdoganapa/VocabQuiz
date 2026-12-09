@@ -105,6 +105,6 @@ class SessionRepositoryTest {
 
     @Test
     fun `session types use the wire names the backend expects`() {
-        assertEquals(listOf("quiz", "flashcard", "review"), SessionType.values().map { it.wire })
+        assertEquals(listOf("quiz", "flashcard", "review", "match"), SessionType.values().map { it.wire })
     }
 }
