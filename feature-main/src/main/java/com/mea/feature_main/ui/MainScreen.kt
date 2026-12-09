@@ -22,7 +22,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import com.mea.core_data.notifications.LaunchDestination
+import com.mea.core_data.notifications.LaunchTarget
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,6 +83,16 @@ fun MainScreen(
     if (!done) {
         OnboardingRoute(onboarding)
     } else {
+        // A notification tap names the screen it wants; open it once the tabs are showing.
+        val target by LaunchTarget.pending.collectAsStateWithLifecycle()
+        LaunchedEffect(target) {
+            when (target) {
+                LaunchDestination.Learn -> onStartFlashcards()
+                LaunchDestination.Review -> onStartReview()
+                null -> return@LaunchedEffect
+            }
+            LaunchTarget.consume()
+        }
         MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout)
     }
 }

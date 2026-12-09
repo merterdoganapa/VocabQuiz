@@ -16,6 +16,7 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.mea.core_data.R
+import com.mea.core_data.notifications.LaunchTarget
 import com.mea.core_data.notifications.NotificationPlanner
 import com.mea.core_data.notifications.ReminderKind
 import com.mea.core_data.notifications.StudySnapshot
@@ -89,9 +90,12 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         }
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(NotificationChannel(channelId, context.getString(channelName), NotificationManager.IMPORTANCE_DEFAULT))
-        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+            LaunchTarget.forKind(kind)?.let { putExtra(LaunchTarget.EXTRA, it.wire) }
+        }
+        // One request code per kind so each notification keeps its own destination extra.
         val pending = launch?.let {
-            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            PendingIntent.getActivity(context, kind.ordinal, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         }
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(context.applicationInfo.icon)

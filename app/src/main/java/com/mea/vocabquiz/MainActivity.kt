@@ -1,5 +1,6 @@
 package com.mea.vocabquiz
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -14,6 +15,8 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.collectAsState
+import com.mea.core_data.notifications.LaunchDestination
+import com.mea.core_data.notifications.LaunchTarget
 import com.mea.core_data.settings.SettingsStore
 import com.mea.core_data.settings.ThemeMode
 import com.mea.core_ui.theme.LexiconTheme
@@ -27,8 +30,22 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settings: SettingsStore
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readLaunchTarget(intent)
+    }
+
+    /** A tapped notification carries the screen it wants; the main screen picks it up once it is showing. */
+    private fun readLaunchTarget(intent: Intent?) {
+        LaunchDestination.fromWire(intent?.getStringExtra(LaunchTarget.EXTRA))?.let(LaunchTarget::set)
+        // Remove it so a rotation or recreation does not replay the same navigation.
+        intent?.removeExtra(LaunchTarget.EXTRA)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        readLaunchTarget(intent)
 
         setContent {
             val mode by settings.themeMode.collectAsState()
