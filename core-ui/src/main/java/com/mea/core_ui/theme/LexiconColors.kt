@@ -19,26 +19,26 @@ data class LexiconColors(
 )
 
 internal val LightLexiconColors = LexiconColors(
-    success = Sage,
+    success = Green,
     onSuccess = Color.White,
-    successContainer = SageContainer,
-    danger = Coral,
+    successContainer = GreenContainer,
+    danger = Red,
     onDanger = Color.White,
-    dangerContainer = CoralContainer,
-    streak = GoldDeep,
-    streakContainer = GoldContainer,
+    dangerContainer = RedContainer,
+    streak = Amber,
+    streakContainer = AmberContainer,
     cardTints = CardTintsLight,
 )
 
 internal val DarkLexiconColors = LexiconColors(
-    success = SageDark,
-    onSuccess = InkDeep,
-    successContainer = SageContainerDark,
-    danger = CoralDark,
-    onDanger = InkDeep,
-    dangerContainer = CoralContainerDark,
-    streak = Gold,
-    streakContainer = Color(0xFF4A4126),
+    success = GreenDark,
+    onSuccess = Night,
+    successContainer = GreenContainerDark,
+    danger = RedDark,
+    onDanger = Night,
+    dangerContainer = RedContainerDark,
+    streak = AmberDark,
+    streakContainer = AmberContainerDark,
     cardTints = CardTintsDark,
 )
 

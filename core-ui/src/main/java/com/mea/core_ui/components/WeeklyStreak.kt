@@ -35,7 +35,7 @@ fun WeeklyStreak(
     modifier: Modifier = Modifier,
 ) {
     val lexicon = LexiconTheme.colors
-    LexiconCard(modifier = modifier, containerColor = lexicon.streakContainer) {
+    LexiconCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Icon(Icons.Rounded.LocalFireDepartment, null, tint = lexicon.streak, modifier = Modifier.size(32.dp))
             Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)

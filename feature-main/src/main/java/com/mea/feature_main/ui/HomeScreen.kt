@@ -127,16 +127,16 @@ fun HomeScreen(
                     ActionCard(
                         text = stringResource(CoreR.string.learn_today),
                         icon = Icons.Rounded.School,
-                        containerColor = MaterialTheme.colorScheme.secondary,
-                        contentColor = MaterialTheme.colorScheme.onSecondary,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
                         onClick = onLearnClick,
                         modifier = Modifier.weight(1f),
                     )
                     ActionCard(
                         text = stringResource(CoreR.string.start_quiz),
                         icon = Icons.Rounded.Quiz,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = MaterialTheme.colorScheme.inverseSurface,
+                        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
                         onClick = { chooseQuiz = true },
                         modifier = Modifier.weight(1f),
                     )

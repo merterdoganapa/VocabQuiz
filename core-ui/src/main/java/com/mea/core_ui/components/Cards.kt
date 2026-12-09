@@ -24,7 +24,7 @@ fun LexiconCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val colors = CardDefaults.cardColors(containerColor = containerColor)
-    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    val border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     val body: @Composable ColumnScope.() -> Unit = {
         Column(Modifier.fillMaxWidth().padding(contentPadding), content = content)
     }

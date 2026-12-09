@@ -2,45 +2,63 @@ package com.mea.core_ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Lexicon palette: ink navy on warm paper, with a gold accent.
-internal val Ink = Color(0xFF1F2A44)
-internal val InkSoft = Color(0xFF3A4668)
-internal val InkDeep = Color(0xFF141B2D)
-internal val InkSurface = Color(0xFF1C2540)
-internal val InkContainer = Color(0xFF2A3558)
+// Clean palette: cool neutrals with a single indigo accent. Semantic colors (success, danger, streak) are kept apart.
 
-internal val Paper = Color(0xFFFAF6EE)
-internal val PaperSurface = Color(0xFFFFFDF8)
-internal val PaperVariant = Color(0xFFEFE8D8)
-internal val PaperOutline = Color(0xFFD8CFBB)
+// Light neutrals
+internal val Mist = Color(0xFFF5F6F9)
+internal val White = Color(0xFFFFFFFF)
+internal val MistVariant = Color(0xFFEDEFF4)
+internal val MistOutline = Color(0xFFD9DDE5)
+internal val MistOutlineSoft = Color(0xFFE6E9EF)
+internal val Graphite = Color(0xFF111827)
+internal val GraphiteSoft = Color(0xFF596273)
 
-internal val Gold = Color(0xFFFFD54F)
-internal val GoldDeep = Color(0xFFB8860B)
-internal val GoldContainer = Color(0xFFFFEFB8)
+// Dark neutrals
+internal val Night = Color(0xFF0E1015)
+internal val NightSurface = Color(0xFF161920)
+internal val NightVariant = Color(0xFF1F232C)
+internal val NightOutline = Color(0xFF303644)
+internal val NightOutlineSoft = Color(0xFF252A35)
+internal val Snow = Color(0xFFF3F4F7)
+internal val SnowSoft = Color(0xFFA1A9B8)
 
-internal val Sage = Color(0xFF4E8F6B)
-internal val SageContainer = Color(0xFFDCEFE2)
-internal val SageDark = Color(0xFF8FD0A9)
-internal val SageContainerDark = Color(0xFF1E3B2D)
+// Accent
+internal val Indigo = Color(0xFF4F46E5)
+internal val IndigoContainer = Color(0xFFE9E8FD)
+internal val IndigoOnContainer = Color(0xFF2B2780)
+internal val IndigoDark = Color(0xFF8C94FF)
+internal val IndigoContainerDark = Color(0xFF2A2D5E)
+internal val IndigoOnContainerDark = Color(0xFFE2E4FF)
 
-internal val Coral = Color(0xFFD9604C)
-internal val CoralContainer = Color(0xFFFADBD5)
-internal val CoralDark = Color(0xFFFF9B8A)
-internal val CoralContainerDark = Color(0xFF4A2019)
+// Semantic
+internal val Green = Color(0xFF15A34A)
+internal val GreenContainer = Color(0xFFDDF6E6)
+internal val GreenDark = Color(0xFF4ADE80)
+internal val GreenContainerDark = Color(0xFF12301F)
 
-/** Pastel card tints used for flashcards (replaces bg_color_1..5). */
+internal val Red = Color(0xFFE5484D)
+internal val RedContainer = Color(0xFFFDE5E6)
+internal val RedDark = Color(0xFFFF868B)
+internal val RedContainerDark = Color(0xFF3A1719)
+
+internal val Amber = Color(0xFFD97706)
+internal val AmberContainer = Color(0xFFFEF1D6)
+internal val AmberDark = Color(0xFFFBBF24)
+internal val AmberContainerDark = Color(0xFF362B10)
+
+/** Very soft tints that vary flashcard backgrounds without competing with the accent. */
 internal val CardTintsLight = listOf(
-    Color(0xFFEDE7F6),
-    Color(0xFFE3F1E6),
-    Color(0xFFE0F0F2),
-    Color(0xFFFBE7E3),
-    Color(0xFFFFF4CC),
+    Color(0xFFF0EFFE),
+    Color(0xFFE9F6EF),
+    Color(0xFFE8F3FA),
+    Color(0xFFFDEEEF),
+    Color(0xFFFFF5E1),
 )
 
 internal val CardTintsDark = listOf(
-    Color(0xFF2B2A4A),
-    Color(0xFF223D32),
-    Color(0xFF203E45),
-    Color(0xFF442B2B),
-    Color(0xFF4A4126),
+    Color(0xFF1F2040),
+    Color(0xFF172B22),
+    Color(0xFF16282F),
+    Color(0xFF2E1C1E),
+    Color(0xFF2D2615),
 )
