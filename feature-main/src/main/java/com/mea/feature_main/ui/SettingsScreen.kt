@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.settings.DAILY_GOAL_OPTIONS
 import com.mea.core_data.settings.Reminder
+import com.mea.core_data.settings.ThemeMode
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.theme.Spacing
 
@@ -48,6 +49,7 @@ import com.mea.core_ui.theme.Spacing
 fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewModel()) {
     val goal by viewModel.dailyGoal.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
+    val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     var permissionDenied by remember { mutableStateOf(false) }
 
     // Android 13+ needs the notification permission before the first reminder can show.
@@ -62,6 +64,8 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
         permissionDenied = permissionDenied,
         onBack = onBack,
         onGoalChange = viewModel::setDailyGoal,
+        themeMode = themeMode,
+        onThemeChange = viewModel::setThemeMode,
         onReminderToggle = { enabled ->
             if (enabled && Build.VERSION.SDK_INT >= 33) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -85,6 +89,8 @@ fun SettingsScreen(
     onReminderToggle: (Boolean) -> Unit,
     onReminderTime: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
+    themeMode: ThemeMode = ThemeMode.System,
+    onThemeChange: (ThemeMode) -> Unit = {},
 ) {
     val context = LocalContext.current
     Scaffold(
@@ -128,6 +134,21 @@ fun SettingsScreen(
                 }
             }
             LexiconCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(CoreR.string.theme_setting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                Row(
+                    Modifier.padding(top = Spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    ThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = themeMode == mode,
+                            onClick = { onThemeChange(mode) },
+                            label = { Text(stringResource(themeLabel(mode))) },
+                        )
+                    }
+                }
+            }
+            LexiconCard(Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(CoreR.string.reminder_setting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -165,4 +186,10 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+private fun themeLabel(mode: ThemeMode): Int = when (mode) {
+    ThemeMode.System -> CoreR.string.theme_system
+    ThemeMode.Light -> CoreR.string.theme_light
+    ThemeMode.Dark -> CoreR.string.theme_dark
 }

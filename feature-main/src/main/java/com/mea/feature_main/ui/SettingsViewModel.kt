@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.mea.core_data.settings.Reminder
 import com.mea.core_data.settings.ReminderApplier
 import com.mea.core_data.settings.SettingsStore
+import com.mea.core_data.settings.ThemeMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -16,6 +17,9 @@ class SettingsViewModel @Inject constructor(
 
     val dailyGoal: StateFlow<Int> = settings.dailyGoal
     val reminder: StateFlow<Reminder> = settings.reminder
+    val themeMode: StateFlow<ThemeMode> = settings.themeMode
+
+    fun setThemeMode(mode: ThemeMode) = settings.setThemeMode(mode)
 
     fun setDailyGoal(goal: Int) = settings.setDailyGoal(goal)
 

@@ -178,4 +178,8 @@
     <string name="category_adjective">Adjectives</string>
     <string name="category_adverb">Adverbs</string>
     <string name="practice_hard_words">Practice these words</string>
+    <string name="theme_setting">Appearance</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

@@ -20,6 +20,15 @@ const val DEFAULT_DAILY_GOAL = 10
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
 val FLASHCARD_LEVELS = listOf("A1", "A2", "B1")
 
+/** Which color scheme the app uses; System follows the device setting. */
+enum class ThemeMode(val wire: String) {
+    System("system"), Light("light"), Dark("dark");
+
+    companion object {
+        fun fromWire(value: String?): ThemeMode = entries.firstOrNull { it.wire == value } ?: System
+    }
+}
+
 /** Word types the server understands in `category`. */
 val FLASHCARD_CATEGORIES = listOf("noun", "verb", "adjective", "adverb")
 
@@ -34,6 +43,8 @@ interface SettingsStore {
     /** Word type new flashcards are limited to (noun, verb, adjective, adverb), or null for all. */
     val flashcardCategory: StateFlow<String?>
 
+    val themeMode: StateFlow<ThemeMode>
+
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
     var lastStudyDate: String?
 
@@ -41,6 +52,7 @@ interface SettingsStore {
     fun setReminder(reminder: Reminder)
     fun setFlashcardLevel(level: String?)
     fun setFlashcardCategory(category: String?)
+    fun setThemeMode(mode: ThemeMode)
 }
 
 @Singleton
@@ -66,6 +78,14 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
     override fun setFlashcardCategory(category: String?) {
         prefs.edit().putString(CATEGORY, category).apply()
         _flashcardCategory.value = category
+    }
+
+    private val _themeMode = MutableStateFlow(ThemeMode.fromWire(prefs.getString(THEME, null)))
+    override val themeMode: StateFlow<ThemeMode> = _themeMode.asStateFlow()
+
+    override fun setThemeMode(mode: ThemeMode) {
+        prefs.edit().putString(THEME, mode.wire).apply()
+        _themeMode.value = mode
     }
 
     override fun setFlashcardLevel(level: String?) {
@@ -99,6 +119,7 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val REMINDER_MINUTE = "reminder_minute"
         private const val LEVEL = "flashcard_level"
         private const val CATEGORY = "flashcard_category"
+        private const val THEME = "theme_mode"
         private const val LAST_STUDY = "last_study_date"
     }
 }

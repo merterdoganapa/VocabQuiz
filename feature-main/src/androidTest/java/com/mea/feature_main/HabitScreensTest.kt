@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.settings.Reminder
+import com.mea.core_data.settings.ThemeMode
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.feature_main.ui.HomeScreen
 import com.mea.feature_main.ui.HomeUiState
@@ -78,6 +79,22 @@ class SettingsScreenTest {
         rule.onNodeWithText(ctx.getString(CoreR.string.daily_goal_option, 20)).performClick()
         assertEquals(20, goal)
         rule.onNodeWithText(ctx.getString(CoreR.string.reminder_setting)).assertIsDisplayed()
+    }
+
+    @Test
+    fun choosingAThemeReportsIt() {
+        var chosen: ThemeMode? = null
+        rule.setContent {
+            LexiconTheme {
+                SettingsScreen(
+                    goal = 10, reminder = Reminder(), permissionDenied = false,
+                    onBack = {}, onGoalChange = {}, onReminderToggle = {}, onReminderTime = { _, _ -> },
+                    themeMode = ThemeMode.System, onThemeChange = { chosen = it },
+                )
+            }
+        }
+        rule.onNodeWithText(ctx.getString(CoreR.string.theme_dark)).performClick()
+        assertEquals(ThemeMode.Dark, chosen)
     }
 
     @Test

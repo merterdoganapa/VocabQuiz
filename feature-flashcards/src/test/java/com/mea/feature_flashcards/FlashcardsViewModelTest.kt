@@ -50,6 +50,8 @@ private class FakeSettings(level: String? = null, category: String? = null) : Se
     override fun setFlashcardLevel(level: String?) { flashcardLevel.value = level }
     override val flashcardCategory = kotlinx.coroutines.flow.MutableStateFlow(category)
     override fun setFlashcardCategory(category: String?) { flashcardCategory.value = category }
+    override val themeMode = kotlinx.coroutines.flow.MutableStateFlow(com.mea.core_data.settings.ThemeMode.System)
+    override fun setThemeMode(mode: com.mea.core_data.settings.ThemeMode) { themeMode.value = mode }
 }
 
 private class FakeSessionRepository(
