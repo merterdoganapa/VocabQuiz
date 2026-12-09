@@ -1,6 +1,12 @@
 package com.mea.feature_quiz.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.CheckCircle
+import com.mea.core_ui.theme.LexiconTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -128,6 +134,8 @@ private fun QuestionContent(
     onExit: () -> Unit,
 ) {
     val question = state.current ?: return
+    // The choice is only committed (and scored) when the learner presses "Check answer".
+    var picked by remember(state.currentIndex) { mutableStateOf<Int?>(null) }
     var confirmExit by remember { mutableStateOf(false) }
     BackHandler { confirmExit = true }
 
@@ -151,11 +159,13 @@ private fun QuestionContent(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { confirmExit = true }) {
-                    Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session))
+                    Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session), modifier = Modifier.size(28.dp))
                 }
                 LexiconProgressBar(
                     progress = (state.currentIndex + 1f) / state.questions.size,
                     modifier = Modifier.weight(1f),
+                    color = MaterialTheme.colorScheme.primary,
+                    height = 16.dp,
                 )
             }
             Spacer(Modifier.height(Spacing.xs))
@@ -172,9 +182,20 @@ private fun QuestionContent(
             Spacer(Modifier.height(Spacing.md))
 
             LexiconCard(Modifier.fillMaxWidth()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    PartOfSpeechChip(question.partOfSpeech)
-                    LevelBadge(question.level)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        PartOfSpeechChip(question.partOfSpeech)
+                        LevelBadge(question.level)
+                    }
+                    if (state.mode == QuizMode.Meaning) {
+                        val speaker = rememberSpeaker()
+                        Box(
+                            Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), CircleShape).clickable { speaker.speak(question.word, Locale.US) },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
+                        }
+                    }
                 }
                 Spacer(Modifier.height(Spacing.md))
                 when (state.mode) {
@@ -217,25 +238,41 @@ private fun QuestionContent(
                 question.options.forEachIndexed { index, text ->
                     AnswerOption(
                         text = text,
-                        state = answerState(index, question.correctIndex, state.selectedIndex),
+                        letter = ('A' + index).toString(),
+                        state = answerState(index, question.correctIndex, state.selectedIndex, picked),
                         enabled = state.selectedIndex == null,
-                        onClick = { onSelectAnswer(index) },
+                        onClick = { picked = index },
                     )
                 }
             }
             Spacer(Modifier.height(Spacing.md))
         }
 
-        Box(Modifier.fillMaxWidth().padding(Spacing.md)) {
-            if (state.isLastQuestion) {
-                LexiconButton(
+        Column(Modifier.fillMaxWidth().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            val answered = state.selectedIndex != null
+            if (answered) {
+                val correct = state.selectedIndex == question.correctIndex
+                FeedbackBanner(
+                    correct = correct,
+                    title = stringResource(if (correct) CoreR.string.quiz_feedback_correct else CoreR.string.quiz_feedback_wrong),
+                    detail = if (correct) question.options.getOrNull(question.correctIndex).orEmpty()
+                    else stringResource(CoreR.string.quiz_feedback_answer, question.options.getOrNull(question.correctIndex).orEmpty()),
+                )
+            }
+            when {
+                !answered -> LexiconButton(
+                    text = stringResource(CoreR.string.quiz_check),
+                    onClick = { picked?.let(onSelectAnswer) },
+                    enabled = picked != null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                state.isLastQuestion -> LexiconButton(
                     text = stringResource(CoreR.string.complete_quiz),
                     onClick = onComplete,
                     loading = state.isSubmitting,
                     modifier = Modifier.fillMaxWidth(),
                 )
-            } else {
-                LexiconButton(
+                else -> LexiconButton(
                     text = stringResource(CoreR.string.next_question),
                     onClick = onNext,
                     modifier = Modifier.fillMaxWidth(),
@@ -245,9 +282,28 @@ private fun QuestionContent(
     }
 }
 
+/** Right or wrong, with the correct answer, shown above the continue button after checking. */
+@Composable
+private fun FeedbackBanner(correct: Boolean, title: String, detail: String) {
+    val lexicon = LexiconTheme.colors
+    val container = if (correct) lexicon.successContainer else lexicon.dangerContainer
+    val tint = if (correct) lexicon.success else lexicon.danger
+    Row(
+        Modifier.fillMaxWidth().background(container, MaterialTheme.shapes.medium).padding(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Icon(if (correct) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = tint, modifier = Modifier.size(32.dp))
+        Column {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = tint)
+            if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
 /** Before answering every option is idle; afterwards the right one turns green and a wrong pick red. */
-private fun answerState(index: Int, correctIndex: Int, selectedIndex: Int?): AnswerState = when {
-    selectedIndex == null -> AnswerState.Idle
+private fun answerState(index: Int, correctIndex: Int, selectedIndex: Int?, picked: Int?): AnswerState = when {
+    selectedIndex == null -> if (index == picked) AnswerState.Selected else AnswerState.Idle
     index == correctIndex -> AnswerState.Correct
     index == selectedIndex -> AnswerState.Wrong
     else -> AnswerState.Dimmed

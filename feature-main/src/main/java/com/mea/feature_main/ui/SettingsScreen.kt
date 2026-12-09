@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import com.mea.core_data.settings.DAILY_GOAL_OPTIONS
 import com.mea.core_data.settings.Reminder
 import com.mea.core_data.settings.ThemeMode
 import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.TactileChip
 import com.mea.core_ui.theme.Spacing
 
 @Composable
@@ -125,11 +125,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     DAILY_GOAL_OPTIONS.forEach { option ->
-                        FilterChip(
-                            selected = goal == option,
-                            onClick = { onGoalChange(option) },
-                            label = { Text(stringResource(CoreR.string.daily_goal_option, option)) },
-                        )
+                        TactileChip(stringResource(CoreR.string.daily_goal_option, option), goal == option, { onGoalChange(option) })
                     }
                 }
             }
@@ -140,11 +136,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 ) {
                     ThemeMode.entries.forEach { mode ->
-                        FilterChip(
-                            selected = themeMode == mode,
-                            onClick = { onThemeChange(mode) },
-                            label = { Text(stringResource(themeLabel(mode))) },
-                        )
+                        TactileChip(stringResource(themeLabel(mode)), themeMode == mode, { onThemeChange(mode) })
                     }
                 }
             }

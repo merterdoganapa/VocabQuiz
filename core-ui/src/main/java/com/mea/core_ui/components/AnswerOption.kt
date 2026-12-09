@@ -1,8 +1,9 @@
 package com.mea.core_ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,18 +14,19 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.mea.core_ui.theme.LexiconTheme
 
-enum class AnswerState { Idle, Correct, Wrong, Dimmed }
+enum class AnswerState { Idle, Selected, Correct, Wrong, Dimmed }
 
-/** One selectable quiz answer with built-in correct / wrong feedback. */
+/** One selectable quiz answer: a lettered tactile row that shows the picked, correct and wrong states. */
 @Composable
 fun AnswerOption(
     text: String,
@@ -32,6 +34,7 @@ fun AnswerOption(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    letter: String? = null,
 ) {
     val lexicon = LexiconTheme.colors
     val scheme = MaterialTheme.colorScheme
@@ -39,35 +42,46 @@ fun AnswerOption(
         when (state) {
             AnswerState.Correct -> lexicon.successContainer
             AnswerState.Wrong -> lexicon.dangerContainer
+            AnswerState.Selected -> scheme.primaryContainer.copy(alpha = 0.3f).compositeOver(scheme.surface)
             else -> scheme.surface
         },
         label = "answerContainer",
     )
-    val borderColor by animateColorAsState(
+    val line by animateColorAsState(
         when (state) {
             AnswerState.Correct -> lexicon.success
             AnswerState.Wrong -> lexicon.danger
-            else -> scheme.outline
+            AnswerState.Selected -> scheme.primary
+            else -> scheme.outlineVariant
         },
         label = "answerBorder",
     )
     val alpha = if (state == AnswerState.Dimmed) 0.5f else 1f
 
-    Surface(
+    TactileBox(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        container = container,
+        edgeColor = line,
+        borderColor = line,
+        borderWidth = 2.dp,
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 60.dp),
-        shape = MaterialTheme.shapes.medium,
-        color = container,
-        border = BorderStroke(if (state == AnswerState.Idle || state == AnswerState.Dimmed) 1.dp else 2.dp, borderColor),
+        role = Role.RadioButton,
     ) {
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            if (letter != null) {
+                Box(
+                    Modifier.size(28.dp).border(1.dp, line, MaterialTheme.shapes.extraSmall),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(letter, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant.copy(alpha = alpha))
+                }
+            }
             Text(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,

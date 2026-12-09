@@ -261,4 +261,16 @@
     <string name="quest_quiz_many">%1$d quiz bitir</string>
     <string name="quest_review">%1$d kelime tekrar et</string>
     <string name="quest_complete">Görev tamam! +%1$d XP</string>
+    <string name="streak_sub_open">Alevi bugün de canlı tut</string>
+    <string name="streak_sub_done">Seri bugün uzadı</string>
+    <string name="streak_active">Aktif</string>
+    <string name="learn_today_sub">%1$d yeni kelime</string>
+    <string name="start_quiz_sub">%1$d soru</string>
+    <string name="xp_amount">%1$d XP</string>
+    <string name="quiz_check">Cevabı Kontrol Et</string>
+    <string name="quiz_feedback_correct">Harika! +5 XP</string>
+    <string name="quiz_feedback_wrong">Pek değil</string>
+    <string name="quiz_feedback_answer">Doğru cevap: %1$s</string>
+    <string name="flash_session">Günlük oturum</string>
+    <string name="flash_turkish_meaning">Türkçe anlamı</string>
 </resources>

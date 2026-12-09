@@ -61,7 +61,7 @@ class FlashcardsScreenTest {
         show(loaded())
 
         rule.onNodeWithText("gather").assertIsDisplayed()
-        rule.onNodeWithText("1/2 ${str(CoreR.string.words)}").assertIsDisplayed()
+        rule.onNodeWithText("1 / 2 ${str(CoreR.string.words)}").assertIsDisplayed()
     }
 
     @Test

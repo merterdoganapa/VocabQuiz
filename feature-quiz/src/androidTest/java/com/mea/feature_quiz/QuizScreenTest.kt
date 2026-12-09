@@ -67,11 +67,14 @@ class QuizScreenTest {
     }
 
     @Test
-    fun tappingAnOptionReportsItsIndex() {
+    fun answerIsOnlyReportedAfterCheckAnswer() {
         val calls = show(loaded())
 
+        rule.onNodeWithText(str(CoreR.string.quiz_check)).assertIsNotEnabled()
         rule.onNodeWithText("uçmak").performClick()
+        assertEquals(emptyList<Int>(), calls.selected)
 
+        rule.onNodeWithText(str(CoreR.string.quiz_check)).performClick()
         assertEquals(listOf(2), calls.selected)
     }
 
@@ -85,7 +88,7 @@ class QuizScreenTest {
 
     @Test
     fun nextButtonOnEarlierQuestionsCompleteOnTheLast() {
-        val first = show(loaded(index = 0))
+        val first = show(loaded(index = 0, selected = 0))
         rule.onNodeWithText(str(CoreR.string.next_question)).performClick()
         assertEquals(1, first.next)
     }

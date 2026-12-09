@@ -1,6 +1,20 @@
 package com.mea.feature_main.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.mea.core_ui.components.LexiconChip
+import com.mea.core_ui.theme.LexiconTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -79,11 +93,18 @@ fun StatsScreen(
                 .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(
-                stringResource(CoreR.string.statistics),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    stringResource(CoreR.string.statistics),
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                LexiconChip(
+                    stringResource(CoreR.string.level_label, com.mea.core_data.session.XpLevel.forXp(stats.xp).level),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
             SummaryGrid(stats)
             if (stats.isEmpty) {
                 LexiconCard(Modifier.fillMaxWidth()) {
@@ -106,16 +127,30 @@ fun StatsScreen(
 
 @Composable
 private fun SummaryGrid(stats: Stats) {
+    val lexicon = LexiconTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile(stringResource(CoreR.string.stats_learned), stats.learnedCount.toString(), Modifier.weight(1f))
-            StatTile(stringResource(CoreR.string.stats_quiz_mastered), stats.quizMasteredCount.toString(), Modifier.weight(1f))
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            StatTile(Icons.Rounded.MenuBook, MaterialTheme.colorScheme.primary, stringResource(CoreR.string.stats_learned), stats.learnedCount.toString(), Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.Verified, lexicon.success, stringResource(CoreR.string.stats_quiz_mastered), stats.quizMasteredCount.toString(), Modifier.weight(1f).fillMaxHeight())
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile(stringResource(CoreR.string.stats_streak), pluralStringResource(CoreR.plurals.days_count, stats.streak, stats.streak), Modifier.weight(1f))
-            StatTile(stringResource(CoreR.string.stats_longest_streak), pluralStringResource(CoreR.plurals.days_count, stats.longestStreak, stats.longestStreak), Modifier.weight(1f))
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            StatTile(Icons.Rounded.LocalFireDepartment, lexicon.streak, stringResource(CoreR.string.stats_streak), pluralStringResource(CoreR.plurals.days_count, stats.streak, stats.streak), Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.EmojiEvents, lexicon.streak, stringResource(CoreR.string.stats_longest_streak), pluralStringResource(CoreR.plurals.days_count, stats.longestStreak, stats.longestStreak), Modifier.weight(1f).fillMaxHeight())
         }
-        StatTile(stringResource(CoreR.string.stats_study_time), formatDuration(stats.totalStudySec), Modifier.fillMaxWidth())
+        LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Box(
+                    Modifier.size(44.dp).background(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.shapes.medium),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Schedule, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(26.dp))
+                }
+                Column {
+                    Text(formatDuration(stats.totalStudySec), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+                    Text(stringResource(CoreR.string.stats_study_time), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
     }
 }
 
@@ -127,9 +162,13 @@ private fun formatDuration(totalSec: Int): String {
 }
 
 @Composable
-private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
+private fun StatTile(icon: ImageVector, tint: Color, label: String, value: String, modifier: Modifier = Modifier) {
     LexiconCard(modifier) {
-        Text(value, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
+            Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+        }
+        Spacer(Modifier.height(Spacing.xs))
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -137,7 +176,7 @@ private fun StatTile(label: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun SectionCard(title: String, hint: String? = null, content: @Composable () -> Unit) {
     LexiconCard(Modifier.fillMaxWidth()) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         if (hint != null) {
             Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -154,7 +193,7 @@ private fun LevelsCard(stats: Stats) {
             stats.levels.forEach { level ->
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     LevelBadge(level.level)
-                    LexiconProgressBar(level.ratio, Modifier.weight(1f))
+                    LexiconProgressBar(level.ratio, Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
                     Text(
                         "${level.learned} / ${level.total}",
                         style = MaterialTheme.typography.bodySmall,
@@ -174,7 +213,7 @@ private fun ActivityCard(stats: Stats, today: String) {
     val currentWeekStart = end.minusDays((end.dayOfWeek.value - 1).toLong())
     val weeks = 12
     val first = currentWeekStart.minusWeeks((weeks - 1).toLong())
-    val active = MaterialTheme.colorScheme.secondary
+    val active = MaterialTheme.colorScheme.primary
     val idle = MaterialTheme.colorScheme.surfaceVariant
     SectionCard(stringResource(CoreR.string.stats_activity)) {
         Canvas(
@@ -192,7 +231,7 @@ private fun ActivityCard(stats: Stats, today: String) {
                     color,
                     topLeft = Offset(w * (cell + gap), d * (cell + gap)),
                     size = Size(cell, cell),
-                    cornerRadius = CornerRadius(3.dp.toPx()),
+                    cornerRadius = CornerRadius(4.dp.toPx()),
                 )
             }
         }

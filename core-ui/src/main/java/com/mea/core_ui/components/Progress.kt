@@ -22,13 +22,14 @@ fun LexiconProgressBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.secondary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
+    height: androidx.compose.ui.unit.Dp = 12.dp,
 ) {
     val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "progress")
     val shape = RoundedCornerShape(50)
     Box(
         modifier
             .fillMaxWidth()
-            .height(10.dp)
+            .height(height)
             .clip(shape)
             .background(trackColor),
     ) {

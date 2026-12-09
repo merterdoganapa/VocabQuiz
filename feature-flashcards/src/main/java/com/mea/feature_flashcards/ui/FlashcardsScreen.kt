@@ -60,6 +60,9 @@ import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.PartOfSpeechChip
+import com.mea.core_ui.components.tactile
+import com.mea.core_ui.components.TactileIconButton
+import com.mea.core_ui.components.SuccessChip
 import com.mea.core_ui.components.SwipeCardStack
 import com.mea.core_ui.components.rememberSpeaker
 import com.mea.core_ui.components.SwipeDirection
@@ -163,16 +166,30 @@ private fun CardsContent(
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {
-                Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session))
+                Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session), modifier = Modifier.size(28.dp))
             }
-            LexiconProgressBar(progress = state.currentIndex.toFloat() / total, modifier = Modifier.weight(1f))
+            LexiconProgressBar(
+                progress = state.currentIndex.toFloat() / total,
+                modifier = Modifier.weight(1f),
+                color = MaterialTheme.colorScheme.primary,
+                height = 16.dp,
+            )
         }
-        Text(
-            "${state.currentIndex + 1}/$total ${stringResource(CoreR.string.words)}",
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Spacing.md).padding(top = Spacing.xs),
-        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.md).padding(top = Spacing.xs),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                "${state.currentIndex + 1} / $total ${stringResource(CoreR.string.words)}",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(if (state.isReview) CoreR.string.review else CoreR.string.flash_session),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
 
         SwipeCardStack(
             items = state.cards,
@@ -244,10 +261,11 @@ private fun AnswerButton(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Surface(shape = CircleShape, color = container, modifier = Modifier.size(64.dp)) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = label, tint = content, modifier = Modifier.size(28.dp))
-            }
+        Box(
+            Modifier.size(width = 64.dp, height = 68.dp).tactile(CircleShape, container, androidx.compose.ui.graphics.lerp(container, content, 0.35f), borderColor = null),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = label, tint = content, modifier = Modifier.size(28.dp))
         }
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -255,17 +273,7 @@ private fun AnswerButton(
 
 @Composable
 private fun SmallRoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.size(48.dp),
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = description, modifier = Modifier.size(22.dp))
-        }
-    }
+    TactileIconButton(icon, description, onClick, size = 48.dp)
 }
 
 /** One card: front shows the English word, back the Turkish meaning. Flips around the Y axis. */
@@ -284,17 +292,16 @@ private fun FlashcardFace(
     val hintColor = if (dragRatio >= 0f) lexicon.success else lexicon.danger
     val hintAlpha = (kotlin.math.abs(dragRatio) * 2f).coerceIn(0f, 0.9f)
 
-    Surface(
+    val line = if (hintAlpha > 0f) hintColor.copy(alpha = hintAlpha) else MaterialTheme.colorScheme.outlineVariant
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 14f * density
             }
+            .tactile(MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surface, line, borderColor = line, borderWidth = 2.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = tint,
-        border = BorderStroke(if (hintAlpha > 0f) 3.dp else 1.dp, if (hintAlpha > 0f) hintColor.copy(alpha = hintAlpha) else MaterialTheme.colorScheme.outline),
     ) {
         // Counter-rotate the back so its text is not mirrored.
         Box(
@@ -349,6 +356,7 @@ private fun CardFront(card: Flashcard) {
 @Composable
 private fun CardBack(card: Flashcard) {
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        SuccessChip(stringResource(CoreR.string.flash_turkish_meaning))
         Column(
             Modifier.weight(1f),
             verticalArrangement = Arrangement.Center,
@@ -357,7 +365,7 @@ private fun CardBack(card: Flashcard) {
             Text(
                 card.primaryTranslationTr().ifEmpty { "—" },
                 style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
             )
             val example = card.translations["tr"]?.firstNotNullOfOrNull { it.examples.firstOrNull() }

@@ -261,4 +261,16 @@
     <string name="quest_quiz_many">Finish %1$d quizzes</string>
     <string name="quest_review">Review %1$d words</string>
     <string name="quest_complete">Quest complete! +%1$d XP</string>
+    <string name="streak_sub_open">Keep the flame alive today</string>
+    <string name="streak_sub_done">Streak extended today</string>
+    <string name="streak_active">Active</string>
+    <string name="learn_today_sub">%1$d new words</string>
+    <string name="start_quiz_sub">%1$d questions</string>
+    <string name="xp_amount">%1$d XP</string>
+    <string name="quiz_check">Check Answer</string>
+    <string name="quiz_feedback_correct">Great job! +5 XP</string>
+    <string name="quiz_feedback_wrong">Not quite</string>
+    <string name="quiz_feedback_answer">Correct answer: %1$s</string>
+    <string name="flash_session">Daily session</string>
+    <string name="flash_turkish_meaning">Turkish meaning</string>
 </resources>

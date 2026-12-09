@@ -21,11 +21,23 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import com.mea.core_ui.components.edge
+import com.mea.core_ui.components.TactileBox
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.material.icons.rounded.MilitaryTech
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Diamond
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,6 +61,7 @@ import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
 import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.TactileChip
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.MessageState
@@ -119,12 +132,18 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            item { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) }
             state.activity?.let { activity ->
                 item {
+                    val today = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1 }
+                    val doneToday = activity.weekActivity.getOrElse(today) { false }
                     WeeklyStreak(
                         title = stringResource(CoreR.string.streak_title, activity.streak),
+                        subtitle = stringResource(if (doneToday) CoreR.string.streak_sub_done else CoreR.string.streak_sub_open),
+                        status = if (activity.streak > 0) stringResource(CoreR.string.streak_active) else null,
                         activity = activity.weekActivity,
                         dayLabels = dayLabels(),
+                        todayIndex = today,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -134,6 +153,7 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     ActionCard(
                         text = stringResource(CoreR.string.learn_today),
+                        subtitle = stringResource(CoreR.string.learn_today_sub, state.dailyGoal),
                         icon = Icons.Rounded.School,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -142,9 +162,10 @@ fun HomeScreen(
                     )
                     ActionCard(
                         text = stringResource(CoreR.string.start_quiz),
+                        subtitle = stringResource(CoreR.string.start_quiz_sub, 10),
                         icon = Icons.Rounded.Quiz,
-                        containerColor = MaterialTheme.colorScheme.inverseSurface,
-                        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+                        containerColor = LexiconTheme.colors.navy,
+                        contentColor = Color.White,
                         onClick = { chooseQuiz = true },
                         modifier = Modifier.weight(1f),
                     )
@@ -193,9 +214,9 @@ private fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            FilterChip(selected == null, { onChange(null) }, { Text(stringResource(CoreR.string.level_all)) })
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
             FLASHCARD_LEVELS.forEach { level ->
-                FilterChip(selected == level, { onChange(level) }, { Text(level) })
+                TactileChip(level, selected == level, { onChange(level) })
             }
         }
     }
@@ -214,9 +235,9 @@ private fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
             Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            FilterChip(selected == null, { onChange(null) }, { Text(stringResource(CoreR.string.level_all)) })
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
             FLASHCARD_CATEGORIES.forEach { category ->
-                FilterChip(selected == category, { onChange(category) }, { Text(stringResource(categoryLabel(category))) })
+                TactileChip(stringResource(categoryLabel(category)), selected == category, { onChange(category) })
             }
         }
     }
@@ -256,19 +277,27 @@ private fun QuizModeDialog(onPick: (QuizMode) -> Unit, onDismiss: () -> Unit) {
 
 @Composable
 private fun DailyGoalCard(studied: Int, goal: Int) {
-    LexiconCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(CoreR.string.daily_goal),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
+    val reached = studied >= goal
+    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            LexiconChip(
+                "${studied.coerceAtMost(goal)} / $goal",
+                containerColor = if (reached) LexiconTheme.colors.successContainer else MaterialTheme.colorScheme.primaryContainer,
+                contentColor = if (reached) LexiconTheme.colors.success else MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+        Spacer(Modifier.height(Spacing.sm))
+        LexiconProgressBar(
+            if (goal > 0) studied.toFloat() / goal else 0f,
+            color = if (reached) LexiconTheme.colors.success else MaterialTheme.colorScheme.primary,
+            height = 14.dp,
         )
-        Spacer(Modifier.height(Spacing.xs))
-        LexiconProgressBar(if (goal > 0) studied.toFloat() / goal else 0f)
         Spacer(Modifier.height(Spacing.xs))
         Text(
             stringResource(
-                if (studied >= goal) CoreR.string.daily_goal_reached else CoreR.string.daily_goal_progress,
-                *(if (studied >= goal) emptyArray() else arrayOf<Any>(studied, goal)),
+                if (reached) CoreR.string.daily_goal_reached else CoreR.string.daily_goal_progress,
+                *(if (reached) emptyArray() else arrayOf<Any>(studied, goal)),
             ),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -280,62 +309,77 @@ private fun DailyGoalCard(studied: Int, goal: Int) {
 @Composable
 private fun LevelCard(xp: Int, freezes: Int) {
     val level = XpLevel.forXp(xp)
-    LexiconCard(Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                stringResource(CoreR.string.level_label, level.level),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (freezes > 0) {
-                LexiconChip(
-                    stringResource(CoreR.string.streak_freezes, freezes),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Icon(Icons.Rounded.MilitaryTech, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                Text(
+                    stringResource(CoreR.string.level_label, level.level),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
+            Text(
+                stringResource(CoreR.string.level_xp_progress, level.xpIntoLevel, level.xpForNext),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Spacer(Modifier.height(Spacing.xs))
-        LexiconProgressBar(level.ratio)
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            stringResource(CoreR.string.level_xp_progress, level.xpIntoLevel, level.xpForNext),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Spacer(Modifier.height(Spacing.sm))
+        LexiconProgressBar(level.ratio, color = MaterialTheme.colorScheme.primary, height = 14.dp)
+        if (freezes > 0) {
+            Spacer(Modifier.height(Spacing.sm))
+            LexiconChip(
+                stringResource(CoreR.string.streak_freezes, freezes),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }
 
 /** The day's three quests; each finished one pays bonus XP at the end of the session that completes it. */
 @Composable
 private fun QuestsCard(quests: List<Quest>) {
-    LexiconCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(CoreR.string.quests_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            stringResource(CoreR.string.quests_bonus, 15),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val lexicon = LexiconTheme.colors
+    val scheme = MaterialTheme.colorScheme
+    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column {
+                Text(stringResource(CoreR.string.quests_title), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
+                Text(stringResource(CoreR.string.quests_bonus, 15), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            }
+            Icon(Icons.Rounded.EmojiEvents, null, tint = lexicon.streak, modifier = Modifier.size(30.dp))
+        }
         quests.forEach { quest ->
             Spacer(Modifier.height(Spacing.sm))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(
-                    questLabel(quest),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (quest.done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    if (quest.done) "✓" else "${quest.current} / ${quest.target}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (quest.done) LexiconTheme.colors.success else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            if (quest.done) {
+                Row(
+                    Modifier.fillMaxWidth().background(lexicon.successContainer.copy(alpha = 0.6f), MaterialTheme.shapes.medium).padding(Spacing.sm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    Box(Modifier.size(36.dp).background(lexicon.success, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Check, null, tint = lexicon.onSuccess, modifier = Modifier.size(20.dp))
+                    }
+                    Text(questLabel(quest), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface, modifier = Modifier.weight(1f))
+                    Text("+15 XP", style = MaterialTheme.typography.labelMedium, color = lexicon.success)
+                }
+            } else {
+                Column(
+                    Modifier.fillMaxWidth()
+                        .background(scheme.surfaceContainerLow, MaterialTheme.shapes.medium)
+                        .border(1.dp, scheme.outlineVariant, MaterialTheme.shapes.medium)
+                        .padding(Spacing.sm),
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(questLabel(quest), style = MaterialTheme.typography.titleMedium, color = scheme.onSurface)
+                        Text("${quest.current} / ${quest.target}", style = MaterialTheme.typography.labelLarge, color = scheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.height(Spacing.xs))
+                    LexiconProgressBar(quest.ratio, color = scheme.primary, height = 10.dp)
+                }
             }
-            Spacer(Modifier.height(Spacing.xs))
-            LexiconProgressBar(quest.ratio)
         }
     }
 }
@@ -352,23 +396,27 @@ private fun questLabel(quest: Quest): String = when (quest.id) {
 @Composable
 private fun NextBadgeCard(badge: BadgeStatus) {
     val def = BadgeCatalog.find(badge.id) ?: return
-    LexiconCard(Modifier.fillMaxWidth()) {
-        Text(
-            stringResource(CoreR.string.next_badge_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(Spacing.xs))
-        Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-        Text(stringResource(def.descriptionRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(Spacing.xs))
-        LexiconProgressBar(badge.ratio)
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            stringResource(CoreR.string.next_badge_remaining, badge.target - badge.current),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val lexicon = LexiconTheme.colors
+    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Box(Modifier.size(48.dp).background(lexicon.streakContainer, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.WorkspacePremium, null, tint = lexicon.streak, modifier = Modifier.size(28.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text("${badge.current} / ${badge.target}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.height(6.dp))
+                LexiconProgressBar(badge.ratio, color = MaterialTheme.colorScheme.primary, height = 10.dp)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(CoreR.string.next_badge_remaining, badge.target - badge.current),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 
@@ -393,25 +441,79 @@ private fun ReviewCard(due: Int, onClick: () -> Unit) {
 @Composable
 private fun ActionCard(
     text: String,
+    subtitle: String,
     icon: ImageVector,
     containerColor: Color,
     contentColor: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.height(120.dp),
+    TactileBox(
+        modifier = modifier.defaultMinSize(minHeight = 132.dp),
         shape = MaterialTheme.shapes.large,
-        color = containerColor,
-        contentColor = contentColor,
+        container = containerColor,
+        edgeColor = containerColor.edge(0.4f),
+        borderColor = null,
+        onClick = onClick,
     ) {
         Column(
-            Modifier.padding(Spacing.md),
+            Modifier.fillMaxWidth().defaultMinSize(minHeight = 128.dp).padding(20.dp),
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(32.dp))
-            Text(text, style = MaterialTheme.typography.titleMedium)
+            Box(
+                Modifier.size(44.dp).background(contentColor.copy(alpha = 0.15f), MaterialTheme.shapes.medium),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(26.dp))
+            }
+            Column {
+                Text(text, style = MaterialTheme.typography.titleLarge, color = contentColor)
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = contentColor.copy(alpha = 0.9f))
+            }
+        }
+    }
+}
+
+/** Logo plus the two numbers that matter most: streak and XP. */
+@Composable
+private fun TopBar(streak: Int, xp: Int) {
+    val lexicon = LexiconTheme.colors
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            TactileBox(
+                Modifier.size(38.dp),
+                shape = MaterialTheme.shapes.medium,
+                container = MaterialTheme.colorScheme.primary,
+                edgeColor = MaterialTheme.colorScheme.primary.edge(),
+                borderColor = null,
+                edge = 2.dp,
+            ) {
+                Icon(Icons.Rounded.Bolt, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.align(Alignment.Center).size(22.dp))
+            }
+            Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak.toString(), MaterialTheme.colorScheme.onSurface)
+            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, stringResource(CoreR.string.xp_amount, xp), MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun StatPill(icon: ImageVector, iconTint: Color, text: String, textColor: Color) {
+    TactileBox(
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+        container = MaterialTheme.colorScheme.surface,
+        edgeColor = MaterialTheme.colorScheme.outlineVariant,
+        edge = 2.dp,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(icon, null, tint = iconTint, modifier = Modifier.size(20.dp))
+            Text(text, style = MaterialTheme.typography.labelLarge, color = textColor)
         }
     }
 }

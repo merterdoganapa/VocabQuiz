@@ -15,6 +15,7 @@ data class LexiconColors(
     val dangerContainer: Color,
     val streak: Color,
     val streakContainer: Color,
+    val navy: Color,
     val cardTints: List<Color>,
 )
 
@@ -27,6 +28,7 @@ internal val LightLexiconColors = LexiconColors(
     dangerContainer = RedContainer,
     streak = Amber,
     streakContainer = AmberContainer,
+    navy = Graphite,
     cardTints = CardTintsLight,
 )
 
@@ -39,6 +41,7 @@ internal val DarkLexiconColors = LexiconColors(
     dangerContainer = RedContainerDark,
     streak = AmberDark,
     streakContainer = AmberContainerDark,
+    navy = Color(0xFF283056),
     cardTints = CardTintsDark,
 )
 
