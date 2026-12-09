@@ -41,6 +41,8 @@ private class FakeSettings : com.mea.core_data.settings.SettingsStore {
     override val reminder = kotlinx.coroutines.flow.MutableStateFlow(com.mea.core_data.settings.Reminder())
     override val flashcardLevel = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
     override fun setFlashcardLevel(level: String?) { flashcardLevel.value = level }
+    override val flashcardCategory = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    override fun setFlashcardCategory(category: String?) { flashcardCategory.value = category }
     override var lastStudyDate: String? = null
     override fun setDailyGoal(goal: Int) { dailyGoal.value = goal }
     override fun setReminder(reminder: com.mea.core_data.settings.Reminder) { this.reminder.value = reminder }

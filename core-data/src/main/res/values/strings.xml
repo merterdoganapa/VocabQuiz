@@ -172,4 +172,10 @@
         <item quantity="one">%1$d mistake</item>
         <item quantity="other">%1$d mistakes</item>
     </plurals>
+    <string name="category_filter_title">New words type</string>
+    <string name="category_noun">Nouns</string>
+    <string name="category_verb">Verbs</string>
+    <string name="category_adjective">Adjectives</string>
+    <string name="category_adverb">Adverbs</string>
+    <string name="practice_hard_words">Practice these words</string>
 </resources>

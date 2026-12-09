@@ -8,8 +8,17 @@ class GetFlashcardsUseCase @Inject constructor(
     private val flashcardsRepository: FlashcardsRepository
 ) {
     /** [review] picks the words due for spaced-repetition review instead of new ones. */
-    suspend operator fun invoke(userId: String, review: Boolean = false, level: String? = null): List<Flashcard> {
-        return if (review) flashcardsRepository.getReviewFlashcards(userId)
-        else flashcardsRepository.getRandomFlashcards(userId, level)
+    suspend operator fun invoke(
+        userId: String,
+        review: Boolean = false,
+        level: String? = null,
+        category: String? = null,
+        hard: Boolean = false,
+    ): List<Flashcard> {
+        return when {
+            hard -> flashcardsRepository.getHardFlashcards(userId)
+            review -> flashcardsRepository.getReviewFlashcards(userId)
+            else -> flashcardsRepository.getRandomFlashcards(userId, level, category)
+        }
     }
 }

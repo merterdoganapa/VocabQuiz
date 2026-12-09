@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +43,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.session.QuizMode
+import com.mea.core_data.settings.FLASHCARD_CATEGORIES
 import com.mea.core_data.settings.FLASHCARD_LEVELS
 import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
@@ -73,6 +76,7 @@ fun HomeRoute(
         state, onLearnClick, onQuizClick, onReviewClick,
         onRetry = viewModel::load,
         onLevelChange = viewModel::setFlashcardLevel,
+        onCategoryChange = viewModel::setFlashcardCategory,
     )
 }
 
@@ -85,6 +89,7 @@ fun HomeScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onLevelChange: (String?) -> Unit = {},
+    onCategoryChange: (String?) -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
     if (chooseQuiz) {
@@ -138,6 +143,7 @@ fun HomeScreen(
                 }
             }
             item { LevelFilter(state.flashcardLevel, onLevelChange) }
+            item { CategoryFilter(state.flashcardCategory, onCategoryChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
             if (state.recommendedWords.isNotEmpty()) {
@@ -183,6 +189,34 @@ private fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
             }
         }
     }
+}
+
+/** Limits the "Learn today" words to one word type (noun, verb, ...). */
+@Composable
+private fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.category_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            FilterChip(selected == null, { onChange(null) }, { Text(stringResource(CoreR.string.level_all)) })
+            FLASHCARD_CATEGORIES.forEach { category ->
+                FilterChip(selected == category, { onChange(category) }, { Text(stringResource(categoryLabel(category))) })
+            }
+        }
+    }
+}
+
+private fun categoryLabel(category: String): Int = when (category) {
+    "noun" -> CoreR.string.category_noun
+    "verb" -> CoreR.string.category_verb
+    "adjective" -> CoreR.string.category_adjective
+    else -> CoreR.string.category_adverb
 }
 
 @Composable

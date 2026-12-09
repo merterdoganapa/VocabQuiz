@@ -71,13 +71,17 @@ import com.mea.feature_flashcards.domain.model.Flashcard
 import kotlinx.coroutines.launch
 import java.util.Locale
 
-const val FLASHCARDS_ROUTE = "flashcards?$REVIEW_ARG=false"
-const val REVIEW_ROUTE = "flashcards?$REVIEW_ARG=true"
+const val FLASHCARDS_ROUTE = "flashcards?$REVIEW_ARG=false&$HARD_ARG=false"
+const val REVIEW_ROUTE = "flashcards?$REVIEW_ARG=true&$HARD_ARG=false"
+const val HARD_ROUTE = "flashcards?$REVIEW_ARG=false&$HARD_ARG=true"
 
 fun NavGraphBuilder.flashcardsScreen(onExit: () -> Unit) {
     composable(
-        route = "flashcards?$REVIEW_ARG={$REVIEW_ARG}",
-        arguments = listOf(navArgument(REVIEW_ARG) { type = NavType.BoolType; defaultValue = false }),
+        route = "flashcards?$REVIEW_ARG={$REVIEW_ARG}&$HARD_ARG={$HARD_ARG}",
+        arguments = listOf(
+            navArgument(REVIEW_ARG) { type = NavType.BoolType; defaultValue = false },
+            navArgument(HARD_ARG) { type = NavType.BoolType; defaultValue = false },
+        ),
     ) { FlashcardsRoute(onExit = onExit) }
 }
 

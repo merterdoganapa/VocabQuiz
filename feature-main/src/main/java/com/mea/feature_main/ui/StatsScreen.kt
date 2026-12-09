@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
+import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LevelBadge
@@ -43,15 +44,20 @@ import com.mea.feature_main.domain.model.WeekAccuracy
 import java.time.LocalDate
 
 @Composable
-fun StatsRoute(viewModel: StatsViewModel = hiltViewModel()) {
+fun StatsRoute(onPracticeHard: () -> Unit, viewModel: StatsViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Entering the tab refreshes, so a session just finished shows up without a manual reload.
     LaunchedEffect(Unit) { viewModel.refresh() }
-    StatsScreen(state, onRetry = viewModel::refresh)
+    StatsScreen(state, onRetry = viewModel::refresh, onPracticeHard = onPracticeHard)
 }
 
 @Composable
-fun StatsScreen(state: StatsUiState, onRetry: () -> Unit, modifier: Modifier = Modifier) {
+fun StatsScreen(
+    state: StatsUiState,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    onPracticeHard: () -> Unit = {},
+) {
     val stats = state.stats
     when {
         stats == null && state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -91,7 +97,7 @@ fun StatsScreen(state: StatsUiState, onRetry: () -> Unit, modifier: Modifier = M
             ActivityCard(stats, state.today)
             DailyCard(stats.daily)
             AccuracyCard(stats.weeklyAccuracy)
-            HardWordsCard(stats)
+            HardWordsCard(stats, onPracticeHard)
             Spacer(Modifier.height(Spacing.md))
         }
     }
@@ -242,7 +248,7 @@ private fun BarChart(values: List<Float>, color: Color, max: Float = (values.max
 }
 
 @Composable
-private fun HardWordsCard(stats: Stats) {
+private fun HardWordsCard(stats: Stats, onPractice: () -> Unit) {
     SectionCard(stringResource(CoreR.string.stats_hard_words)) {
         if (stats.hardWords.isEmpty()) {
             Text(
@@ -265,6 +271,11 @@ private fun HardWordsCard(stats: Stats) {
                         )
                     }
                 }
+                LexiconButton(
+                    text = stringResource(CoreR.string.practice_hard_words),
+                    onClick = onPractice,
+                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
+                )
             }
         }
     }

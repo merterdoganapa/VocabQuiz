@@ -22,6 +22,7 @@ import java.util.UUID
 import javax.inject.Inject
 
 const val REVIEW_ARG = "review"
+const val HARD_ARG = "hard"
 
 enum class FlashcardAnswer { Know, DontKnow }
 
@@ -62,6 +63,9 @@ class FlashcardsViewModel @Inject constructor(
     /** Review mode (spaced repetition) is chosen by the navigation argument. */
     private val review: Boolean = savedStateHandle[REVIEW_ARG] ?: false
 
+    /** Practice of the most-missed words instead of new ones. */
+    private val hard: Boolean = savedStateHandle[HARD_ARG] ?: false
+
     private val _uiState = MutableStateFlow(FlashcardsUiState())
     val uiState: StateFlow<FlashcardsUiState> = _uiState.asStateFlow()
 
@@ -80,7 +84,7 @@ class FlashcardsViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = FlashcardsUiState(isLoading = true, isReview = review)
             try {
-                val cards = getFlashcardsUseCase(userId, review, settings.flashcardLevel.value)
+                val cards = getFlashcardsUseCase(userId, review, settings.flashcardLevel.value, settings.flashcardCategory.value, hard)
                 startedAt = clock()
                 _uiState.value = FlashcardsUiState(isLoading = false, cards = cards, isReview = review)
             } catch (e: CancellationException) {

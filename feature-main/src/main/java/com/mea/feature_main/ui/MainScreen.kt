@@ -47,10 +47,11 @@ fun NavGraphBuilder.mainScreen(
     onStartFlashcards: () -> Unit,
     onStartQuiz: (QuizMode) -> Unit,
     onStartReview: () -> Unit,
+    onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
 ) {
     composable(MAIN_ROUTE) {
-        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onLogout)
+        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout)
     }
 }
 
@@ -60,6 +61,7 @@ fun MainScreen(
     onStartFlashcards: () -> Unit,
     onStartQuiz: (QuizMode) -> Unit,
     onStartReview: () -> Unit,
+    onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val navController = rememberNavController()
@@ -100,7 +102,7 @@ fun MainScreen(
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview)
             }
             composable(TAB_STATS) {
-                StatsRoute()
+                StatsRoute(onPracticeHard = onStartHardPractice)
             }
             composable(TAB_PROFILE) {
                 ProfileRoute(

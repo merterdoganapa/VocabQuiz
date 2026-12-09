@@ -1,7 +1,10 @@
 package com.mea.feature_main
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -51,6 +54,8 @@ class HomeScreenTest {
         rule.onNodeWithText(str(CoreR.string.streak_title, 4)).assertIsDisplayed()
         rule.onNodeWithText(str(CoreR.string.learn_today)).assertIsDisplayed()
         rule.onNodeWithText(str(CoreR.string.start_quiz)).assertIsDisplayed()
+        // The filters, goal and review cards push the suggestions below the fold; the list scrolls.
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("cat"))
         rule.onNodeWithText("cat").assertIsDisplayed()
         rule.onNodeWithText("kedi").assertIsDisplayed()
     }

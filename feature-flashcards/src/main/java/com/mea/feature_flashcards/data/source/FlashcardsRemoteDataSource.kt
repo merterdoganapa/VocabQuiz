@@ -22,6 +22,8 @@ class FlashcardsRemoteDataSource @Inject constructor(
         userId: String,
         endpoint: String = "/api/get-random-flashcards",
         level: String? = null,
+        category: String? = null,
+        focus: String? = null,
     ): List<FlashcardDto> {
         val apiResponse = networkRequestable.request(
             endpoint = endpoint,
@@ -29,6 +31,8 @@ class FlashcardsRemoteDataSource @Inject constructor(
             body = buildMap {
                 put("userId", userId)
                 if (level != null) put("level", level)
+                if (category != null) put("category", category)
+                if (focus != null) put("focus", focus)
             },
             responseType = object : TypeToken<GetFlashcardsApiResponse>() {}
         )

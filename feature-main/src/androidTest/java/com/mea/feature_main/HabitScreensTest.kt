@@ -37,6 +37,21 @@ class HomeHabitCardsTest {
     }
 
     @Test
+    fun categoryChipsReportTheChosenType() {
+        var chosen: String? = "unset"
+        rule.setContent {
+            LexiconTheme {
+                HomeScreen(
+                    HomeUiState(isLoading = false), onLearnClick = {}, onQuizClick = {}, onReviewClick = {}, onRetry = {},
+                    onCategoryChange = { chosen = it },
+                )
+            }
+        }
+        rule.onNodeWithText(ctx.getString(CoreR.string.category_verb)).performClick()
+        assertEquals("verb", chosen)
+    }
+
+    @Test
     fun goalReachedAndNothingDue() {
         show(HomeUiState(isLoading = false, todayStudied = 12, dailyGoal = 10, reviewDue = 0))
         rule.onNodeWithText(ctx.getString(CoreR.string.daily_goal_reached)).assertIsDisplayed()

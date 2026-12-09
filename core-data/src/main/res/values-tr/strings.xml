@@ -172,4 +172,10 @@
         <item quantity="one">%1$d hata</item>
         <item quantity="other">%1$d hata</item>
     </plurals>
+    <string name="category_filter_title">Yeni kelime türü</string>
+    <string name="category_noun">İsimler</string>
+    <string name="category_verb">Fiiller</string>
+    <string name="category_adjective">Sıfatlar</string>
+    <string name="category_adverb">Zarflar</string>
+    <string name="practice_hard_words">Bu kelimeleri çalış</string>
 </resources>

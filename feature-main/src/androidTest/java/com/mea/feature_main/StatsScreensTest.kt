@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.mea.core_data.R as CoreR
 import com.mea.core_ui.theme.LexiconTheme
@@ -43,6 +44,19 @@ class StatsScreenTest {
         show(StatsUiState(isLoading = false, stats = stats, today = "2026-12-09"))
         rule.onNodeWithText("42").assertIsDisplayed()
         rule.onNodeWithText(ctx.getString(CoreR.string.stats_streak)).assertIsDisplayed()
+    }
+
+    @Test
+    fun hardWordsCanBePracticed() {
+        var practice = 0
+        val stats = Stats(learnedCount = 3, hardWords = listOf(HardWord("w", "hurdle", "B1", "engel", 4)))
+        rule.setContent {
+            LexiconTheme {
+                StatsScreen(StatsUiState(isLoading = false, stats = stats, today = "2026-12-09"), onRetry = {}, onPracticeHard = { practice++ })
+            }
+        }
+        rule.onNodeWithText(ctx.getString(CoreR.string.practice_hard_words)).performScrollTo().performClick()
+        assertEquals(1, practice)
     }
 
     @Test

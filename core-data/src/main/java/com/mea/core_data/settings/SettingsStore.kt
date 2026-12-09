@@ -20,6 +20,9 @@ const val DEFAULT_DAILY_GOAL = 10
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
 val FLASHCARD_LEVELS = listOf("A1", "A2", "B1")
 
+/** Word types the server understands in `category`. */
+val FLASHCARD_CATEGORIES = listOf("noun", "verb", "adjective", "adverb")
+
 /** Small on-device preferences: the daily word goal, the reminder and the last study day. */
 interface SettingsStore {
     val dailyGoal: StateFlow<Int>
@@ -28,12 +31,16 @@ interface SettingsStore {
     /** CEFR level new flashcards are limited to (A1, A2, B1), or null for all levels. */
     val flashcardLevel: StateFlow<String?>
 
+    /** Word type new flashcards are limited to (noun, verb, adjective, adverb), or null for all. */
+    val flashcardCategory: StateFlow<String?>
+
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
     var lastStudyDate: String?
 
     fun setDailyGoal(goal: Int)
     fun setReminder(reminder: Reminder)
     fun setFlashcardLevel(level: String?)
+    fun setFlashcardCategory(category: String?)
 }
 
 @Singleton
@@ -52,6 +59,14 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
 
     private val _flashcardLevel = MutableStateFlow(prefs.getString(LEVEL, null))
     override val flashcardLevel: StateFlow<String?> = _flashcardLevel.asStateFlow()
+
+    private val _flashcardCategory = MutableStateFlow(prefs.getString(CATEGORY, null))
+    override val flashcardCategory: StateFlow<String?> = _flashcardCategory.asStateFlow()
+
+    override fun setFlashcardCategory(category: String?) {
+        prefs.edit().putString(CATEGORY, category).apply()
+        _flashcardCategory.value = category
+    }
 
     override fun setFlashcardLevel(level: String?) {
         prefs.edit().putString(LEVEL, level).apply()
@@ -83,6 +98,7 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val REMINDER_HOUR = "reminder_hour"
         private const val REMINDER_MINUTE = "reminder_minute"
         private const val LEVEL = "flashcard_level"
+        private const val CATEGORY = "flashcard_category"
         private const val LAST_STUDY = "last_study_date"
     }
 }

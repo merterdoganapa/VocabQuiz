@@ -34,6 +34,8 @@ data class HomeUiState(
     val reviewDue: Int = 0,
     /** CEFR level new flashcards are limited to; null means all levels. */
     val flashcardLevel: String? = null,
+    /** Word type new flashcards are limited to; null means all types. */
+    val flashcardCategory: String? = null,
 )
 
 @HiltViewModel
@@ -45,7 +47,7 @@ class HomeViewModel @Inject constructor(
     private val userManager: UserManager,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value))
+    private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value, flashcardCategory = settings.flashcardCategory.value))
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private val userId: String get() = userManager.getUserData()?.userId.orEmpty()
@@ -53,8 +55,11 @@ class HomeViewModel @Inject constructor(
     init {
         viewModelScope.launch { settings.dailyGoal.collect { goal -> _uiState.update { it.copy(dailyGoal = goal) } } }
         viewModelScope.launch { settings.flashcardLevel.collect { level -> _uiState.update { it.copy(flashcardLevel = level) } } }
+        viewModelScope.launch { settings.flashcardCategory.collect { c -> _uiState.update { it.copy(flashcardCategory = c) } } }
         load()
     }
+
+    fun setFlashcardCategory(category: String?) = settings.setFlashcardCategory(category)
 
     fun setFlashcardLevel(level: String?) = settings.setFlashcardLevel(level)
 

@@ -7,6 +7,7 @@ import androidx.navigation.compose.rememberNavController
 import com.mea.feature_auth.ui.loginRoute
 import com.mea.feature_auth.ui.loginScreen
 import com.mea.feature_flashcards.ui.FLASHCARDS_ROUTE
+import com.mea.feature_flashcards.ui.HARD_ROUTE
 import com.mea.feature_flashcards.ui.REVIEW_ROUTE
 import com.mea.feature_flashcards.ui.flashcardsScreen
 import com.mea.feature_main.ui.MAIN_ROUTE
@@ -49,6 +50,7 @@ fun AppNavHost(
             onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },
             onStartQuiz = { mode -> navController.navigate(quizRoute(mode)) },
             onStartReview = { navController.navigate(REVIEW_ROUTE) },
+            onStartHardPractice = { navController.navigate(HARD_ROUTE) },
             onLogout = {
                 navController.navigate(loginRoute(isLogout = true)) {
                     popUpTo(0) { inclusive = true }
