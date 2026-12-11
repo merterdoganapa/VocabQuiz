@@ -307,7 +307,7 @@ private fun FeedbackBanner(correct: Boolean, title: String, detail: String) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Icon(if (correct) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel, null, tint = tint, modifier = Modifier.size(32.dp))
+        com.mea.core_ui.components.Mascot(if (correct) com.mea.core_ui.components.MascotMood.Cheer else com.mea.core_ui.components.MascotMood.Sad, size = 56.dp)
         Column {
             Text(title, style = MaterialTheme.typography.titleMedium, color = tint)
             if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)

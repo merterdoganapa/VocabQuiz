@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ResultMascot
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -228,6 +229,7 @@ private fun MatchResultScreen(result: MatchResult, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Spacer(Modifier.height(Spacing.lg))
+            ResultMascot(ratio)
             ScoreRing(ratio)
             Text(
                 stringResource(if (result.mistakes == 0) CoreR.string.match_perfect else CoreR.string.match_done),

@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,6 +47,7 @@ internal fun GameResultScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Spacer(Modifier.height(Spacing.lg))
+            ResultMascot(ratio)
             ScoreRing(ratio)
             Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.staggeredEntrance(3, "gr-title"))
             Text(summary, modifier = Modifier.staggeredEntrance(4, "gr-sum"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)

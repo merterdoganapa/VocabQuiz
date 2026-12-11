@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +58,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Spacing.lg))
+                    ResultMascot(ratio)
                     ScoreRing(ratio)
                     Spacer(Modifier.height(Spacing.md))
                     Text(

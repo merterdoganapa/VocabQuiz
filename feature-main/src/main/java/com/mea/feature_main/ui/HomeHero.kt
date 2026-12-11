@@ -1,5 +1,13 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,6 +81,9 @@ internal fun PlanHero(
     val reached = goal > 0 && studied >= goal
     val level = XpLevel.forXp(xp)
     val onHero = Color.White
+    val drift by androidx.compose.animation.core.rememberInfiniteTransition(label = "heroDrift").animateFloat(
+        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(14000, easing = androidx.compose.animation.core.LinearEasing)), label = "heroDriftValue",
+    )
 
     Box(Modifier.fillMaxWidth().tactile(shape, base, base.edge(0.4f), borderColor = null)) {
         Column(
@@ -81,8 +92,15 @@ internal fun PlanHero(
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(base, base.edge(0.32f).copy(alpha = 1f))))
                 .drawBehind {
-                    drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * 0.42f, center = Offset(size.width * 0.95f, -size.height * 0.05f))
-                    drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * 0.3f, center = Offset(size.width * 0.05f, size.height * 1.02f))
+                    val a = kotlin.math.sin(drift * 2f * Math.PI.toFloat())
+                    val b = kotlin.math.cos(drift * 2f * Math.PI.toFloat())
+                    drawCircle(Color.White.copy(alpha = 0.07f), radius = size.width * (0.42f + 0.02f * a), center = Offset(size.width * (0.95f + 0.03f * b), -size.height * 0.05f + size.height * 0.04f * a))
+                    drawCircle(Color.White.copy(alpha = 0.05f), radius = size.width * (0.3f + 0.02f * b), center = Offset(size.width * (0.05f + 0.04f * a), size.height * (1.02f - 0.04f * b)))
+                    // A few slow motes drifting upward.
+                    for (i in 0 until 6) {
+                        val t = (drift * (0.6f + i * 0.13f) + i * 0.17f) % 1f
+                        drawCircle(Color.White.copy(alpha = 0.18f * (1f - t)), radius = (3f + i % 3 * 2f).dp.toPx(), center = Offset(size.width * (0.12f + i * 0.15f + 0.02f * a), size.height * (1f - t)))
+                    }
                 }
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -256,5 +274,67 @@ internal fun HomeSkeleton(modifier: Modifier = Modifier) {
             }
         }
         item { SkeletonBlock(height = 150.dp) }
+    }
+}
+
+
+/** The bird with a speech bubble that says something fitting for the moment; tapping it makes it cheer. */
+@Composable
+internal fun MascotGreeting(studied: Int, goal: Int, streak: Int) {
+    val tailColor = MaterialTheme.colorScheme.surface
+    val reached = goal > 0 && studied >= goal
+    val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
+    val night = hour < 5
+    var cheering by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(cheering) {
+        if (cheering) { kotlinx.coroutines.delay(1600); cheering = false }
+    }
+    val mood = when {
+        cheering -> com.mea.core_ui.components.MascotMood.Cheer
+        night -> com.mea.core_ui.components.MascotMood.Sleepy
+        reached -> com.mea.core_ui.components.MascotMood.Cheer
+        studied == 0 -> com.mea.core_ui.components.MascotMood.Idle
+        else -> com.mea.core_ui.components.MascotMood.Happy
+    }
+    val message = when {
+        night -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_night)
+        reached -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_goal)
+        streak >= 3 -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_streak, streak)
+        studied == 0 -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_start)
+        else -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_left, (goal - studied).coerceAtLeast(1))
+    }
+    val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Box(
+            Modifier
+                .clip(CircleShape)
+                .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
+                    cheering = true
+                },
+        ) { com.mea.core_ui.components.Mascot(mood, size = 88.dp) }
+        // Bubble with a small tail pointing at the bird.
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(width = 10.dp, height = 18.dp)) {
+                val tail = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(size.width, 0f); lineTo(0f, size.height / 2f); lineTo(size.width, size.height); close()
+                }
+                drawPath(tail, tailColor)
+            }
+            Box(
+                Modifier
+                    .weight(1f)
+                    .background(tailColor, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                androidx.compose.animation.AnimatedContent(
+                    message,
+                    transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)) },
+                    label = "mascotMessage",
+                ) { text ->
+                    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                }
+            }
+        }
     }
 }

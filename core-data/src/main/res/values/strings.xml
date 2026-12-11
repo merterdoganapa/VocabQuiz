@@ -398,4 +398,9 @@
     <string name="badge_group_speed">Speed Round</string>
     <string name="badge_group_spell">Spelling</string>
     <string name="splash_tagline">Learn English, one word at a time</string>
+    <string name="mascot_night">It\'s late! A few words, then sleep</string>
+    <string name="mascot_goal">Goal reached! You are amazing</string>
+    <string name="mascot_streak">%1$d day streak, keep it going!</string>
+    <string name="mascot_start">Hi! Shall we learn some words today?</string>
+    <string name="mascot_left">Only %1$d more words to your goal</string>
 </resources>

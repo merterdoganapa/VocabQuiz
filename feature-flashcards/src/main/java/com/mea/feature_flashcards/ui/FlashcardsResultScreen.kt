@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.mea.core_ui.components.staggeredEntrance
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +62,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Spacing.lg))
+                    ResultMascot(ratio)
                     ScoreRing(ratio)
                     Spacer(Modifier.height(Spacing.md))
                     Text(
