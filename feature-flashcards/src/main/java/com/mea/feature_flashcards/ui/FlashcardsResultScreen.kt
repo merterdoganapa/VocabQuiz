@@ -1,5 +1,7 @@
 package com.mea.feature_flashcards.ui
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.mea.core_ui.components.staggeredEntrance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,9 +68,11 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.staggeredEntrance(3, "fr-title"),
                     )
                     Text(
-                        stringResource(CoreR.string.flashcards_score_text, known, total),
+                        modifier = Modifier.staggeredEntrance(4, "fr-sum"),
+                        text = stringResource(CoreR.string.flashcards_score_text, known, total),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -93,7 +97,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                 }
             }
             state.session?.takeIf { !it.savedOffline }?.let { session ->
-                item { SessionRewardsCard(session) }
+                item { Box(Modifier.staggeredEntrance(6, "fr-rewards")) { SessionRewardsCard(session) } }
                 session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }
             if (state.responses.isNotEmpty()) {
@@ -104,8 +108,8 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 }
-                items(state.responses, key = { it.flashcard.id }) { response ->
-                    LexiconCard(Modifier.fillMaxWidth()) {
+                itemsIndexed(state.responses, key = { _, r -> r.flashcard.id }) { n, response ->
+                    LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "fr-w-${response.flashcard.id}")) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(

@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.staggeredEntrance
 import android.Manifest
 import android.app.TimePickerDialog
 import android.os.Build
@@ -131,7 +132,7 @@ fun SettingsScreen(
                 .padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            LexiconCard(Modifier.fillMaxWidth()) {
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(0, "settings0")) {
                 Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Row(
                     Modifier.padding(top = Spacing.sm),
@@ -142,7 +143,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            LexiconCard(Modifier.fillMaxWidth()) {
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(1, "settings1")) {
                 Text(stringResource(CoreR.string.new_words_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Text(
                     stringResource(CoreR.string.new_words_setting_hint),
@@ -155,7 +156,7 @@ fun SettingsScreen(
                     TopicFilter(topic, onTopicChange)
                 }
             }
-            LexiconCard(Modifier.fillMaxWidth()) {
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(2, "settings2")) {
                 Text(stringResource(CoreR.string.theme_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
                 Row(
                     Modifier.padding(top = Spacing.sm),
@@ -166,7 +167,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            LexiconCard(Modifier.fillMaxWidth()) {
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(3, "settings3")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(CoreR.string.reminder_setting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)

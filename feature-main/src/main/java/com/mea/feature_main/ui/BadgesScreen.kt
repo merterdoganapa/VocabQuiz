@@ -1,5 +1,8 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.AnimatedCounter
+import com.mea.core_ui.components.breathe
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.LexiconLoading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
@@ -111,10 +114,17 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
     ) {
         // Only badges the server reported appear: a level without words has no badge.
         val visible = BadgeCatalog.all.filter { it.id in byId }
-        Text(
-            stringResource(CoreR.string.badges_earned_count, stats.earnedBadges, visible.size),
+        val ctx = androidx.compose.ui.platform.LocalContext.current
+        AnimatedCounter(
+            stats.earnedBadges,
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+        ) { ctx.getString(CoreR.string.badges_earned_count, it, visible.size) }
+        LexiconProgressBar(
+            if (visible.isEmpty()) 0f else stats.earnedBadges.toFloat() / visible.size,
+            Modifier.fillMaxWidth(),
+            color = LexiconTheme.colors.streak,
+            height = 12.dp,
         )
         BadgeGroup.entries.forEach { group ->
             val items = visible.filter { it.group == group }
@@ -125,11 +135,11 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onBackground,
             )
-            items.forEach { def ->
+            items.forEachIndexed { n, def ->
                 val status = byId.getValue(def.id)
-                LexiconCard(Modifier.fillMaxWidth()) {
+                LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "badge-${def.id}")) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                        BadgeMedal(earned = status.earned)
+                        BadgeMedal(earned = status.earned, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                             Text(stringResource(def.descriptionRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
