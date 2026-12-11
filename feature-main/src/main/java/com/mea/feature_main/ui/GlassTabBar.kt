@@ -57,10 +57,11 @@ fun GlassTabBar(
     val dark = scheme.background.luminance() < 0.5f
     val shape = RoundedCornerShape(32.dp)
 
-    val glassTint = if (dark) Color(0xFF1A1D26).copy(alpha = 0.42f) else Color.White.copy(alpha = 0.34f)
+    // Mostly opaque so cards scrolling underneath never blend into the labels; the blur only softens what shows through.
+    val glassTint = if (dark) Color(0xFF1A1D26).copy(alpha = 0.86f) else Color.White.copy(alpha = 0.88f)
     val rim = Brush.verticalGradient(
-        if (dark) listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.06f))
-        else listOf(Color.White.copy(alpha = 0.95f), Color.White.copy(alpha = 0.35f)),
+        if (dark) listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.12f))
+        else listOf(scheme.outlineVariant, scheme.outlineVariant.copy(alpha = 0.6f)),
     )
 
     Box(
@@ -73,7 +74,7 @@ fun GlassTabBar(
             Modifier
                 .fillMaxWidth()
                 .height(68.dp)
-                .shadow(elevation = 18.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.25f), spotColor = Color.Black.copy(alpha = 0.25f))
+                .shadow(elevation = 24.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .clip(shape)
                 .hazeChild(
                     state = hazeState,
@@ -90,7 +91,7 @@ fun GlassTabBar(
                         else listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.06f)),
                     ),
                 )
-                .border(BorderStroke(1.dp, rim), shape)
+                .border(BorderStroke(1.5.dp, rim), shape)
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,

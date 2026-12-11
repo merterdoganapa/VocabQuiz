@@ -9,6 +9,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.haze
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import com.mea.core_ui.components.LocalBottomBarInset
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
@@ -121,7 +123,7 @@ private fun MainTabs(
     ) { padding ->
       Box(Modifier.fillMaxSize()) {
         // Only the top inset is applied: content runs under the floating bar so the glass has something to blur.
-        CompositionLocalProvider(LocalBottomBarInset provides if (showBar) GlassTabBarInset else 0.dp) {
+        CompositionLocalProvider(LocalBottomBarInset provides if (showBar) GlassTabBarInset + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp) {
         NavHost(
             navController,
             startDestination = TAB_HOME,
