@@ -264,3 +264,37 @@ fun Modifier.sparkleWhen(active: Boolean, color: Color, particles: Int = 14): Mo
         }
     }
 }
+
+
+/** Each item jumps once, [index] * 60 ms apart, when [active] turns true: a wave along a row of letters. */
+fun Modifier.hopWhen(active: Boolean, index: Int): Modifier = composed {
+    val lift = remember { Animatable(0f) }
+    LaunchedEffect(active) {
+        if (active) {
+            delay(index * 60L)
+            lift.animateTo(-14f, tween(140, easing = FastOutSlowInEasing))
+            lift.animateTo(0f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+        }
+    }
+    graphicsLayer { translationY = lift.value.dp.toPx() }
+}
+
+/** Grows from small with a bounce whenever [key] changes (a letter dropping into a slot, a combo going up). */
+fun Modifier.popOnChange(key: Any?): Modifier = composed {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(key) {
+        scale.snapTo(0.6f)
+        scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+    }
+    graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+}
+
+/** A quick heartbeat pulse for urgent numbers, only while [active]. */
+fun Modifier.pulseWhen(active: Boolean): Modifier = composed {
+    val s by rememberInfiniteTransition(label = "pulse").animateFloat(
+        1f, if (active) 1.25f else 1f,
+        infiniteRepeatable(tween(450, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "pulseScale",
+    )
+    graphicsLayer { scaleX = s; scaleY = s }
+}

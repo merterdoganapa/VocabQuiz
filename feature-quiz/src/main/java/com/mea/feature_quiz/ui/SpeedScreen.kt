@@ -44,6 +44,13 @@ import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.TactileBox
 import com.mea.core_ui.components.edge
 import com.mea.core_ui.components.popWhen
+import com.mea.core_ui.components.AnimatedCounter
+import com.mea.core_ui.components.flicker
+import com.mea.core_ui.components.breathe
+import com.mea.core_ui.components.staggeredEntrance
+import com.mea.core_ui.components.sparkleWhen
+import com.mea.core_ui.components.pulseWhen
+import com.mea.core_ui.components.popOnChange
 import com.mea.core_ui.components.shakeWhen
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
@@ -96,16 +103,16 @@ private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
     BackHandler(onBack = onExit)
     Column(Modifier.fillMaxSize().padding(Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
-            TactileBox(Modifier.size(96.dp), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
+            TactileBox(Modifier.size(96.dp).breathe(0.06f), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
                 Text("60", style = MaterialTheme.typography.displaySmall, color = androidx.compose.ui.graphics.Color.White, modifier = Modifier.align(Alignment.Center))
             }
         }
         Spacer(Modifier.height(Spacing.lg))
-        Text(stringResource(CoreR.string.speed_title), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text(stringResource(CoreR.string.speed_title), style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground, modifier = Modifier.staggeredEntrance(1, "speed-title"))
         Spacer(Modifier.height(Spacing.xs))
-        Text(stringResource(CoreR.string.speed_intro), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(stringResource(CoreR.string.speed_intro), modifier = Modifier.staggeredEntrance(2, "speed-intro"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Spacing.xl))
-        LexiconButton(stringResource(CoreR.string.speed_start), onClick = onStart, modifier = Modifier.fillMaxWidth())
+        LexiconButton(stringResource(CoreR.string.speed_start), onClick = onStart, modifier = Modifier.fillMaxWidth().staggeredEntrance(3, "speed-start").breathe())
     }
 }
 
@@ -144,29 +151,29 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
                 Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session), modifier = Modifier.size(28.dp))
             }
             LexiconProgressBar(state.secondsLeft.toFloat() / SPEED_SECONDS, Modifier.weight(1f), color = if (state.secondsLeft <= 10) lexicon.danger else lexicon.accentSpeed, height = 16.dp)
-            Text("${state.secondsLeft}", style = MaterialTheme.typography.titleLarge, color = scheme.onBackground, modifier = Modifier.padding(start = Spacing.sm))
+            Text("${state.secondsLeft}", style = MaterialTheme.typography.titleLarge, color = if (state.secondsLeft <= 10) lexicon.danger else scheme.onBackground, modifier = Modifier.padding(start = Spacing.sm).pulseWhen(state.secondsLeft <= 10))
         }
         Spacer(Modifier.height(Spacing.md))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(CoreR.string.speed_title), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
             if (state.combo >= 2) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.Rounded.LocalFireDepartment, null, tint = lexicon.streak, modifier = Modifier.size(18.dp))
+                Row(Modifier.popOnChange(state.combo), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(Icons.Rounded.LocalFireDepartment, null, tint = lexicon.streak, modifier = Modifier.size(18.dp).flicker())
                     Text(stringResource(CoreR.string.match_combo, state.combo), style = MaterialTheme.typography.labelLarge, color = lexicon.streak)
                 }
             }
-            Text("${state.correct}", style = MaterialTheme.typography.titleLarge, color = lexicon.accentSpeed)
+            AnimatedCounter(state.correct, style = MaterialTheme.typography.titleLarge, color = lexicon.accentSpeed)
         }
         Spacer(Modifier.weight(0.4f))
         TactileBox(
-            Modifier.fillMaxWidth().shakeWhen(state.feedback == false).popWhen(state.feedback == true),
+            Modifier.fillMaxWidth().shakeWhen(state.feedback == false).popWhen(state.feedback == true).sparkleWhen(state.feedback == true, lexicon.success),
             shape = MaterialTheme.shapes.extraLarge,
             container = cardColor,
             edgeColor = cardLine,
             borderColor = cardLine,
             borderWidth = 2.dp,
         ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 40.dp).popOnChange(state.word + state.shown), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(state.word, style = MaterialTheme.typography.displaySmall, color = scheme.onSurface, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(Spacing.sm))
                 Text("=", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)

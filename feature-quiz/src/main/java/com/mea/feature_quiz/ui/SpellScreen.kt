@@ -46,6 +46,10 @@ import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.TactileBox
 import com.mea.core_ui.components.edge
 import com.mea.core_ui.components.popWhen
+import com.mea.core_ui.components.staggeredEntrance
+import com.mea.core_ui.components.sparkleWhen
+import com.mea.core_ui.components.hopWhen
+import com.mea.core_ui.components.popOnChange
 import com.mea.core_ui.components.shakeWhen
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
@@ -130,16 +134,16 @@ private fun Puzzle(
         Spacer(Modifier.height(Spacing.lg))
         Text(stringResource(CoreR.string.spell_prompt), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         Spacer(Modifier.height(Spacing.xs))
-        Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground)
+        Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, modifier = Modifier.popOnChange(state.index))
         Spacer(Modifier.height(Spacing.xl))
         FlowRow(
-            Modifier.fillMaxWidth().shakeWhen(state.status == SpellStatus.Wrong).popWhen(state.status == SpellStatus.Correct),
+            Modifier.fillMaxWidth().shakeWhen(state.status == SpellStatus.Wrong).popWhen(state.status == SpellStatus.Correct).sparkleWhen(state.status == SpellStatus.Correct, lexicon.success),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             repeat(state.length) { i ->
                 val tile = state.placed.getOrNull(i)
-                Slot(tile?.ch?.toString().orEmpty(), filled = tile != null, color = slotColor) { tile?.let(onTapPlaced) }
+                Slot(tile?.ch?.toString().orEmpty(), filled = tile != null, color = slotColor, modifier = Modifier.hopWhen(state.status == SpellStatus.Correct, i)) { tile?.let(onTapPlaced) }
             }
         }
         Spacer(Modifier.weight(1f))
@@ -148,9 +152,9 @@ private fun Puzzle(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            state.tray.forEach { tile ->
+            state.tray.forEachIndexed { n, tile ->
                 val c = lexicon.accentSpell
-                TactileBox(Modifier.size(56.dp), shape = MaterialTheme.shapes.medium, container = scheme.surface, edgeColor = c.copy(alpha = 0.5f), borderColor = c.copy(alpha = 0.5f), borderWidth = 2.dp, onClick = { onTapTray(tile) }) {
+                TactileBox(Modifier.size(56.dp).staggeredEntrance(n, "tray-${state.index}-${tile.hashCode()}"), shape = MaterialTheme.shapes.medium, container = scheme.surface, edgeColor = c.copy(alpha = 0.5f), borderColor = c.copy(alpha = 0.5f), borderWidth = 2.dp, onClick = { onTapTray(tile) }) {
                     Text(tile.ch.uppercaseChar().toString(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, modifier = Modifier.align(Alignment.Center))
                 }
             }
@@ -162,10 +166,10 @@ private fun Puzzle(
 }
 
 @Composable
-private fun Slot(letter: String, filled: Boolean, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+private fun Slot(letter: String, filled: Boolean, color: androidx.compose.ui.graphics.Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     TactileBox(
-        Modifier.size(width = 44.dp, height = 56.dp),
+        modifier.size(width = 44.dp, height = 56.dp),
         shape = MaterialTheme.shapes.medium,
         container = if (filled) color.copy(alpha = 0.14f).compositeOverSurface(scheme.surface) else scheme.surfaceVariant,
         edgeColor = if (filled) color else scheme.outlineVariant,
@@ -174,7 +178,7 @@ private fun Slot(letter: String, filled: Boolean, color: androidx.compose.ui.gra
         onClick = if (filled) onClick else null,
         edge = 3.dp,
     ) {
-        Text(letter.uppercase(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, modifier = Modifier.align(Alignment.Center), textAlign = TextAlign.Center)
+        Text(letter.uppercase(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, modifier = Modifier.align(Alignment.Center).popOnChange(letter), textAlign = TextAlign.Center)
     }
 }
 
