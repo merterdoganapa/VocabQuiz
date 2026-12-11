@@ -163,6 +163,8 @@ private fun groupTitle(group: BadgeGroup): Int = when (group) {
     BadgeGroup.Time -> CoreR.string.badge_group_time
     BadgeGroup.Match -> CoreR.string.badge_group_match
     BadgeGroup.Quests -> CoreR.string.badge_group_quests
+    BadgeGroup.Speed -> CoreR.string.badge_group_speed
+    BadgeGroup.Spell -> CoreR.string.badge_group_spell
 }
 
 @Composable

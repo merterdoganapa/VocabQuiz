@@ -379,4 +379,22 @@
     <string name="spell_hint">Hint</string>
     <string name="spell_done">Nice spelling!</string>
     <string name="spell_summary">%1$d of %2$d spelled without help · %3$d wrong tries</string>
+    <string name="badge_speed_starter">Speed Start</string>
+    <string name="badge_speed_starter_desc">Play a speed round</string>
+    <string name="badge_speed_racer">Speed Racer</string>
+    <string name="badge_speed_racer_desc">Play 10 speed rounds</string>
+    <string name="badge_speed_demon">Speed Demon</string>
+    <string name="badge_speed_demon_desc">Get 25 right in one speed round</string>
+    <string name="badge_lightning">Lightning</string>
+    <string name="badge_lightning_desc">Get 40 right in one speed round</string>
+    <string name="badge_speller">Speller</string>
+    <string name="badge_speller_desc">Finish a spelling round</string>
+    <string name="badge_spelling_bee">Spelling Bee</string>
+    <string name="badge_spelling_bee_desc">Finish 10 spelling rounds</string>
+    <string name="badge_perfect_speller">Perfect Speller</string>
+    <string name="badge_perfect_speller_desc">Spell all 8 words with no mistake or hint</string>
+    <string name="badge_word_wizard">Word Wizard</string>
+    <string name="badge_word_wizard_desc">10 perfect spelling rounds</string>
+    <string name="badge_group_speed">Speed Round</string>
+    <string name="badge_group_spell">Spelling</string>
 </resources>

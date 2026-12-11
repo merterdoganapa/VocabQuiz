@@ -3,7 +3,7 @@ package com.mea.core_data.badges
 import androidx.annotation.StringRes
 import com.mea.core_data.R
 
-enum class BadgeGroup { Words, Streak, Quiz, Level, Xp, Activity, Time, Match, Quests }
+enum class BadgeGroup { Words, Streak, Quiz, Level, Xp, Activity, Time, Match, Quests, Speed, Spell }
 
 /** How a badge looks and reads. The server decides when it is earned; ids must match its rules. */
 data class BadgeDefinition(
@@ -69,6 +69,14 @@ object BadgeCatalog {
         BadgeDefinition("quest_starter", BadgeGroup.Quests, R.string.badge_quest_starter, R.string.badge_quest_starter_desc),
         BadgeDefinition("quest_hunter", BadgeGroup.Quests, R.string.badge_quest_hunter, R.string.badge_quest_hunter_desc),
         BadgeDefinition("quest_master", BadgeGroup.Quests, R.string.badge_quest_master, R.string.badge_quest_master_desc),
+        BadgeDefinition("speed_starter", BadgeGroup.Speed, R.string.badge_speed_starter, R.string.badge_speed_starter_desc),
+        BadgeDefinition("speed_racer", BadgeGroup.Speed, R.string.badge_speed_racer, R.string.badge_speed_racer_desc),
+        BadgeDefinition("speed_demon", BadgeGroup.Speed, R.string.badge_speed_demon, R.string.badge_speed_demon_desc),
+        BadgeDefinition("lightning", BadgeGroup.Speed, R.string.badge_lightning, R.string.badge_lightning_desc),
+        BadgeDefinition("speller", BadgeGroup.Spell, R.string.badge_speller, R.string.badge_speller_desc),
+        BadgeDefinition("spelling_bee", BadgeGroup.Spell, R.string.badge_spelling_bee, R.string.badge_spelling_bee_desc),
+        BadgeDefinition("perfect_speller", BadgeGroup.Spell, R.string.badge_perfect_speller, R.string.badge_perfect_speller_desc),
+        BadgeDefinition("word_wizard", BadgeGroup.Spell, R.string.badge_word_wizard, R.string.badge_word_wizard_desc),
     )
 
     private val byId = all.associateBy { it.id }

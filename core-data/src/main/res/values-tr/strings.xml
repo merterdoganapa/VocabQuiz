@@ -379,4 +379,22 @@
     <string name="spell_hint">İpucu</string>
     <string name="spell_done">Harika!</string>
     <string name="spell_summary">%2$d kelimenin %1$d tanesi yardımsız · %3$d yanlış deneme</string>
+    <string name="badge_speed_starter">Hız Başlangıcı</string>
+    <string name="badge_speed_starter_desc">Bir hız turu oyna</string>
+    <string name="badge_speed_racer">Hız Tutkunu</string>
+    <string name="badge_speed_racer_desc">10 hız turu oyna</string>
+    <string name="badge_speed_demon">Hız Canavarı</string>
+    <string name="badge_speed_demon_desc">Tek hız turunda 25 doğru yap</string>
+    <string name="badge_lightning">Şimşek</string>
+    <string name="badge_lightning_desc">Tek hız turunda 40 doğru yap</string>
+    <string name="badge_speller">Harf Ustası</string>
+    <string name="badge_speller_desc">Bir harf dizme turu bitir</string>
+    <string name="badge_spelling_bee">Heceleme Arısı</string>
+    <string name="badge_spelling_bee_desc">10 harf dizme turu bitir</string>
+    <string name="badge_perfect_speller">Kusursuz Dizici</string>
+    <string name="badge_perfect_speller_desc">8 kelimeyi hatasız ve ipucusuz diz</string>
+    <string name="badge_word_wizard">Kelime Sihirbazı</string>
+    <string name="badge_word_wizard_desc">10 kusursuz harf dizme turu</string>
+    <string name="badge_group_speed">Hız Turu</string>
+    <string name="badge_group_spell">Harf Dizme</string>
 </resources>
