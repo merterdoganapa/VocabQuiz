@@ -11,7 +11,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import com.mea.core_ui.components.CelebrationHost
+import com.mea.core_ui.components.CelebrationLayer
+import com.mea.core_ui.components.LocalCelebrationHost
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.collectAsState
@@ -55,9 +61,13 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
             }
 
+            val celebrations = remember { CelebrationHost() }
+            // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
+            val darkBars = dark || celebrations.isShowing
+
             // Status and navigation bar icons must follow the chosen theme, not the device's.
-            DisposableEffect(dark) {
-                val style = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+            DisposableEffect(darkBars) {
+                val style = if (darkBars) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
@@ -67,7 +77,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    AppNavHost(startWithLogout = false)
+                    CompositionLocalProvider(LocalCelebrationHost provides celebrations) {
+                        Box(Modifier.fillMaxSize()) {
+                            AppNavHost(startWithLogout = false)
+                            CelebrationLayer(celebrations)
+                        }
+                    }
                 }
             }
         }

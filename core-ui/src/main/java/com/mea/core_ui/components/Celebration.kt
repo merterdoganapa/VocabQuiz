@@ -31,6 +31,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,59 +74,86 @@ data class CelebrationItem(
 )
 
 /**
- * Shows [items] one after another as full-screen celebrations; a tap on the button moves on, and
- * [onFinished] runs after the last. Text is passed in because core-ui owns no strings.
+ * Celebrations are drawn by one layer that sits above the whole app, so the scrim runs under the status and navigation
+ * bars like everything else (a separate Dialog window cannot do that reliably). [CelebrationHost] owns what is showing.
  */
+@Stable
+class CelebrationHost {
+    var items by mutableStateOf<List<CelebrationItem>>(emptyList())
+        private set
+    var continueLabel by mutableStateOf("")
+        private set
+    private var finished: (() -> Unit)? = null
+
+    val isShowing: Boolean get() = items.isNotEmpty()
+
+    fun show(items: List<CelebrationItem>, continueLabel: String, onFinished: () -> Unit) {
+        this.items = items
+        this.continueLabel = continueLabel
+        finished = onFinished
+    }
+
+    fun finish() {
+        val done = finished
+        items = emptyList()
+        finished = null
+        done?.invoke()
+    }
+}
+
+val LocalCelebrationHost = staticCompositionLocalOf<CelebrationHost?> { null }
+
+/** Shows [items] one after another as full-screen celebrations; [onFinished] runs after the last. */
 @Composable
 fun CelebrationOverlay(items: List<CelebrationItem>, continueLabel: String, onFinished: () -> Unit) {
     if (items.isEmpty()) return
+    val host = LocalCelebrationHost.current
+    if (host != null) {
+        val finish = rememberUpdatedState(onFinished)
+        LaunchedEffect(items) { host.show(items, continueLabel) { finish.value() } }
+        return
+    }
+    // No host (previews, tests): fall back to a plain dialog.
+    Dialog(onDismissRequest = {}, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        CelebrationContent(items, continueLabel, onFinished)
+    }
+}
+
+/** The layer [CelebrationHost] draws; put it last inside the app's root Box. */
+@Composable
+fun CelebrationLayer(host: CelebrationHost) {
+    if (host.isShowing) CelebrationContent(host.items, host.continueLabel, host::finish)
+}
+
+@Composable
+private fun CelebrationContent(items: List<CelebrationItem>, continueLabel: String, onFinished: () -> Unit) {
     var index by remember(items) { mutableIntStateOf(0) }
-    val item = items[index]
+    val item = items[index.coerceAtMost(items.lastIndex)]
     val haptic = LocalHapticFeedback.current
     LaunchedEffect(index) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
-
-    Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    val accent = accentFor(item.kind)
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xE60E1015))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+        contentAlignment = Alignment.Center,
     ) {
-        val accent = accentFor(item.kind)
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color(0xE60E1015))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-            contentAlignment = Alignment.Center,
+        if (!reducedMotion()) Confetti(accent, key = index)
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            if (!reducedMotion()) Confetti(accent, key = index)
-            Column(
-                Modifier.fillMaxWidth().padding(horizontal = Spacing.lg),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                Medal(item, accent, key = index)
-                Text(
-                    item.title,
-                    style = MaterialTheme.typography.headlineLarge,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    item.detail,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = Color.White.copy(alpha = 0.72f),
-                    textAlign = TextAlign.Center,
-                )
-            }
-            LexiconButton(
-                text = continueLabel,
-                onClick = { if (index < items.lastIndex) index++ else onFinished() },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .navigationBarsPadding()
-                    .padding(Spacing.lg)
-                    .fillMaxWidth(),
-            )
+            Medal(item, accent, key = index)
+            Text(item.title, style = MaterialTheme.typography.headlineLarge, color = Color.White, textAlign = TextAlign.Center)
+            Text(item.detail, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.72f), textAlign = TextAlign.Center)
         }
+        LexiconButton(
+            text = continueLabel,
+            onClick = { if (index < items.lastIndex) index++ else onFinished() },
+            modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(Spacing.lg).fillMaxWidth(),
+        )
     }
 }
 
