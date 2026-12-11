@@ -97,7 +97,7 @@ fun MyWordsScreen(
             val words = state.visibleWords
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+                    LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
                 }
 
                 state.hasError -> MessageState(

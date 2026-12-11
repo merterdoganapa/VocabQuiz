@@ -122,7 +122,7 @@ fun QuizScreen(
 @Composable
 private fun CenteredSpinner() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+        LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
     }
 }
 

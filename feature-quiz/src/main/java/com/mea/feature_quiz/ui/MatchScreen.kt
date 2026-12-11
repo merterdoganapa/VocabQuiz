@@ -86,7 +86,7 @@ fun MatchScreen(
         when {
             state.result != null -> MatchResultScreen(state.result, onDone = onExit)
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                LexiconLoading(color = MaterialTheme.colorScheme.primary)
+                LexiconLoading(color = MaterialTheme.colorScheme.primary, mascot = true)
             }
             state.hasError -> MessageState(
                 message = stringResource(CoreR.string.error_generic),

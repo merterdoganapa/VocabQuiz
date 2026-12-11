@@ -87,7 +87,7 @@ fun BadgesScreen(
         val stats = state.stats
         when {
             stats == null && state.isLoading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+                LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
             }
 
             stats == null -> MessageState(

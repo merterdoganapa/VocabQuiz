@@ -1,5 +1,9 @@
 package com.mea.feature_splash.ui
 
+import com.mea.core_ui.components.MascotMood
+import com.mea.core_ui.components.Mascot
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import android.app.Activity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -152,35 +156,18 @@ private fun Backdrop() {
 
 @Composable
 private fun Logo() {
-    val scale = remember { Animatable(0.3f) }
-    val rotation = remember { Animatable(-18f) }
+    // Lexi pops in with a bounce, hops once or twice, then settles into a happy idle.
+    val scale = remember { Animatable(0.2f) }
     val alpha = remember { Animatable(0f) }
+    var mood by remember { mutableStateOf(MascotMood.Cheer) }
+    LaunchedEffect(Unit) { alpha.animateTo(1f, tween(250)) }
+    LaunchedEffect(Unit) { scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow)) }
     LaunchedEffect(Unit) {
-        alpha.animateTo(1f, tween(250))
+        delay(1500)
+        mood = MascotMood.Happy
     }
-    LaunchedEffect(Unit) {
-        scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
-    }
-    LaunchedEffect(Unit) {
-        rotation.animateTo(0f, spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow))
-    }
-    val bob by rememberInfiniteTransition(label = "bob").animateFloat(
-        -4f, 4f, infiniteRepeatable(tween(1400, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "bobY",
-    )
-    val shape = RoundedCornerShape(30.dp)
-    Box(
-        Modifier
-            .graphicsLayer {
-                this.alpha = alpha.value
-                scaleX = scale.value; scaleY = scale.value
-                rotationZ = rotation.value
-                translationY = bob.dp.toPx()
-            }
-            .size(112.dp)
-            .tactile(shape, Color.White, Color.White.edge(0.18f), edge = 6.dp, borderColor = null),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(Icons.Rounded.Bolt, null, tint = SplashTop, modifier = Modifier.size(68.dp))
+    Box(Modifier.graphicsLayer { this.alpha = alpha.value; scaleX = scale.value; scaleY = scale.value }) {
+        Mascot(mood, size = 168.dp)
     }
 }
 

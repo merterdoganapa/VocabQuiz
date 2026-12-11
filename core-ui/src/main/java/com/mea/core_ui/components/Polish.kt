@@ -138,7 +138,16 @@ fun LexiconLoading(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     dotSize: Dp = 14.dp,
+    mascot: Boolean = false,
 ) {
+    if (mascot) {
+        // Full-screen loading: the bird waits above the dots.
+        androidx.compose.foundation.layout.Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Mascot(MascotMood.Idle, size = 84.dp)
+            LexiconLoading(color = color, dotSize = dotSize)
+        }
+        return
+    }
     val transition = rememberInfiniteTransition(label = "loading")
     Row(
         modifier,

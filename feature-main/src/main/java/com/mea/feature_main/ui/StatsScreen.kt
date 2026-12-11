@@ -78,7 +78,7 @@ fun StatsScreen(
     val stats = state.stats
     when {
         stats == null && state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+            LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
         }
 
         stats == null -> MessageState(

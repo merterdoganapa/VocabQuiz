@@ -116,7 +116,7 @@ fun FlashcardsScreen(
             state.isFinished -> FlashcardsResultScreen(state, onDone = onExit)
 
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+                LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
             }
 
             state.hasError -> MessageState(

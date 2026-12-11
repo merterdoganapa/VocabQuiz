@@ -87,7 +87,7 @@ fun SpellScreen(
                 onDone = onExit,
             )
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                LexiconLoading(color = LexiconTheme.colors.accentSpell)
+                LexiconLoading(color = LexiconTheme.colors.accentSpell, mascot = true)
             }
             state.hasError -> MessageState(stringResource(CoreR.string.error_generic), actionText = stringResource(CoreR.string.retry), onAction = onRetry)
             state.notEnoughWords -> MessageState(stringResource(CoreR.string.game_not_enough), actionText = stringResource(CoreR.string.back), onAction = onExit)

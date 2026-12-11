@@ -175,7 +175,7 @@ fun LoginScreen(
 
             Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
                 if (isLoading) {
-                    LexiconLoading(color = MaterialTheme.colorScheme.secondary)
+                    LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
                 } else {
                     GoogleSignInButton(onClick = onGoogleSignIn)
                 }
