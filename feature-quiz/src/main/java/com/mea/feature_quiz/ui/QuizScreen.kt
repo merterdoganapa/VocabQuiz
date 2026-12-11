@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.animation.togetherWith
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -181,6 +182,17 @@ private fun QuestionContent(
             )
             Spacer(Modifier.height(Spacing.md))
 
+            // A new question slides in from the right while the previous one slides out to the left.
+            androidx.compose.animation.AnimatedContent(
+                targetState = state.currentIndex,
+                transitionSpec = {
+                    (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320)) { it / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(320)))
+                        .togetherWith(androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(220)) { -it / 3 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)))
+                        .using(androidx.compose.animation.SizeTransform(clip = false))
+                },
+                label = "question",
+            ) { _ ->
+            Column {
             LexiconCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
@@ -244,6 +256,8 @@ private fun QuestionContent(
                         onClick = { picked = index },
                     )
                 }
+            }
+            }
             }
             Spacer(Modifier.height(Spacing.md))
         }

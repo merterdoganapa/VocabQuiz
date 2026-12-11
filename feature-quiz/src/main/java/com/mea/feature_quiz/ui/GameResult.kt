@@ -22,6 +22,7 @@ import com.mea.core_data.session.SessionResult
 import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.NewBadgesSection
 import com.mea.core_ui.components.ScoreRing
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.SessionCelebrations
 import com.mea.core_ui.components.SessionRewardsCard
 import com.mea.core_ui.theme.LexiconTheme
@@ -46,8 +47,8 @@ internal fun GameResultScreen(
         ) {
             Spacer(Modifier.height(Spacing.lg))
             ScoreRing(ratio)
-            Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center)
-            Text(summary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(title, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.staggeredEntrance(3, "gr-title"))
+            Text(summary, modifier = Modifier.staggeredEntrance(4, "gr-sum"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             if (session?.savedOffline == true) {
                 Text(stringResource(CoreR.string.progress_saved_offline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             } else if (!progressSaved) {
@@ -55,8 +56,8 @@ internal fun GameResultScreen(
             }
             Spacer(Modifier.height(Spacing.sm))
             session?.takeIf { !it.savedOffline }?.let {
-                SessionRewardsCard(it)
-                it.newBadges.takeIf { b -> b.isNotEmpty() }?.let { b -> NewBadgesSection(b) }
+                Box(Modifier.staggeredEntrance(6, "gr-rewards")) { SessionRewardsCard(it) }
+                it.newBadges.takeIf { b -> b.isNotEmpty() }?.let { b -> Box(Modifier.staggeredEntrance(8, "gr-badges")) { NewBadgesSection(b) } }
             }
         }
         Box(Modifier.fillMaxWidth().padding(Spacing.md)) {
