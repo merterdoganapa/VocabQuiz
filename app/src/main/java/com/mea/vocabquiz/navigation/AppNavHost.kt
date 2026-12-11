@@ -20,6 +20,10 @@ import com.mea.feature_main.ui.mainScreen
 import com.mea.feature_quiz.ui.quizRoute
 import com.mea.feature_quiz.ui.MATCH_ROUTE
 import com.mea.feature_quiz.ui.matchScreen
+import com.mea.feature_quiz.ui.SPEED_ROUTE
+import com.mea.feature_quiz.ui.SPELL_ROUTE
+import com.mea.feature_quiz.ui.speedScreen
+import com.mea.feature_quiz.ui.spellScreen
 import com.mea.feature_quiz.ui.quizScreen
 import com.mea.feature_splash.ui.SPLASH_ROUTE
 import com.mea.feature_splash.ui.splashScreen
@@ -57,6 +61,8 @@ fun AppNavHost(
         )
         quizScreen(onExit = { navController.popBackStack() })
         matchScreen(onExit = { navController.popBackStack() })
+        speedScreen(onExit = { navController.popBackStack() })
+        spellScreen(onExit = { navController.popBackStack() })
         flashcardsScreen(onExit = { navController.popBackStack() })
         mainScreen(
             onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },
@@ -64,6 +70,8 @@ fun AppNavHost(
             onStartReview = { navController.navigate(REVIEW_ROUTE) },
             onStartHardPractice = { navController.navigate(HARD_ROUTE) },
             onStartMatch = { navController.navigate(MATCH_ROUTE) },
+            onStartSpeed = { navController.navigate(SPEED_ROUTE) },
+            onStartSpell = { navController.navigate(SPELL_ROUTE) },
             onLogout = {
                 navController.navigate(loginRoute(isLogout = true)) {
                     popUpTo(0) { inclusive = true }

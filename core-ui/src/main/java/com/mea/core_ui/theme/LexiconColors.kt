@@ -21,6 +21,8 @@ data class LexiconColors(
     val accentQuiz: Color,
     val accentMatch: Color,
     val accentReview: Color,
+    val accentSpeed: Color,
+    val accentSpell: Color,
     val cardTints: List<Color>,
 )
 
@@ -38,6 +40,8 @@ internal val LightLexiconColors = LexiconColors(
     accentQuiz = Color(0xFFE0457B),
     accentMatch = Color(0xFF0E9F8E),
     accentReview = Color(0xFFEA7A12),
+    accentSpeed = Color(0xFF0284C7),
+    accentSpell = Color(0xFF9333EA),
     cardTints = CardTintsLight,
 )
 
@@ -55,6 +59,8 @@ internal val DarkLexiconColors = LexiconColors(
     accentQuiz = Color(0xFFD2406F),
     accentMatch = Color(0xFF14B8A6),
     accentReview = Color(0xFFE08A2E),
+    accentSpeed = Color(0xFF0EA5E9),
+    accentSpell = Color(0xFFA855F7),
     cardTints = CardTintsDark,
 )
 

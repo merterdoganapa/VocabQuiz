@@ -81,6 +81,8 @@ fun HomeRoute(
     onQuizClick: (QuizMode) -> Unit,
     onReviewClick: () -> Unit,
     onMatchClick: () -> Unit = {},
+    onSpeedClick: () -> Unit = {},
+    onSpellClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -95,6 +97,8 @@ fun HomeRoute(
         state, onLearnClick, onQuizClick, onReviewClick,
         onRetry = viewModel::load,
         onMatchClick = onMatchClick,
+        onSpeedClick = onSpeedClick,
+        onSpellClick = onSpellClick,
     )
 }
 
@@ -107,6 +111,8 @@ fun HomeScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     onMatchClick: () -> Unit = {},
+    onSpeedClick: () -> Unit = {},
+    onSpellClick: () -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
     if (chooseQuiz) {
@@ -148,6 +154,8 @@ fun HomeScreen(
                     onQuiz = { chooseQuiz = true },
                     onMatch = onMatchClick,
                     onReview = onReviewClick,
+                    onSpeed = onSpeedClick,
+                    onSpell = onSpellClick,
                 )
             }
             state.activity?.let { activity ->

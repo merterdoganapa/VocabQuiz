@@ -21,6 +21,8 @@ import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -164,6 +166,8 @@ internal fun PracticeGrid(
     onQuiz: () -> Unit,
     onMatch: () -> Unit,
     onReview: () -> Unit,
+    onSpeed: () -> Unit,
+    onSpell: () -> Unit,
 ) {
     val colors = LexiconTheme.colors
     val scheme = MaterialTheme.colorScheme
@@ -186,6 +190,10 @@ internal fun PracticeGrid(
                 Modifier.weight(1f),
                 enabled = due,
             )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            PracticeTile(stringResource(CoreR.string.speed_title), stringResource(CoreR.string.speed_sub), Icons.Rounded.Speed, colors.accentSpeed, Color.White, onSpeed, Modifier.weight(1f))
+            PracticeTile(stringResource(CoreR.string.spell_title), stringResource(CoreR.string.spell_sub), Icons.Rounded.SortByAlpha, colors.accentSpell, Color.White, onSpell, Modifier.weight(1f))
         }
     }
 }

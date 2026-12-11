@@ -21,6 +21,8 @@ enum class SessionType(val wire: String) {
     Flashcard("flashcard"),
     Review("review"),
     Match("match"),
+    Speed("speed"),
+    Spell("spell"),
 }
 
 /** One answered word: [correct] is "got it right" for quizzes and "I know" for flashcards. */

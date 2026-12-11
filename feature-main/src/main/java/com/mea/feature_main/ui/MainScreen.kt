@@ -65,9 +65,11 @@ fun NavGraphBuilder.mainScreen(
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
     onStartMatch: () -> Unit = {},
+    onStartSpeed: () -> Unit = {},
+    onStartSpell: () -> Unit = {},
 ) {
     composable(MAIN_ROUTE) {
-        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch)
+        MainScreen(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch, onStartSpeed, onStartSpell)
     }
 }
 
@@ -81,6 +83,8 @@ fun MainScreen(
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
     onStartMatch: () -> Unit = {},
+    onStartSpeed: () -> Unit = {},
+    onStartSpell: () -> Unit = {},
 ) {
     val onboarding: OnboardingViewModel = androidx.hilt.navigation.compose.hiltViewModel()
     val done by onboarding.done.collectAsStateWithLifecycle()
@@ -97,7 +101,7 @@ fun MainScreen(
             }
             LaunchTarget.consume()
         }
-        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch)
+        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch, onStartSpeed, onStartSpell)
     }
 }
 
@@ -109,6 +113,8 @@ private fun MainTabs(
     onStartHardPractice: () -> Unit,
     onLogout: () -> Unit,
     onStartMatch: () -> Unit = {},
+    onStartSpeed: () -> Unit = {},
+    onStartSpell: () -> Unit = {},
 ) {
     val navController = rememberNavController()
     val currentRoute by navController.currentBackStackEntryAsState()
@@ -130,7 +136,7 @@ private fun MainTabs(
             modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState),
         ) {
             composable(TAB_HOME) {
-                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch)
+                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell)
             }
             composable(TAB_STATS) {
                 StatsRoute(onPracticeHard = onStartHardPractice)

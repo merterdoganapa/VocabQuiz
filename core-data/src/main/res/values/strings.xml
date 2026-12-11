@@ -364,4 +364,19 @@
     <string name="review_due_short">%1$d words waiting</string>
     <string name="review_none_short">All caught up</string>
     <string name="match_combo">Combo ×%1$d</string>
+    <string name="speed_title">Speed Round</string>
+    <string name="speed_sub">60-second round</string>
+    <string name="speed_intro">Is the meaning shown the right one? Answer as many as you can in 60 seconds.</string>
+    <string name="speed_start">Start</string>
+    <string name="speed_true">Right</string>
+    <string name="speed_false">Wrong</string>
+    <string name="speed_done">Time\'s up!</string>
+    <string name="speed_summary">%1$d of %2$d right · best combo ×%3$d</string>
+    <string name="game_not_enough">Learn a few more words first, then come back.</string>
+    <string name="spell_title">Spelling</string>
+    <string name="spell_sub">Build the word</string>
+    <string name="spell_prompt">Spell the English word</string>
+    <string name="spell_hint">Hint</string>
+    <string name="spell_done">Nice spelling!</string>
+    <string name="spell_summary">%1$d of %2$d spelled without help · %3$d wrong tries</string>
 </resources>
