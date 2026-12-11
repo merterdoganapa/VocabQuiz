@@ -25,6 +25,7 @@ import com.mea.core_data.badges.BadgeCatalog
 import com.mea.core_data.session.EarnedBadge
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.NewBadgesCard
+import com.mea.core_ui.components.NewBadgesSection
 import com.mea.core_ui.components.LexiconChip
 import com.mea.core_ui.components.ScoreRing
 import com.mea.core_ui.components.SessionCelebrations
@@ -146,16 +147,3 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
     }
 }
 
-/** Names of newly earned badges this app knows, as a card; null when there is nothing to show. */
-@Composable
-private fun NewBadgesSection(newBadges: List<EarnedBadge>) {
-    val defs = newBadges.mapNotNull { BadgeCatalog.find(it.id) }
-    if (defs.isEmpty()) return
-    val shown = defs.take(3).map { stringResource(it.nameRes) }
-    val extra = defs.size - shown.size
-    val detail = shown.joinToString(", ") + if (extra > 0) " " + stringResource(CoreR.string.new_badges_more, extra) else ""
-    NewBadgesCard(
-        title = if (defs.size == 1) stringResource(CoreR.string.new_badge_title) else stringResource(CoreR.string.new_badges_title, defs.size),
-        detail = detail,
-    )
-}

@@ -42,6 +42,7 @@ import com.mea.core_ui.components.ConfirmDialog
 import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.MessageState
+import com.mea.core_ui.components.NewBadgesSection
 import com.mea.core_ui.components.ScoreRing
 import com.mea.core_ui.components.SessionCelebrations
 import com.mea.core_ui.components.SessionRewardsCard
@@ -165,13 +166,14 @@ private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Uni
         onClick = { onTap(tile) },
         enabled = !matched,
     ) {
-        Text(
-            tile.text,
-            style = if (tile.isEnglish) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-            color = if (matched) scheme.onSurface.copy(alpha = 0.55f) else scheme.onSurface,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(12.dp).align(Alignment.Center),
-        )
+        Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(12.dp), contentAlignment = Alignment.Center) {
+            Text(
+                tile.text,
+                style = if (tile.isEnglish) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                color = if (matched) scheme.onSurface.copy(alpha = 0.55f) else scheme.onSurface,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
 
@@ -217,6 +219,7 @@ private fun MatchResultScreen(result: MatchResult, onDone: () -> Unit) {
             Spacer(Modifier.height(Spacing.sm))
             result.session?.takeIf { !it.savedOffline }?.let { session ->
                 SessionRewardsCard(session)
+                session.newBadges.takeIf { it.isNotEmpty() }?.let { NewBadgesSection(it) }
             }
         }
         Box(Modifier.fillMaxWidth().padding(Spacing.md)) {

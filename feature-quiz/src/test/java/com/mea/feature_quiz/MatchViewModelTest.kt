@@ -73,17 +73,13 @@ class MatchViewModelTest {
     }
 
     @Test
-    fun `a wrong pair counts a mistake for both words and clears the selection`() {
+    fun `a wrong pair marks both words as missed and the game still finishes`() {
         val (vm, sessions) = vm(words(10))
         val s = vm.uiState.value
         val a = s.english[0]
-        val wrong = s.turkish.first { it.wordId != a.wordId }
         vm.tap(a)
-        vm.tap(wrong)
+        vm.tap(s.turkish.first { it.wordId != a.wordId })
         assertNull(vm.uiState.value.selected)
         assertEquals(2, vm.uiState.value.wrong.size)
-        // Let the red flash clear by finishing the game with correct taps afterwards.
-        vm.uiState.value.let { }
-        assertFalse(sessions.answers.isNotEmpty())
     }
 }

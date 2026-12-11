@@ -157,6 +157,7 @@ private fun SummaryGrid(stats: Stats) {
 @Composable
 private fun formatDuration(totalSec: Int): String {
     val minutes = totalSec / 60
+    if (totalSec in 1..59) return stringResource(CoreR.string.duration_seconds, totalSec)
     return if (minutes < 60) stringResource(CoreR.string.duration_minutes, minutes)
     else stringResource(CoreR.string.duration_hours_minutes, minutes / 60, minutes % 60)
 }

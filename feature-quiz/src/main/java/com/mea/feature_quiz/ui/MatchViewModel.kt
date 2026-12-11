@@ -55,11 +55,11 @@ data class MatchUiState(
     val pairs: Int get() = english.size
 }
 
-/** Picks up to [count] words with a Turkish meaning, none sharing a meaning, so each pair has one right answer. */
+/** Picks up to [count] words with a Turkish meaning that differs from the word itself, none sharing a meaning, so each pair has one right answer. */
 internal fun pickPairs(words: List<Word>, count: Int, random: kotlin.random.Random = kotlin.random.Random.Default): List<Word> {
     val seenMeanings = mutableSetOf<String>()
     return words.shuffled(random)
-        .filter { it.primaryTranslation().isNotBlank() }
+        .filter { it.primaryTranslation().isNotBlank() && !it.primaryTranslation().trim().equals(it.word.trim(), ignoreCase = true) }
         .filter { seenMeanings.add(it.primaryTranslation().trim().lowercase()) }
         .take(count)
 }
