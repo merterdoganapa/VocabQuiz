@@ -1,5 +1,6 @@
 package com.mea.feature_auth.ui
 
+import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Icon
@@ -175,7 +175,7 @@ fun LoginScreen(
 
             Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
                 if (isLoading) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                    LexiconLoading(color = MaterialTheme.colorScheme.secondary)
                 } else {
                     GoogleSignInButton(onClick = onGoogleSignIn)
                 }

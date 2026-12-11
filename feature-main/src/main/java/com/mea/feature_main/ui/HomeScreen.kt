@@ -59,6 +59,9 @@ import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
 import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.AnimatedCounter
+import com.mea.core_ui.components.flicker
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.TactileChip
 import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LevelBadge
@@ -133,9 +136,9 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            item { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) }
+            item { Box(Modifier.staggeredEntrance(0)) { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) } }
             item {
-                PlanHero(
+                Box(Modifier.staggeredEntrance(1)) { PlanHero(
                     studied = state.todayStudied,
                     goal = state.dailyGoal,
                     xp = state.xp,
@@ -143,10 +146,10 @@ fun HomeScreen(
                     quests = state.quests,
                     subtitle = learnSubtitle(state),
                     onContinue = onLearnClick,
-                )
+                ) }
             }
             item {
-                PracticeGrid(
+                Box(Modifier.staggeredEntrance(2)) { PracticeGrid(
                     learnSubtitle = learnSubtitle(state),
                     quizSubtitle = stringResource(CoreR.string.start_quiz_sub, 10),
                     reviewDue = state.reviewDue,
@@ -156,10 +159,11 @@ fun HomeScreen(
                     onReview = onReviewClick,
                     onSpeed = onSpeedClick,
                     onSpell = onSpellClick,
-                )
+                ) }
             }
             state.activity?.let { activity ->
                 item {
+                    Box(Modifier.staggeredEntrance(3)) {
                     val today = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1 }
                     val doneToday = activity.weekActivity.getOrElse(today) { false }
                     WeeklyStreak(
@@ -171,10 +175,11 @@ fun HomeScreen(
                         todayIndex = today,
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    }
                 }
             }
-            if (state.quests.isNotEmpty()) item { QuestsCard(state.quests) }
-            state.nextBadge?.let { badge -> item { NextBadgeCard(badge) } }
+            if (state.quests.isNotEmpty()) item { Box(Modifier.staggeredEntrance(4)) { QuestsCard(state.quests) } }
+            state.nextBadge?.let { badge -> item { Box(Modifier.staggeredEntrance(5)) { NextBadgeCard(badge) } } }
             if (state.recommendedWords.isNotEmpty()) {
                 item {
                     Text(
@@ -339,14 +344,15 @@ private fun TopBar(streak: Int, xp: Int) {
             Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak.toString(), MaterialTheme.colorScheme.onSurface)
-            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, stringResource(CoreR.string.xp_amount, xp), MaterialTheme.colorScheme.primary)
+            StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak, MaterialTheme.colorScheme.onSurface, animateIcon = streak > 0) { it.toString() }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary) { n -> context.getString(CoreR.string.xp_amount, n) }
         }
     }
 }
 
 @Composable
-private fun StatPill(icon: ImageVector, iconTint: Color, text: String, textColor: Color) {
+private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: Color, animateIcon: Boolean = false, format: (Int) -> String) {
     TactileBox(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
         container = MaterialTheme.colorScheme.surface,
@@ -358,8 +364,8 @@ private fun StatPill(icon: ImageVector, iconTint: Color, text: String, textColor
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(icon, null, tint = iconTint, modifier = Modifier.size(20.dp))
-            Text(text, style = MaterialTheme.typography.labelLarge, color = textColor)
+            Icon(icon, null, tint = iconTint, modifier = Modifier.size(20.dp).then(if (animateIcon) Modifier.flicker() else Modifier))
+            AnimatedCounter(value, style = MaterialTheme.typography.labelLarge, color = textColor, format = format)
         }
     }
 }

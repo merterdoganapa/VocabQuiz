@@ -397,4 +397,5 @@
     <string name="badge_word_wizard_desc">10 perfect spelling rounds</string>
     <string name="badge_group_speed">Speed Round</string>
     <string name="badge_group_spell">Spelling</string>
+    <string name="splash_tagline">Learn English, one word at a time</string>
 </resources>

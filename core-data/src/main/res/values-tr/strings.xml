@@ -397,4 +397,5 @@
     <string name="badge_word_wizard_desc">10 kusursuz harf dizme turu</string>
     <string name="badge_group_speed">Hız Turu</string>
     <string name="badge_group_spell">Harf Dizme</string>
+    <string name="splash_tagline">İngilizceyi kelime kelime öğren</string>
 </resources>

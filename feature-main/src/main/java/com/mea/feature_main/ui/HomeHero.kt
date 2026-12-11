@@ -40,7 +40,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.session.XpLevel
+import com.mea.core_ui.components.AnimatedCounter
 import com.mea.core_ui.components.LexiconProgressBar
+import com.mea.core_ui.components.breathe
 import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.components.ProgressRing
 import com.mea.core_ui.components.SkeletonBlock
@@ -96,7 +98,7 @@ internal fun PlanHero(
                     if (reached) {
                         Icon(Icons.Rounded.Check, null, tint = onHero, modifier = Modifier.size(40.dp))
                     } else {
-                        Text(studied.toString(), style = MaterialTheme.typography.headlineLarge, color = onHero)
+                        AnimatedCounter(studied, style = MaterialTheme.typography.headlineLarge, color = onHero)
                     }
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -140,7 +142,7 @@ internal fun PlanHero(
                 }
             }
             TactileBox(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().breathe(),
                 shape = MaterialTheme.shapes.large,
                 container = onHero,
                 edgeColor = Color(0xFFCFD2F5),

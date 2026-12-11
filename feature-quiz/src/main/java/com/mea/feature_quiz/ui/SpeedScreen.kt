@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +80,7 @@ fun SpeedScreen(
                 onDone = onExit,
             )
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = LexiconTheme.colors.accentSpeed)
+                LexiconLoading(color = LexiconTheme.colors.accentSpeed)
             }
             state.hasError -> MessageState(stringResource(CoreR.string.error_generic), actionText = stringResource(CoreR.string.retry), onAction = onRetry)
             state.notEnoughWords -> MessageState(stringResource(CoreR.string.game_not_enough), actionText = stringResource(CoreR.string.back), onAction = onExit)

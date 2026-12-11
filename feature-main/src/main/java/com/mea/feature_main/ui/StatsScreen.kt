@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.LexiconLoading
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -76,7 +76,7 @@ fun StatsScreen(
     val stats = state.stats
     when {
         stats == null && state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+            LexiconLoading(color = MaterialTheme.colorScheme.secondary)
         }
 
         stats == null -> MessageState(

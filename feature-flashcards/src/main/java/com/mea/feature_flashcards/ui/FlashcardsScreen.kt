@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
 import androidx.compose.material.icons.rounded.VolumeUp
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -114,7 +114,7 @@ fun FlashcardsScreen(
             state.isFinished -> FlashcardsResultScreen(state, onDone = onExit)
 
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
+                LexiconLoading(color = MaterialTheme.colorScheme.secondary)
             }
 
             state.hasError -> MessageState(

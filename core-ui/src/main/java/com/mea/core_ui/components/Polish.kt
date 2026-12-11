@@ -1,5 +1,17 @@
 package com.mea.core_ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.keyframes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
@@ -15,6 +27,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -117,4 +130,107 @@ fun Modifier.popWhen(trigger: Boolean): Modifier = composed {
         }
     }
     graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+}
+
+/** Three dots that bounce one after another: the app's loading indicator (replaces the stock spinner). */
+@Composable
+fun LexiconLoading(
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    dotSize: Dp = 14.dp,
+) {
+    val transition = rememberInfiniteTransition(label = "loading")
+    Row(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(dotSize * 0.7f),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(3) { i ->
+            val t by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = keyframes {
+                        durationMillis = 1100
+                        0f at 0 + i * 140 using FastOutSlowInEasing
+                        1f at 280 + i * 140 using FastOutSlowInEasing
+                        0f at 560 + i * 140 using FastOutSlowInEasing
+                        0f at 1100
+                    },
+                ),
+                label = "dot$i",
+            )
+            Box(
+                Modifier
+                    .size(dotSize)
+                    .graphicsLayer {
+                        translationY = -t * dotSize.toPx() * 1.1f
+                        val s = 1f + 0.25f * t
+                        scaleX = s; scaleY = s
+                    }
+                    .background(color.copy(alpha = 0.55f + 0.45f * t), CircleShape),
+            )
+        }
+    }
+}
+
+/** Centred [LexiconLoading] filling its parent. */
+@Composable
+fun LoadingState(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LexiconLoading(color = color) }
+}
+
+/**
+ * Slides in from below while fading, [index] x 55 ms after the screen appears. It plays once per item: when the item is
+ * scrolled back into view later it simply shows.
+ */
+fun Modifier.staggeredEntrance(index: Int, key: Any = Unit): Modifier = composed {
+    var played by rememberSaveable(key) { mutableStateOf(false) }
+    val progress = remember { Animatable(if (played) 1f else 0f) }
+    LaunchedEffect(Unit) {
+        if (!played) {
+            delay((index * 55L).coerceAtMost(420L))
+            progress.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+            played = true
+        }
+    }
+    graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 28.dp.toPx()
+    }
+}
+
+/** A very slow grow-and-shrink that draws the eye to the main action. */
+fun Modifier.breathe(amount: Float = 0.025f): Modifier = composed {
+    val s by rememberInfiniteTransition(label = "breathe").animateFloat(
+        1f, 1f + amount,
+        infiniteRepeatable(tween(1500, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "breatheScale",
+    )
+    graphicsLayer { scaleX = s; scaleY = s }
+}
+
+/** A small flicker for flame icons: a quick pulse and slight tilt. */
+fun Modifier.flicker(): Modifier = composed {
+    val t by rememberInfiniteTransition(label = "flicker").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(900, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "flickerT",
+    )
+    graphicsLayer {
+        val s = 1f + 0.12f * t
+        scaleX = s; scaleY = s
+        rotationZ = (t - 0.5f) * 8f
+    }
+}
+
+/** A number that counts up to [value] when it first shows or changes. */
+@Composable
+fun AnimatedCounter(
+    value: Int,
+    modifier: Modifier = Modifier,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.titleMedium,
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    format: (Int) -> String = { it.toString() },
+) {
+    val shown by animateIntAsState(value, tween(900, easing = FastOutSlowInEasing), label = "counter")
+    androidx.compose.material3.Text(format(shown), modifier, style = style, color = color)
 }
