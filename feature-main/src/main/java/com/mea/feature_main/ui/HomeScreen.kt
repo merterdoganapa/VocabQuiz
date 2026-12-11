@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TextButton
@@ -55,9 +56,6 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.session.QuizMode
-import com.mea.core_data.settings.FLASHCARD_CATEGORIES
-import com.mea.core_data.settings.FLASHCARD_TOPICS
-import com.mea.core_data.settings.FLASHCARD_LEVELS
 import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
@@ -97,9 +95,6 @@ fun HomeRoute(
     HomeScreen(
         state, onLearnClick, onQuizClick, onReviewClick,
         onRetry = viewModel::load,
-        onLevelChange = viewModel::setFlashcardLevel,
-        onCategoryChange = viewModel::setFlashcardCategory,
-        onTopicChange = viewModel::setFlashcardTopic,
         onMatchClick = onMatchClick,
     )
 }
@@ -112,9 +107,6 @@ fun HomeScreen(
     onReviewClick: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    onLevelChange: (String?) -> Unit = {},
-    onCategoryChange: (String?) -> Unit = {},
-    onTopicChange: (String?) -> Unit = {},
     onMatchClick: () -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
@@ -159,7 +151,7 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                     ActionCard(
                         text = stringResource(CoreR.string.learn_today),
-                        subtitle = stringResource(CoreR.string.learn_today_sub, state.dailyGoal),
+                        subtitle = learnSubtitle(state),
                         icon = Icons.Rounded.School,
                         containerColor = MaterialTheme.colorScheme.primary,
                         contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -181,16 +173,13 @@ fun HomeScreen(
                 ActionCard(
                     text = stringResource(CoreR.string.match_title),
                     subtitle = stringResource(CoreR.string.match_sub),
-                    icon = Icons.Rounded.Quiz,
+                    icon = Icons.Rounded.SwapHoriz,
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary,
                     onClick = onMatchClick,
                     modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 0.dp),
                 )
             }
-            item { LevelFilter(state.flashcardLevel, onLevelChange) }
-            item { CategoryFilter(state.flashcardCategory, onCategoryChange) }
-            item { TopicFilter(state.flashcardTopic, onTopicChange) }
             item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             if (state.quests.isNotEmpty()) item { QuestsCard(state.quests) }
             item { ReviewCard(state.reviewDue, onReviewClick) }
@@ -222,86 +211,15 @@ private fun dayLabels(): List<String> = listOf(
     stringResource(CoreR.string.sat),
 )
 
-/** Limits the "Learn today" words to one CEFR level (or all). */
+/** "10 new words", or the active filters ("A1 · Verbs · Food") so a narrowed deck is never a surprise. */
 @Composable
-private fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
-    Column {
-        Text(
-            stringResource(CoreR.string.level_filter_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
-            FLASHCARD_LEVELS.forEach { level ->
-                TactileChip(level, selected == level, { onChange(level) })
-            }
-        }
-    }
-}
-
-/** Limits the "Learn today" words to one word type (noun, verb, ...). */
-@Composable
-private fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
-    Column {
-        Text(
-            stringResource(CoreR.string.category_filter_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
-            FLASHCARD_CATEGORIES.forEach { category ->
-                TactileChip(stringResource(categoryLabel(category)), selected == category, { onChange(category) })
-            }
-        }
-    }
-}
-
-/** Limits the "Learn today" words to a theme (food, travel, work, ...). */
-@Composable
-private fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
-    Column {
-        Text(
-            stringResource(CoreR.string.topic_filter_title),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
-            FLASHCARD_TOPICS.forEach { topic ->
-                TactileChip(stringResource(topicLabel(topic)), selected == topic, { onChange(topic) })
-            }
-        }
-    }
-}
-
-private fun topicLabel(topic: String): Int = when (topic) {
-    "food" -> CoreR.string.topic_food
-    "travel" -> CoreR.string.topic_travel
-    "home" -> CoreR.string.topic_home
-    "family" -> CoreR.string.topic_family
-    "work" -> CoreR.string.topic_work
-    "health" -> CoreR.string.topic_health
-    "school" -> CoreR.string.topic_school
-    "nature" -> CoreR.string.topic_nature
-    "shopping" -> CoreR.string.topic_shopping
-    "tech" -> CoreR.string.topic_tech
-    "sports" -> CoreR.string.topic_sports
-    else -> CoreR.string.topic_feelings
-}
-
-private fun categoryLabel(category: String): Int = when (category) {
-    "noun" -> CoreR.string.category_noun
-    "verb" -> CoreR.string.category_verb
-    "adjective" -> CoreR.string.category_adjective
-    else -> CoreR.string.category_adverb
+private fun learnSubtitle(state: HomeUiState): String {
+    val filters = listOfNotNull(
+        state.flashcardLevel,
+        state.flashcardCategory?.let { stringResource(categoryLabel(it)) },
+        state.flashcardTopic?.let { stringResource(topicLabel(it)) },
+    )
+    return if (filters.isEmpty()) stringResource(CoreR.string.learn_today_sub, state.dailyGoal) else filters.joinToString(" · ")
 }
 
 @Composable

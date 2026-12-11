@@ -3,7 +3,7 @@ package com.mea.core_data.badges
 import androidx.annotation.StringRes
 import com.mea.core_data.R
 
-enum class BadgeGroup { Words, Streak, Quiz, Level, Xp }
+enum class BadgeGroup { Words, Streak, Quiz, Level, Xp, Activity, Time, Match, Quests }
 
 /** How a badge looks and reads. The server decides when it is earned; ids must match its rules. */
 data class BadgeDefinition(
@@ -42,6 +42,33 @@ object BadgeCatalog {
         BadgeDefinition("rising_star", BadgeGroup.Xp, R.string.badge_rising_star, R.string.badge_rising_star_desc),
         BadgeDefinition("achiever", BadgeGroup.Xp, R.string.badge_achiever, R.string.badge_achiever_desc),
         BadgeDefinition("legend", BadgeGroup.Xp, R.string.badge_legend, R.string.badge_legend_desc),
+        BadgeDefinition("seedling", BadgeGroup.Words, R.string.badge_seedling, R.string.badge_seedling_desc),
+        BadgeDefinition("word_hoarder", BadgeGroup.Words, R.string.badge_word_hoarder, R.string.badge_word_hoarder_desc),
+        BadgeDefinition("walking_dictionary", BadgeGroup.Words, R.string.badge_walking_dictionary, R.string.badge_walking_dictionary_desc),
+        BadgeDefinition("lexicon_master", BadgeGroup.Words, R.string.badge_lexicon_master, R.string.badge_lexicon_master_desc),
+        BadgeDefinition("three_weeks", BadgeGroup.Streak, R.string.badge_three_weeks, R.string.badge_three_weeks_desc),
+        BadgeDefinition("half_year", BadgeGroup.Streak, R.string.badge_half_year, R.string.badge_half_year_desc),
+        BadgeDefinition("quiz_legend", BadgeGroup.Quiz, R.string.badge_quiz_legend, R.string.badge_quiz_legend_desc),
+        BadgeDefinition("mastermind", BadgeGroup.Quiz, R.string.badge_mastermind, R.string.badge_mastermind_desc),
+        BadgeDefinition("newcomer", BadgeGroup.Xp, R.string.badge_newcomer, R.string.badge_newcomer_desc),
+        BadgeDefinition("champion", BadgeGroup.Xp, R.string.badge_champion, R.string.badge_champion_desc),
+        BadgeDefinition("immortal", BadgeGroup.Xp, R.string.badge_immortal, R.string.badge_immortal_desc),
+        BadgeDefinition("regular", BadgeGroup.Activity, R.string.badge_regular, R.string.badge_regular_desc),
+        BadgeDefinition("dedicated", BadgeGroup.Activity, R.string.badge_dedicated, R.string.badge_dedicated_desc),
+        BadgeDefinition("tireless", BadgeGroup.Activity, R.string.badge_tireless, R.string.badge_tireless_desc),
+        BadgeDefinition("unstoppable", BadgeGroup.Activity, R.string.badge_unstoppable, R.string.badge_unstoppable_desc),
+        BadgeDefinition("first_hour", BadgeGroup.Time, R.string.badge_first_hour, R.string.badge_first_hour_desc),
+        BadgeDefinition("ten_hours", BadgeGroup.Time, R.string.badge_ten_hours, R.string.badge_ten_hours_desc),
+        BadgeDefinition("fifty_hours", BadgeGroup.Time, R.string.badge_fifty_hours, R.string.badge_fifty_hours_desc),
+        BadgeDefinition("hundred_hours", BadgeGroup.Time, R.string.badge_hundred_hours, R.string.badge_hundred_hours_desc),
+        BadgeDefinition("pair_up", BadgeGroup.Match, R.string.badge_pair_up, R.string.badge_pair_up_desc),
+        BadgeDefinition("matchmaker", BadgeGroup.Match, R.string.badge_matchmaker, R.string.badge_matchmaker_desc),
+        BadgeDefinition("match_pro", BadgeGroup.Match, R.string.badge_match_pro, R.string.badge_match_pro_desc),
+        BadgeDefinition("perfect_pair", BadgeGroup.Match, R.string.badge_perfect_pair, R.string.badge_perfect_pair_desc),
+        BadgeDefinition("sharp_pairs", BadgeGroup.Match, R.string.badge_sharp_pairs, R.string.badge_sharp_pairs_desc),
+        BadgeDefinition("quest_starter", BadgeGroup.Quests, R.string.badge_quest_starter, R.string.badge_quest_starter_desc),
+        BadgeDefinition("quest_hunter", BadgeGroup.Quests, R.string.badge_quest_hunter, R.string.badge_quest_hunter_desc),
+        BadgeDefinition("quest_master", BadgeGroup.Quests, R.string.badge_quest_master, R.string.badge_quest_master_desc),
     )
 
     private val byId = all.associateBy { it.id }

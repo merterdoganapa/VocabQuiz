@@ -18,6 +18,13 @@ class SettingsViewModel @Inject constructor(
     val dailyGoal: StateFlow<Int> = settings.dailyGoal
     val reminder: StateFlow<Reminder> = settings.reminder
     val themeMode: StateFlow<ThemeMode> = settings.themeMode
+    val flashcardLevel: StateFlow<String?> = settings.flashcardLevel
+    val flashcardCategory: StateFlow<String?> = settings.flashcardCategory
+    val flashcardTopic: StateFlow<String?> = settings.flashcardTopic
+
+    fun setFlashcardLevel(level: String?) = settings.setFlashcardLevel(level)
+    fun setFlashcardCategory(category: String?) = settings.setFlashcardCategory(category)
+    fun setFlashcardTopic(topic: String?) = settings.setFlashcardTopic(topic)
 
     fun setThemeMode(mode: ThemeMode) = settings.setThemeMode(mode)
 

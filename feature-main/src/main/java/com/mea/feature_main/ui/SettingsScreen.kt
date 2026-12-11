@@ -50,6 +50,9 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
     val goal by viewModel.dailyGoal.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val level by viewModel.flashcardLevel.collectAsStateWithLifecycle()
+    val category by viewModel.flashcardCategory.collectAsStateWithLifecycle()
+    val topic by viewModel.flashcardTopic.collectAsStateWithLifecycle()
     var permissionDenied by remember { mutableStateOf(false) }
 
     // Android 13+ needs the notification permission before the first reminder can show.
@@ -66,6 +69,10 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
         onGoalChange = viewModel::setDailyGoal,
         themeMode = themeMode,
         onThemeChange = viewModel::setThemeMode,
+        level = level, category = category, topic = topic,
+        onLevelChange = viewModel::setFlashcardLevel,
+        onCategoryChange = viewModel::setFlashcardCategory,
+        onTopicChange = viewModel::setFlashcardTopic,
         onReminderToggle = { enabled ->
             if (enabled && Build.VERSION.SDK_INT >= 33) {
                 permission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -91,6 +98,12 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     themeMode: ThemeMode = ThemeMode.System,
     onThemeChange: (ThemeMode) -> Unit = {},
+    level: String? = null,
+    category: String? = null,
+    topic: String? = null,
+    onLevelChange: (String?) -> Unit = {},
+    onCategoryChange: (String?) -> Unit = {},
+    onTopicChange: (String?) -> Unit = {},
 ) {
     val context = LocalContext.current
     Scaffold(
@@ -127,6 +140,19 @@ fun SettingsScreen(
                     DAILY_GOAL_OPTIONS.forEach { option ->
                         TactileChip(stringResource(CoreR.string.daily_goal_option, option), goal == option, { onGoalChange(option) })
                     }
+                }
+            }
+            LexiconCard(Modifier.fillMaxWidth()) {
+                Text(stringResource(CoreR.string.new_words_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(
+                    stringResource(CoreR.string.new_words_setting_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    LevelFilter(level, onLevelChange)
+                    CategoryFilter(category, onCategoryChange)
+                    TopicFilter(topic, onTopicChange)
                 }
             }
             LexiconCard(Modifier.fillMaxWidth()) {

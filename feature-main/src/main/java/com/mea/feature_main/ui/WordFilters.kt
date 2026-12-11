@@ -1,0 +1,104 @@
+package com.mea.feature_main.ui
+
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.mea.core_data.R as CoreR
+import com.mea.core_data.settings.FLASHCARD_CATEGORIES
+import com.mea.core_data.settings.FLASHCARD_LEVELS
+import com.mea.core_data.settings.FLASHCARD_TOPICS
+import com.mea.core_ui.components.TactileChip
+import com.mea.core_ui.theme.Spacing
+
+// Pickers for which new words "Learn today" offers; they live in Settings, not on the home screen.
+
+/** Limits the "Learn today" words to one CEFR level (or all). */
+@Composable
+internal fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.level_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
+            FLASHCARD_LEVELS.forEach { level ->
+                TactileChip(level, selected == level, { onChange(level) })
+            }
+        }
+    }
+}
+
+/** Limits the "Learn today" words to one word type (noun, verb, ...). */
+@Composable
+internal fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.category_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
+            FLASHCARD_CATEGORIES.forEach { category ->
+                TactileChip(stringResource(categoryLabel(category)), selected == category, { onChange(category) })
+            }
+        }
+    }
+}
+
+/** Limits the "Learn today" words to a theme (food, travel, work, ...). */
+@Composable
+internal fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
+    Column {
+        Text(
+            stringResource(CoreR.string.topic_filter_title),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Row(
+            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
+            FLASHCARD_TOPICS.forEach { topic ->
+                TactileChip(stringResource(topicLabel(topic)), selected == topic, { onChange(topic) })
+            }
+        }
+    }
+}
+
+internal fun topicLabel(topic: String): Int = when (topic) {
+    "food" -> CoreR.string.topic_food
+    "travel" -> CoreR.string.topic_travel
+    "home" -> CoreR.string.topic_home
+    "family" -> CoreR.string.topic_family
+    "work" -> CoreR.string.topic_work
+    "health" -> CoreR.string.topic_health
+    "school" -> CoreR.string.topic_school
+    "nature" -> CoreR.string.topic_nature
+    "shopping" -> CoreR.string.topic_shopping
+    "tech" -> CoreR.string.topic_tech
+    "sports" -> CoreR.string.topic_sports
+    else -> CoreR.string.topic_feelings
+}
+
+internal fun categoryLabel(category: String): Int = when (category) {
+    "noun" -> CoreR.string.category_noun
+    "verb" -> CoreR.string.category_verb
+    "adjective" -> CoreR.string.category_adjective
+    else -> CoreR.string.category_adverb
+}
+
