@@ -16,7 +16,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.compositeOver
@@ -57,9 +60,13 @@ fun AnswerOption(
         label = "answerBorder",
     )
     val alpha = if (state == AnswerState.Dimmed) 0.5f else 1f
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state) {
+        if (state == AnswerState.Wrong) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
 
     TactileBox(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().shakeWhen(state == AnswerState.Wrong).popWhen(state == AnswerState.Correct),
         shape = MaterialTheme.shapes.medium,
         container = container,
         edgeColor = line,

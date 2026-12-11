@@ -49,6 +49,8 @@ data class MatchUiState(
     val matched: Set<String> = emptySet(),
     /** Keys of the two tiles of a wrong guess, shown red for a moment. */
     val wrong: Set<String> = emptySet(),
+    /** Right pairs in a row without a wrong tap. */
+    val combo: Int = 0,
     val isSubmitting: Boolean = false,
     val result: MatchResult? = null,
 ) {
@@ -120,7 +122,7 @@ class MatchViewModel @Inject constructor(
 
             current.wordId == tile.wordId -> {
                 val matched = state.matched + tile.wordId
-                _uiState.update { it.copy(matched = matched, selected = null) }
+                _uiState.update { it.copy(matched = matched, selected = null, combo = it.combo + 1) }
                 if (matched.size == state.pairs) finish()
             }
 
@@ -128,7 +130,7 @@ class MatchViewModel @Inject constructor(
                 // Both words involved are marked as missed.
                 mistakes[current.wordId] = (mistakes[current.wordId] ?: 0) + 1
                 mistakes[tile.wordId] = (mistakes[tile.wordId] ?: 0) + 1
-                _uiState.update { it.copy(wrong = setOf(current.key, tile.key), selected = null) }
+                _uiState.update { it.copy(wrong = setOf(current.key, tile.key), selected = null, combo = 0) }
                 viewModelScope.launch {
                     delay(WRONG_FLASH_MS)
                     _uiState.update { it.copy(wrong = emptySet()) }

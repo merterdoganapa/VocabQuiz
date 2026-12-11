@@ -1,6 +1,12 @@
 package com.mea.core_ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -88,4 +94,27 @@ fun ProgressRing(
         }
         content()
     }
+}
+
+/** Wiggles sideways each time [trigger] turns true: the "no" of a wrong answer. */
+fun Modifier.shakeWhen(trigger: Boolean): Modifier = composed {
+    val offset = remember { Animatable(0f) }
+    LaunchedEffect(trigger) {
+        if (trigger) {
+            for (target in listOf(-14f, 12f, -9f, 6f, 0f)) offset.animateTo(target, tween(50))
+        }
+    }
+    graphicsLayer { translationX = offset.value * density }
+}
+
+/** A short springy grow-and-settle each time [trigger] turns true: the "yes" of a right answer. */
+fun Modifier.popWhen(trigger: Boolean): Modifier = composed {
+    val scale = remember { Animatable(1f) }
+    LaunchedEffect(trigger) {
+        if (trigger) {
+            scale.animateTo(1.08f, tween(90))
+            scale.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium))
+        }
+    }
+    graphicsLayer { scaleX = scale.value; scaleY = scale.value }
 }

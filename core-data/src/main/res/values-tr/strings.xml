@@ -363,4 +363,5 @@
     <string name="match_sub_short">Çiftleri bul</string>
     <string name="review_due_short">%1$d kelime bekliyor</string>
     <string name="review_none_short">Hepsi tamam</string>
+    <string name="match_combo">Kombo ×%1$d</string>
 </resources>

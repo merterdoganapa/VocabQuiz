@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,12 +19,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
+import com.mea.core_ui.components.shakeWhen
+import com.mea.core_ui.components.popWhen
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,6 +116,13 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
             onDismiss = { confirmExit = false },
         )
     }
+    var elapsed by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            elapsed++
+        }
+    }
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {
@@ -113,43 +131,63 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
             LexiconProgressBar(
                 progress = state.matched.size.toFloat() / state.pairs,
                 modifier = Modifier.weight(1f),
-                color = MaterialTheme.colorScheme.primary,
+                color = LexiconTheme.colors.accentMatch,
                 height = 16.dp,
             )
         }
         Spacer(Modifier.height(Spacing.xs))
-        Text(
-            stringResource(CoreR.string.match_title),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Text(
-            stringResource(CoreR.string.match_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(CoreR.string.match_title),
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Text(
+                    stringResource(CoreR.string.match_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                HudChip(Icons.Rounded.Timer, "%d:%02d".format(elapsed / 60, elapsed % 60), MaterialTheme.colorScheme.onSurfaceVariant)
+                if (state.combo >= 2) {
+                    HudChip(Icons.Rounded.LocalFireDepartment, stringResource(CoreR.string.match_combo, state.combo), LexiconTheme.colors.streak)
+                }
+            }
+        }
         Spacer(Modifier.height(Spacing.md))
         Row(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+            Modifier.fillMaxWidth().weight(1f).padding(bottom = Spacing.md),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                state.english.forEach { Tile(it, state, onTap) }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                state.english.forEach { Tile(it, state, onTap, Modifier.weight(1f)) }
             }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                state.turkish.forEach { Tile(it, state, onTap) }
+            Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                state.turkish.forEach { Tile(it, state, onTap, Modifier.weight(1f)) }
             }
         }
     }
 }
 
 @Composable
-private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Unit) {
+private fun HudChip(icon: androidx.compose.ui.graphics.vector.ImageVector, text: String, tint: androidx.compose.ui.graphics.Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
+    }
+}
+
+@Composable
+private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Unit, modifier: Modifier = Modifier) {
     val lexicon = LexiconTheme.colors
     val scheme = MaterialTheme.colorScheme
     val matched = tile.wordId in state.matched
     val wrong = tile.key in state.wrong
     val selected = state.selected == tile
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(wrong) { if (wrong) haptics.performHapticFeedback(HapticFeedbackType.LongPress) }
     val (container, line) = when {
         matched -> lexicon.successContainer to lexicon.success
         wrong -> lexicon.dangerContainer to lexicon.danger
@@ -157,7 +195,7 @@ private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Uni
         else -> scheme.surface to scheme.outlineVariant
     }
     TactileBox(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().heightIn(max = 110.dp).shakeWhen(wrong).popWhen(matched),
         shape = MaterialTheme.shapes.medium,
         container = container,
         edgeColor = line,
@@ -166,12 +204,14 @@ private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Uni
         onClick = { onTap(tile) },
         enabled = !matched,
     ) {
-        Box(Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp).padding(12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 6.dp), contentAlignment = Alignment.Center) {
             Text(
                 tile.text,
-                style = if (tile.isEnglish) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                style = if (tile.isEnglish) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 19.sp),
                 color = if (matched) scheme.onSurface.copy(alpha = 0.55f) else scheme.onSurface,
                 textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
