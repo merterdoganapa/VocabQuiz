@@ -55,14 +55,25 @@ fun GlassTabBar(
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(36.dp)
 
-    // Mostly opaque so cards scrolling underneath never blend into the labels; the blur only softens what shows through.
-    val glassTint = if (dark) Color(0xFF1A1D26).copy(alpha = 0.86f) else Color.White.copy(alpha = 0.88f)
-    val rim = Brush.verticalGradient(
-        if (dark) listOf(Color.White.copy(alpha = 0.32f), Color.White.copy(alpha = 0.12f))
-        else listOf(scheme.outlineVariant, scheme.outlineVariant.copy(alpha = 0.6f)),
+    // iOS-style liquid glass: heavy blur of what scrolls behind, a light tint, a diagonal specular sheen,
+    // a thin dark outer edge (so the capsule reads on light screens) and a bright inner rim that is
+    // strongest at the top-left and bottom-right corners, like light catching a curved glass edge.
+    val tint = if (dark) Color(0xFF20242F).copy(alpha = 0.40f) else Color.White.copy(alpha = 0.42f)
+    val sheen = Brush.linearGradient(
+        0f to Color.White.copy(alpha = if (dark) 0.20f else 0.60f),
+        0.45f to Color.White.copy(alpha = 0.04f),
+        0.55f to Color.White.copy(alpha = 0.04f),
+        1f to Color.White.copy(alpha = if (dark) 0.14f else 0.38f),
     )
+    val rim = Brush.linearGradient(
+        0f to Color.White.copy(alpha = if (dark) 0.75f else 1f),
+        0.3f to Color.White.copy(alpha = if (dark) 0.12f else 0.30f),
+        0.7f to Color.White.copy(alpha = if (dark) 0.12f else 0.30f),
+        1f to Color.White.copy(alpha = if (dark) 0.55f else 0.95f),
+    )
+    val outerEdge = if (dark) Color.Black.copy(alpha = 0.45f) else Color(0xFF1B2140).copy(alpha = 0.13f)
 
     Box(
         modifier
@@ -73,25 +84,25 @@ fun GlassTabBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(68.dp)
-                .shadow(elevation = 24.dp, shape = shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .height(70.dp)
+                .shadow(
+                    elevation = 20.dp, shape = shape,
+                    ambientColor = Color.Black.copy(alpha = 0.22f), spotColor = Color.Black.copy(alpha = 0.30f),
+                )
                 .clip(shape)
                 .hazeChild(
                     state = hazeState,
                     style = HazeStyle(
                         backgroundColor = scheme.background,
-                        tint = HazeTint(glassTint),
-                        blurRadius = 24.dp,
-                        noiseFactor = 0.04f,
+                        tint = HazeTint(tint),
+                        blurRadius = 32.dp,
+                        noiseFactor = 0.02f,
                     ),
                 )
-                .background(
-                    Brush.verticalGradient(
-                        if (dark) listOf(Color.White.copy(alpha = 0.07f), Color.Transparent)
-                        else listOf(Color.White.copy(alpha = 0.40f), Color.White.copy(alpha = 0.06f)),
-                    ),
-                )
-                .border(BorderStroke(1.5.dp, rim), shape)
+                .background(sheen)
+                .border(BorderStroke(0.75.dp, outerEdge), shape)
+                .padding(1.dp)
+                .border(BorderStroke(1.5.dp, rim), RoundedCornerShape(35.dp))
                 .padding(horizontal = 8.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
@@ -118,21 +129,24 @@ private fun GlassTabItem(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val pill by animateColorAsState(
-        if (selected) {
-            if (dark) Color.White.copy(alpha = 0.14f) else scheme.primary.copy(alpha = 0.14f)
-        } else Color.Transparent,
+    val lens by animateColorAsState(
+        if (selected) (if (dark) Color.White.copy(alpha = 0.18f) else scheme.primary.copy(alpha = 0.16f)) else Color.Transparent,
         label = "tabPill",
     )
+    val lensRim by animateColorAsState(
+        if (selected) Color.White.copy(alpha = if (dark) 0.40f else 0.90f) else Color.Transparent,
+        label = "tabPillRim",
+    )
     val content by animateColorAsState(if (selected) scheme.primary else scheme.onSurfaceVariant, label = "tabContent")
-    val itemShape = RoundedCornerShape(24.dp)
+    val itemShape = RoundedCornerShape(26.dp)
 
     Column(
         modifier
             .padding(horizontal = 6.dp)
             .height(52.dp)
             .clip(itemShape)
-            .background(pill, itemShape)
+            .background(lens, itemShape)
+            .border(BorderStroke(1.dp, lensRim), itemShape)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
