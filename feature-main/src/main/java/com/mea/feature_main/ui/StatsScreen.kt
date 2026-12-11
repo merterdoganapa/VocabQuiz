@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.AnimatedCounter
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.LexiconLoading
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -93,7 +95,7 @@ fun StatsScreen(
                 .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().staggeredEntrance(0, "stats0"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     stringResource(CoreR.string.statistics),
                     style = MaterialTheme.typography.headlineLarge,
@@ -105,7 +107,7 @@ fun StatsScreen(
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
             }
-            SummaryGrid(stats)
+            Box(Modifier.staggeredEntrance(1, "stats1")) { SummaryGrid(stats) }
             if (stats.isEmpty) {
                 LexiconCard(Modifier.fillMaxWidth()) {
                     Text(
@@ -115,11 +117,11 @@ fun StatsScreen(
                     )
                 }
             }
-            LevelsCard(stats)
-            ActivityCard(stats, state.today)
-            DailyCard(stats.daily)
-            AccuracyCard(stats.weeklyAccuracy)
-            HardWordsCard(stats, onPracticeHard)
+            Box(Modifier.staggeredEntrance(2, "stats2")) { LevelsCard(stats) }
+            Box(Modifier.staggeredEntrance(3, "stats3")) { ActivityCard(stats, state.today) }
+            Box(Modifier.staggeredEntrance(4, "stats4")) { DailyCard(stats.daily) }
+            Box(Modifier.staggeredEntrance(5, "stats5")) { AccuracyCard(stats.weeklyAccuracy) }
+            Box(Modifier.staggeredEntrance(6, "stats6")) { HardWordsCard(stats, onPracticeHard) }
             Spacer(Modifier.height(Spacing.md))
         }
     }
@@ -128,14 +130,15 @@ fun StatsScreen(
 @Composable
 private fun SummaryGrid(stats: Stats) {
     val lexicon = LexiconTheme.colors
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile(Icons.Rounded.MenuBook, MaterialTheme.colorScheme.primary, stringResource(CoreR.string.stats_learned), stats.learnedCount.toString(), Modifier.weight(1f).fillMaxHeight())
-            StatTile(Icons.Rounded.Verified, lexicon.success, stringResource(CoreR.string.stats_quiz_mastered), stats.quizMasteredCount.toString(), Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.MenuBook, MaterialTheme.colorScheme.primary, stringResource(CoreR.string.stats_learned), stats.learnedCount, { it.toString() }, Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.Verified, lexicon.success, stringResource(CoreR.string.stats_quiz_mastered), stats.quizMasteredCount, { it.toString() }, Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile(Icons.Rounded.LocalFireDepartment, lexicon.streak, stringResource(CoreR.string.stats_streak), pluralStringResource(CoreR.plurals.days_count, stats.streak, stats.streak), Modifier.weight(1f).fillMaxHeight())
-            StatTile(Icons.Rounded.EmojiEvents, lexicon.streak, stringResource(CoreR.string.stats_longest_streak), pluralStringResource(CoreR.plurals.days_count, stats.longestStreak, stats.longestStreak), Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.LocalFireDepartment, lexicon.streak, stringResource(CoreR.string.stats_streak), stats.streak, { ctx.resources.getQuantityString(CoreR.plurals.days_count, it, it) }, Modifier.weight(1f).fillMaxHeight())
+            StatTile(Icons.Rounded.EmojiEvents, lexicon.streak, stringResource(CoreR.string.stats_longest_streak), stats.longestStreak, { ctx.resources.getQuantityString(CoreR.plurals.days_count, it, it) }, Modifier.weight(1f).fillMaxHeight())
         }
         LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
@@ -163,11 +166,11 @@ private fun formatDuration(totalSec: Int): String {
 }
 
 @Composable
-private fun StatTile(icon: ImageVector, tint: Color, label: String, value: String, modifier: Modifier = Modifier) {
+private fun StatTile(icon: ImageVector, tint: Color, label: String, value: Int, format: (Int) -> String, modifier: Modifier = Modifier) {
     LexiconCard(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
-            Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            AnimatedCounter(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, format = format)
         }
         Spacer(Modifier.height(Spacing.xs))
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

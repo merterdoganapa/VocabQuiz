@@ -1,5 +1,11 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.remember
+import com.mea.core_ui.components.staggeredEntrance
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -91,6 +97,7 @@ fun ProfileScreen(
         Spacer(Modifier.height(Spacing.xl))
 
         ProfileAction(
+            modifier = Modifier.staggeredEntrance(1, "profile0"),
             icon = Icons.Rounded.MenuBook,
             title = stringResource(CoreR.string.my_words),
             subtitle = stringResource(CoreR.string.your_saved_vocabulary_list),
@@ -98,6 +105,7 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(Spacing.sm))
         ProfileAction(
+            modifier = Modifier.staggeredEntrance(2, "profile1"),
             icon = Icons.Rounded.EmojiEvents,
             title = stringResource(CoreR.string.badges),
             subtitle = stringResource(CoreR.string.badges_your_collection),
@@ -105,6 +113,7 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(Spacing.sm))
         ProfileAction(
+            modifier = Modifier.staggeredEntrance(3, "profile2"),
             icon = Icons.Rounded.Settings,
             title = stringResource(CoreR.string.settings),
             subtitle = stringResource(CoreR.string.settings_subtitle),
@@ -112,6 +121,7 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(Spacing.sm))
         ProfileAction(
+            modifier = Modifier.staggeredEntrance(4, "profile3"),
             icon = Icons.AutoMirrored.Rounded.Logout,
             title = stringResource(CoreR.string.logout),
             subtitle = stringResource(CoreR.string.sign_out_of_your_account),
@@ -124,28 +134,46 @@ fun ProfileScreen(
 
 @Composable
 private fun Avatar(url: String?) {
+    val scale = remember { androidx.compose.animation.core.Animatable(0.6f) }
+    LaunchedEffect(Unit) {
+        scale.animateTo(1f, androidx.compose.animation.core.spring(androidx.compose.animation.core.Spring.DampingRatioMediumBouncy, androidx.compose.animation.core.Spring.StiffnessLow))
+    }
+    val spin by androidx.compose.animation.core.rememberInfiniteTransition(label = "avatarRing").animateFloat(
+        0f, 360f,
+        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
+        label = "avatarSpin",
+    )
+    val primary = MaterialTheme.colorScheme.primary
+    val ring = listOf(primary, LexiconTheme.colors.accentQuiz, LexiconTheme.colors.accentMatch, primary)
     Box(
         Modifier
-            .size(112.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .border(4.dp, MaterialTheme.colorScheme.primary, CircleShape),
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = scale.value.coerceIn(0f, 1f) }
+            .size(124.dp)
+            .drawBehind {
+                rotate(spin) {
+                    drawCircle(androidx.compose.ui.graphics.Brush.sweepGradient(ring), style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
+                }
+            },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Rounded.Person, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        if (!url.isNullOrBlank()) {
-            AsyncImage(
-                model = url,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
+        Box(
+            Modifier
+                .size(112.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Rounded.Person, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            if (!url.isNullOrBlank()) {
+                AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
         }
     }
 }
 
 @Composable
 private fun ProfileAction(
+    modifier: Modifier = Modifier,
     icon: ImageVector,
     title: String,
     subtitle: String,
@@ -153,7 +181,7 @@ private fun ProfileAction(
     iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
     danger: Boolean = false,
 ) {
-    LexiconCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
+    LexiconCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Box(
                 Modifier.size(44.dp).background(

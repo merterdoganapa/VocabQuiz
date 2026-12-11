@@ -1,6 +1,12 @@
 package com.mea.core_ui.components
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -24,7 +30,10 @@ fun LexiconProgressBar(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     height: androidx.compose.ui.unit.Dp = 12.dp,
 ) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), label = "progress")
+    // Starts empty and grows to the value, so bars fill in when a screen appears and glide on every later change.
+    var target by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(progress) { target = progress.coerceIn(0f, 1f) }
+    val animated by animateFloatAsState(target, tween(800, easing = FastOutSlowInEasing), label = "progress")
     val shape = RoundedCornerShape(50)
     Box(
         modifier

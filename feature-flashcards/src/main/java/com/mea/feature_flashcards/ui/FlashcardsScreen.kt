@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -299,8 +300,11 @@ private fun FlashcardFace(
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 14f * density
+                // The card shrinks a little mid-flip, like lifting off the table.
+                val squash = 1f - 0.07f * kotlin.math.sin(Math.toRadians(rotation.toDouble())).toFloat()
+                scaleX = squash; scaleY = squash
             }
-            .tactile(MaterialTheme.shapes.extraLarge, MaterialTheme.colorScheme.surface, line, borderColor = line, borderWidth = 2.dp)
+            .tactile(MaterialTheme.shapes.extraLarge, tint.compositeOver(MaterialTheme.colorScheme.surface), line, borderColor = line, borderWidth = 2.dp)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
     ) {
         // Counter-rotate the back so its text is not mirrored.
