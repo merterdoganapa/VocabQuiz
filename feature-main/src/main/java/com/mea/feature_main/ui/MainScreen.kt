@@ -1,5 +1,11 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -134,6 +140,17 @@ private fun MainTabs(
             navController,
             startDestination = TAB_HOME,
             modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState),
+            // Moving between tabs slides in the direction of the tab order; pushing a sub-page slides in from the right.
+            enterTransition = {
+                val dir = tabDirection(initialState.destination.route, targetState.destination.route)
+                slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 6 * dir } + fadeIn(tween(280))
+            },
+            exitTransition = {
+                val dir = tabDirection(initialState.destination.route, targetState.destination.route)
+                slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 8 * dir } + fadeOut(tween(160))
+            },
+            popEnterTransition = { slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 6 } + fadeIn(tween(280)) },
+            popExitTransition = { slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 8 } + fadeOut(tween(160)) },
         ) {
             composable(TAB_HOME) {
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell)
@@ -177,4 +194,12 @@ private fun MainTabs(
         }
       }
     }
+}
+
+/** +1 when the destination is to the right of the origin in the tab order (or a sub-page), -1 when to the left. */
+private fun tabDirection(from: String?, to: String?): Int {
+    val order = listOf(TAB_HOME, TAB_STATS, TAB_PROFILE)
+    val a = order.indexOf(from)
+    val b = order.indexOf(to)
+    return if (a >= 0 && b >= 0 && b < a) -1 else 1
 }

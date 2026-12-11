@@ -66,7 +66,7 @@ fun AnswerOption(
     }
 
     TactileBox(
-        modifier = modifier.fillMaxWidth().shakeWhen(state == AnswerState.Wrong).popWhen(state == AnswerState.Correct),
+        modifier = modifier.fillMaxWidth().shakeWhen(state == AnswerState.Wrong).popWhen(state == AnswerState.Correct).sparkleWhen(state == AnswerState.Correct, lexicon.success),
         shape = MaterialTheme.shapes.medium,
         container = container,
         edgeColor = line,

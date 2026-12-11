@@ -234,3 +234,33 @@ fun AnimatedCounter(
     val shown by animateIntAsState(value, tween(900, easing = FastOutSlowInEasing), label = "counter")
     androidx.compose.material3.Text(format(shown), modifier, style = style, color = color)
 }
+
+
+/**
+ * A short burst of sparks and an expanding ring around the element when [active] turns true.
+ * Drawn over the content without clipping, so it spills past the edges.
+ */
+fun Modifier.sparkleWhen(active: Boolean, color: Color, particles: Int = 14): Modifier = composed {
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(active) {
+        if (active) {
+            progress.snapTo(0f)
+            progress.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+        }
+    }
+    drawWithContent {
+        drawContent()
+        val p = progress.value
+        if (p < 1f) {
+            val center = Offset(size.width * 0.92f, size.height / 2f)
+            val fade = (1f - p * p).coerceIn(0f, 1f)
+            drawCircle(color.copy(alpha = 0.7f * fade), radius = 14.dp.toPx() + 90.dp.toPx() * p, center = center, style = Stroke(3.dp.toPx() * fade))
+            for (i in 0 until particles) {
+                val angle = (i * 360f / particles + (i % 3) * 9f) * (Math.PI / 180.0)
+                val dist = (26.dp.toPx() + (46 + (i % 4) * 14).dp.toPx() * p)
+                val pos = Offset(center.x + (Math.cos(angle) * dist).toFloat(), center.y + (Math.sin(angle) * dist).toFloat())
+                drawCircle(color.copy(alpha = fade), radius = (4f + (i % 3) * 1.5f).dp.toPx() * (1f - p * 0.5f), center = pos)
+            }
+        }
+    }
+}

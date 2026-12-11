@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import androidx.compose.foundation.border
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
@@ -315,6 +316,21 @@ private fun FlashcardFace(
                 .padding(Spacing.lg),
         ) {
             if (showBack) CardBack(card) else CardFront(card)
+        }
+        // A stamp fades in while dragging: green on the right ("I know"), red on the left.
+        if (hintAlpha > 0.05f) {
+            val know = dragRatio >= 0f
+            Text(
+                stringResource(if (know) CoreR.string.i_know else CoreR.string.i_dont_know).uppercase(),
+                style = MaterialTheme.typography.titleLarge,
+                color = hintColor,
+                modifier = Modifier
+                    .align(if (know) Alignment.TopStart else Alignment.TopEnd)
+                    .padding(Spacing.lg)
+                    .graphicsLayer { rotationZ = if (know) -12f else 12f; alpha = hintAlpha }
+                    .border(3.dp, hintColor, MaterialTheme.shapes.small)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            )
         }
     }
 }
