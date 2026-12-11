@@ -355,4 +355,12 @@
     <string name="badge_group_quests">Görevler</string>
     <string name="new_words_setting">Yeni kelimeler</string>
     <string name="new_words_setting_hint">\"Bugün Öğren\"de hangi kelimelerin geleceğini seç: seviye, kelime türü ve konu.</string>
+    <string name="plan_title">Bugünün planı</string>
+    <string name="plan_continue">Öğrenmeye devam et</string>
+    <string name="plan_goal_progress">%1$d / %2$d kelime</string>
+    <string name="plan_quests">Görevler %1$d/%2$d</string>
+    <string name="practice_title">Pratik</string>
+    <string name="match_sub_short">Çiftleri bul</string>
+    <string name="review_due_short">%1$d kelime bekliyor</string>
+    <string name="review_none_short">Hepsi tamam</string>
 </resources>

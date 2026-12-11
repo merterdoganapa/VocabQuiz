@@ -18,6 +18,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -71,7 +73,13 @@ fun TactileBox(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val lip by animateDpAsState(if (pressed && enabled) edge / 2 else edge, label = "tactileEdge")
-    val click = if (onClick != null) Modifier.clickable(source, null, enabled = enabled, role = role, onClick = onClick) else Modifier
+    val haptics = LocalHapticFeedback.current
+    val click = if (onClick != null) {
+        Modifier.clickable(source, null, enabled = enabled, role = role) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        }
+    } else Modifier
     Box(
         modifier
             .tactile(shape, container, edgeColor, lip, borderColor, borderWidth)

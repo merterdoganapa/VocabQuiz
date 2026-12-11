@@ -21,7 +21,6 @@ import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -114,9 +113,7 @@ fun HomeScreen(
         QuizModeDialog(onPick = { chooseQuiz = false; onQuizClick(it) }, onDismiss = { chooseQuiz = false })
     }
     when {
-        state.isLoading -> Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(color = MaterialTheme.colorScheme.secondary)
-        }
+        state.isLoading -> HomeSkeleton(modifier)
 
         state.hasError -> MessageState(
             message = stringResource(CoreR.string.error_generic),
@@ -131,6 +128,28 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) }
+            item {
+                PlanHero(
+                    studied = state.todayStudied,
+                    goal = state.dailyGoal,
+                    xp = state.xp,
+                    freezes = state.freezes,
+                    quests = state.quests,
+                    subtitle = learnSubtitle(state),
+                    onContinue = onLearnClick,
+                )
+            }
+            item {
+                PracticeGrid(
+                    learnSubtitle = learnSubtitle(state),
+                    quizSubtitle = stringResource(CoreR.string.start_quiz_sub, 10),
+                    reviewDue = state.reviewDue,
+                    onLearn = onLearnClick,
+                    onQuiz = { chooseQuiz = true },
+                    onMatch = onMatchClick,
+                    onReview = onReviewClick,
+                )
+            }
             state.activity?.let { activity ->
                 item {
                     val today = remember { java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1 }
@@ -146,43 +165,7 @@ fun HomeScreen(
                     )
                 }
             }
-            if (state.xp > 0 || state.freezes > 0) item { LevelCard(state.xp, state.freezes) }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    ActionCard(
-                        text = stringResource(CoreR.string.learn_today),
-                        subtitle = learnSubtitle(state),
-                        icon = Icons.Rounded.School,
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary,
-                        onClick = onLearnClick,
-                        modifier = Modifier.weight(1f),
-                    )
-                    ActionCard(
-                        text = stringResource(CoreR.string.start_quiz),
-                        subtitle = stringResource(CoreR.string.start_quiz_sub, 10),
-                        icon = Icons.Rounded.Quiz,
-                        containerColor = LexiconTheme.colors.navy,
-                        contentColor = Color.White,
-                        onClick = { chooseQuiz = true },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            item {
-                ActionCard(
-                    text = stringResource(CoreR.string.match_title),
-                    subtitle = stringResource(CoreR.string.match_sub),
-                    icon = Icons.Rounded.SwapHoriz,
-                    containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = MaterialTheme.colorScheme.onSecondary,
-                    onClick = onMatchClick,
-                    modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 0.dp),
-                )
-            }
-            item { DailyGoalCard(state.todayStudied, state.dailyGoal) }
             if (state.quests.isNotEmpty()) item { QuestsCard(state.quests) }
-            item { ReviewCard(state.reviewDue, onReviewClick) }
             state.nextBadge?.let { badge -> item { NextBadgeCard(badge) } }
             if (state.recommendedWords.isNotEmpty()) {
                 item {
@@ -245,69 +228,6 @@ private fun QuizModeDialog(onPick: (QuizMode) -> Unit, onDismiss: () -> Unit) {
         confirmButton = {},
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.cancel)) } },
     )
-}
-
-@Composable
-private fun DailyGoalCard(studied: Int, goal: Int) {
-    val reached = studied >= goal
-    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            LexiconChip(
-                "${studied.coerceAtMost(goal)} / $goal",
-                containerColor = if (reached) LexiconTheme.colors.successContainer else MaterialTheme.colorScheme.primaryContainer,
-                contentColor = if (reached) LexiconTheme.colors.success else MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-        Spacer(Modifier.height(Spacing.sm))
-        LexiconProgressBar(
-            if (goal > 0) studied.toFloat() / goal else 0f,
-            color = if (reached) LexiconTheme.colors.success else MaterialTheme.colorScheme.primary,
-            height = 14.dp,
-        )
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            stringResource(
-                if (reached) CoreR.string.daily_goal_reached else CoreR.string.daily_goal_progress,
-                *(if (reached) emptyArray() else arrayOf<Any>(studied, goal)),
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-/** Level, XP progress and streak freezes in stock. */
-@Composable
-private fun LevelCard(xp: Int, freezes: Int) {
-    val level = XpLevel.forXp(xp)
-    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Icon(Icons.Rounded.MilitaryTech, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
-                Text(
-                    stringResource(CoreR.string.level_label, level.level),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            Text(
-                stringResource(CoreR.string.level_xp_progress, level.xpIntoLevel, level.xpForNext),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(Modifier.height(Spacing.sm))
-        LexiconProgressBar(level.ratio, color = MaterialTheme.colorScheme.primary, height = 14.dp)
-        if (freezes > 0) {
-            Spacer(Modifier.height(Spacing.sm))
-            LexiconChip(
-                stringResource(CoreR.string.streak_freezes, freezes),
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-        }
-    }
 }
 
 /** The day's three quests; each finished one pays bonus XP at the end of the session that completes it. */
@@ -387,60 +307,6 @@ private fun NextBadgeCard(badge: BadgeStatus) {
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-        }
-    }
-}
-
-/** Spaced-repetition entry point; tapping is only possible when something is due. */
-@Composable
-private fun ReviewCard(due: Int, onClick: () -> Unit) {
-    LexiconCard(Modifier.fillMaxWidth(), onClick = if (due > 0) onClick else null) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Icon(Icons.Rounded.Replay, null, tint = MaterialTheme.colorScheme.secondary, modifier = Modifier.size(28.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(CoreR.string.review), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    if (due > 0) stringResource(CoreR.string.review_due, due) else stringResource(CoreR.string.review_nothing_due),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActionCard(
-    text: String,
-    subtitle: String,
-    icon: ImageVector,
-    containerColor: Color,
-    contentColor: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    TactileBox(
-        modifier = modifier.defaultMinSize(minHeight = 132.dp),
-        shape = MaterialTheme.shapes.large,
-        container = containerColor,
-        edgeColor = containerColor.edge(0.4f),
-        borderColor = null,
-        onClick = onClick,
-    ) {
-        Column(
-            Modifier.fillMaxWidth().defaultMinSize(minHeight = 128.dp).padding(20.dp),
-            verticalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Box(
-                Modifier.size(44.dp).background(contentColor.copy(alpha = 0.15f), MaterialTheme.shapes.medium),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(26.dp))
-            }
-            Column {
-                Text(text, style = MaterialTheme.typography.titleLarge, color = contentColor)
-                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = contentColor.copy(alpha = 0.9f))
             }
         }
     }

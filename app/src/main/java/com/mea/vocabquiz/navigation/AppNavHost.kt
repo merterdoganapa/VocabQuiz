@@ -1,5 +1,10 @@
 package com.mea.vocabquiz.navigation
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
@@ -31,6 +36,10 @@ fun AppNavHost(
         navController = navController,
         startDestination = if (startWithLogout) loginRoute(isLogout = true) else SPLASH_ROUTE,
         modifier = modifier,
+        enterTransition = { slideInHorizontally(tween(320)) { it / 6 } + fadeIn(tween(320)) },
+        exitTransition = { slideOutHorizontally(tween(320)) { -it / 10 } + fadeOut(tween(200)) },
+        popEnterTransition = { slideInHorizontally(tween(320)) { -it / 10 } + fadeIn(tween(320)) },
+        popExitTransition = { slideOutHorizontally(tween(320)) { it / 6 } + fadeOut(tween(200)) },
     ) {
         splashScreen(
             onFinished = {

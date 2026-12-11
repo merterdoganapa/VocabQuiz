@@ -16,6 +16,11 @@ data class LexiconColors(
     val streak: Color,
     val streakContainer: Color,
     val navy: Color,
+    /** One identity colour per activity so the home screen reads at a glance. */
+    val accentLearn: Color,
+    val accentQuiz: Color,
+    val accentMatch: Color,
+    val accentReview: Color,
     val cardTints: List<Color>,
 )
 
@@ -29,6 +34,10 @@ internal val LightLexiconColors = LexiconColors(
     streak = Amber,
     streakContainer = AmberContainer,
     navy = Graphite,
+    accentLearn = Color(0xFF4F46E5),
+    accentQuiz = Color(0xFFE0457B),
+    accentMatch = Color(0xFF0E9F8E),
+    accentReview = Color(0xFFEA7A12),
     cardTints = CardTintsLight,
 )
 
@@ -42,6 +51,10 @@ internal val DarkLexiconColors = LexiconColors(
     streak = AmberDark,
     streakContainer = AmberContainerDark,
     navy = Color(0xFF283056),
+    accentLearn = Color(0xFF6C63F0),
+    accentQuiz = Color(0xFFD2406F),
+    accentMatch = Color(0xFF14B8A6),
+    accentReview = Color(0xFFE08A2E),
     cardTints = CardTintsDark,
 )
 
