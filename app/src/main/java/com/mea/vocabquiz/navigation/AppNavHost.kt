@@ -1,5 +1,6 @@
 package com.mea.vocabquiz.navigation
 
+import com.mea.core_ui.components.Motion
 import com.mea.feature_auth.ui.LOGIN_ROUTE
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -46,14 +47,21 @@ fun AppNavHost(
         startDestination = if (startWithLogout) loginRoute(isLogout = true) else SPLASH_ROUTE,
         modifier = modifier,
         enterTransition = {
-            if (isActivity(targetState.destination.route)) slideInVertically(tween(380)) { it / 5 } + scaleIn(tween(380), initialScale = 0.92f) + fadeIn(tween(300))
-            else slideInHorizontally(tween(320)) { it / 6 } + fadeIn(tween(320))
+            if (isActivity(targetState.destination.route)) {
+                slideInVertically(tween(460, easing = Motion.Arrive)) { it / 4 } + scaleIn(tween(460, easing = Motion.Arrive), initialScale = 0.9f) + fadeIn(tween(220))
+            } else {
+                slideInHorizontally(tween(420, easing = Motion.Arrive)) { it / 5 } + fadeIn(tween(260, delayMillis = 60))
+            }
         },
-        exitTransition = { slideOutHorizontally(tween(320)) { -it / 10 } + fadeOut(tween(200)) },
-        popEnterTransition = { slideInHorizontally(tween(320)) { -it / 10 } + fadeIn(tween(320)) },
+        // The screen underneath steps back a little instead of just sliding off.
+        exitTransition = { scaleOut(tween(300, easing = Motion.Leave), targetScale = 0.95f) + fadeOut(tween(200)) },
+        popEnterTransition = { scaleIn(tween(420, easing = Motion.Arrive), initialScale = 0.95f) + fadeIn(tween(300)) },
         popExitTransition = {
-            if (isActivity(initialState.destination.route)) slideOutVertically(tween(300)) { it / 5 } + scaleOut(tween(300), targetScale = 0.92f) + fadeOut(tween(240))
-            else slideOutHorizontally(tween(320)) { it / 6 } + fadeOut(tween(200))
+            if (isActivity(initialState.destination.route)) {
+                slideOutVertically(tween(300, easing = Motion.Leave)) { it / 4 } + scaleOut(tween(300), targetScale = 0.92f) + fadeOut(tween(260, delayMillis = 40))
+            } else {
+                slideOutHorizontally(tween(300, easing = Motion.Leave)) { it / 5 } + fadeOut(tween(220))
+            }
         },
     ) {
         splashScreen(

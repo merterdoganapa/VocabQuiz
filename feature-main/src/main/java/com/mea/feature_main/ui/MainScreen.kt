@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.Motion
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -15,7 +16,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -158,14 +158,14 @@ private fun MainTabs(
             // Moving between tabs slides in the direction of the tab order; pushing a sub-page slides in from the right.
             enterTransition = {
                 val dir = tabDirection(initialState.destination.route, targetState.destination.route)
-                slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { it / 6 * dir } + fadeIn(tween(280))
+                slideInHorizontally(tween(420, easing = Motion.Arrive)) { it / 5 * dir } + fadeIn(tween(240, delayMillis = 70))
             },
             exitTransition = {
                 val dir = tabDirection(initialState.destination.route, targetState.destination.route)
-                slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { -it / 8 * dir } + fadeOut(tween(160))
+                slideOutHorizontally(tween(220, easing = Motion.Leave)) { -it / 10 * dir } + fadeOut(tween(110))
             },
-            popEnterTransition = { slideInHorizontally(tween(320, easing = FastOutSlowInEasing)) { -it / 6 } + fadeIn(tween(280)) },
-            popExitTransition = { slideOutHorizontally(tween(240, easing = FastOutSlowInEasing)) { it / 8 } + fadeOut(tween(160)) },
+            popEnterTransition = { slideInHorizontally(tween(420, easing = Motion.Arrive)) { -it / 6 } + fadeIn(tween(240, delayMillis = 70)) },
+            popExitTransition = { slideOutHorizontally(tween(260, easing = Motion.Leave)) { it / 6 } + fadeOut(tween(160)) },
         ) {
             composable(TAB_HOME) {
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell)

@@ -199,13 +199,15 @@ fun Modifier.staggeredEntrance(index: Int, key: Any = Unit): Modifier = composed
     LaunchedEffect(Unit) {
         if (!played) {
             delay((index * 55L).coerceAtMost(420L))
-            progress.animateTo(1f, tween(420, easing = FastOutSlowInEasing))
+            progress.animateTo(1f, tween(560, easing = Motion.Arrive))
             played = true
         }
     }
     graphicsLayer {
         alpha = progress.value
-        translationY = (1f - progress.value) * 28.dp.toPx()
+        translationY = (1f - progress.value) * 36.dp.toPx()
+        scaleX = 0.94f + 0.06f * progress.value
+        scaleY = scaleX
     }
 }
 

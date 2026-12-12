@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Pets
 import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
 import com.mea.core_ui.components.MascotPicker
@@ -201,9 +202,9 @@ fun SettingsScreen(
                 }
             }
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(3, "settings3")) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionTitle(Icons.Rounded.Notifications, LexiconTheme.colors.streak, stringResource(CoreR.string.reminder_setting))
+                Row(Modifier.padding(top = Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(CoreR.string.reminder_setting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                         Text(
                             stringResource(CoreR.string.reminder_setting_hint),
                             style = MaterialTheme.typography.bodyMedium,

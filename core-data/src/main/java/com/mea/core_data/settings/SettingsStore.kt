@@ -17,7 +17,7 @@ import javax.inject.Singleton
 data class Reminder(val enabled: Boolean = false, val hour: Int = 20, val minute: Int = 0)
 
 const val DEFAULT_DAILY_GOAL = 10
-const val DEFAULT_MASCOT = "bird"
+const val DEFAULT_MASCOT = "fox"
 const val DEFAULT_MASCOT_NAME = "Lexi"
 const val MASCOT_NAME_MAX = 12
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)

@@ -1,5 +1,14 @@
 package com.mea.feature_main.ui
 
+import kotlin.math.abs
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -75,6 +84,11 @@ fun GlassTabBar(
     )
     val outerEdge = if (dark) Color.Black.copy(alpha = 0.45f) else Color(0xFF1B2140).copy(alpha = 0.13f)
 
+    val index = tabs.indexOfFirst { it.route == selectedRoute }.coerceAtLeast(0)
+    val position by animateFloatAsState(index.toFloat(), spring(dampingRatio = 0.72f, stiffness = 320f), label = "tabPosition")
+    val pill = if (dark) Color.White.copy(alpha = 0.18f) else scheme.primary.copy(alpha = 0.16f)
+    val pillRim = Color.White.copy(alpha = if (dark) 0.40f else 0.90f)
+
     Box(
         modifier
             .fillMaxWidth()
@@ -103,7 +117,18 @@ fun GlassTabBar(
                 .border(BorderStroke(0.75.dp, outerEdge), shape)
                 .padding(1.dp)
                 .border(BorderStroke(1.5.dp, rim), RoundedCornerShape(35.dp))
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .padding(horizontal = 8.dp, vertical = 8.dp)
+                .drawBehind {
+                    val slot = size.width / tabs.size
+                    val gap = 6.dp.toPx()
+                    // The farther it still has to go, the more it stretches.
+                    val stretch = abs(index - position).coerceAtMost(1f) * slot * 0.3f
+                    val topLeft = Offset(position * slot + gap - stretch / 2, 0f)
+                    val area = Size(slot - gap * 2 + stretch, size.height)
+                    val corner = CornerRadius(26.dp.toPx())
+                    drawRoundRect(pill, topLeft, area, corner)
+                    drawRoundRect(pillRim, topLeft, area, corner, style = Stroke(1.dp.toPx()))
+                },
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -129,14 +154,6 @@ private fun GlassTabItem(
     modifier: Modifier = Modifier,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val lens by animateColorAsState(
-        if (selected) (if (dark) Color.White.copy(alpha = 0.18f) else scheme.primary.copy(alpha = 0.16f)) else Color.Transparent,
-        label = "tabPill",
-    )
-    val lensRim by animateColorAsState(
-        if (selected) Color.White.copy(alpha = if (dark) 0.40f else 0.90f) else Color.Transparent,
-        label = "tabPillRim",
-    )
     val content by animateColorAsState(if (selected) scheme.primary else scheme.onSurfaceVariant, label = "tabContent")
     val itemShape = RoundedCornerShape(26.dp)
 
@@ -145,13 +162,19 @@ private fun GlassTabItem(
             .padding(horizontal = 6.dp)
             .height(52.dp)
             .clip(itemShape)
-            .background(lens, itemShape)
-            .border(BorderStroke(1.dp, lensRim), itemShape)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(tab.icon, contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
+        val lift by animateFloatAsState(if (selected) 1f else 0f, spring(dampingRatio = 0.45f, stiffness = 380f), label = "tabIcon")
+        Icon(
+            tab.icon, contentDescription = null, tint = content,
+            modifier = Modifier.size(24.dp).graphicsLayer {
+                scaleX = 1f + 0.18f * lift
+                scaleY = scaleX
+                translationY = -1.5.dp.toPx() * lift
+            },
+        )
         Text(tab.label, style = MaterialTheme.typography.labelSmall, color = content)
     }
 }

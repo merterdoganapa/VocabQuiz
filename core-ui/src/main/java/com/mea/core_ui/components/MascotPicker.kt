@@ -1,5 +1,17 @@
 package com.mea.core_ui.components
 
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,7 +42,7 @@ import com.mea.core_data.R as CoreR
 import com.mea.core_data.settings.MASCOT_NAME_MAX
 import com.mea.core_ui.theme.Spacing
 
-/** Choosing the companion and naming it: a 3x2 grid of creatures above a name field. */
+/** Choosing the companion and naming it: a 3x3 grid of creatures above a name field. */
 @Composable
 fun MascotPicker(
     selected: MascotKind,
@@ -60,8 +72,21 @@ fun MascotPicker(
                         borderWidth = 2.dp,
                         onClick = { onSelect(kind) },
                     ) {
+                        if (on) {
+                            Icon(
+                                Icons.Rounded.CheckCircle, null, tint = scheme.primary,
+                                modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp).popOnChange(Unit),
+                            )
+                        }
                         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.xs), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Mascot(if (on) MascotMood.Happy else MascotMood.Idle, size = 68.dp, kind = kind)
+                            val halo by animateFloatAsState(if (on) 1f else 0.6f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "halo")
+                            Box(contentAlignment = Alignment.Center) {
+                                Box(
+                                    Modifier.size(70.dp).graphicsLayer { scaleX = halo; scaleY = halo }
+                                        .background(Brush.radialGradient(listOf(kind.body.copy(alpha = 0.55f), kind.body.copy(alpha = 0f))), CircleShape),
+                                )
+                                Mascot(if (on) MascotMood.Happy else MascotMood.Idle, size = 68.dp, kind = kind)
+                            }
                             Text(label, style = MaterialTheme.typography.labelMedium, color = scheme.onSurface)
                         }
                     }
@@ -89,4 +114,7 @@ private fun mascotLabel(kind: MascotKind): Int = when (kind) {
     MascotKind.Frog -> CoreR.string.mascot_kind_frog
     MascotKind.Panda -> CoreR.string.mascot_kind_panda
     MascotKind.Robot -> CoreR.string.mascot_kind_robot
+    MascotKind.Rabbit -> CoreR.string.mascot_kind_rabbit
+    MascotKind.Koala -> CoreR.string.mascot_kind_koala
+    MascotKind.Dragon -> CoreR.string.mascot_kind_dragon
 }

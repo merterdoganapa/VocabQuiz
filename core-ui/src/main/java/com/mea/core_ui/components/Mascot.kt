@@ -1,13 +1,17 @@
 package com.mea.core_ui.components
 
+import kotlin.math.pow
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.withInfiniteAnimationFrameMillis
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
@@ -45,15 +49,18 @@ enum class MascotKind(val wire: String, val body: Color, val shade: Color, val a
     Fox("fox", Color(0xFFFF8A3D), Color(0xFFE06A20), Color(0xFF2B2140)),
     Frog("frog", Color(0xFF6BCB55), Color(0xFF4FAE3B), Color(0xFF2F7D2A)),
     Panda("panda", Color(0xFFF4F4F8), Color(0xFF35324A), Color(0xFF2B2140)),
-    Robot("robot", Color(0xFF8FB4FF), Color(0xFF5C83D6), Color(0xFF5CF2E3));
+    Robot("robot", Color(0xFF8FB4FF), Color(0xFF5C83D6), Color(0xFF5CF2E3)),
+    Rabbit("rabbit", Color(0xFFF1E7F7), Color(0xFFD3BFE2), Color(0xFFFF8FA3)),
+    Koala("koala", Color(0xFFA7B4C2), Color(0xFF8391A2), Color(0xFFF2D9DF)),
+    Dragon("dragon", Color(0xFF34C6B4), Color(0xFF179C8D), Color(0xFFFFD166));
 
     companion object {
-        fun fromWire(value: String?): MascotKind = entries.firstOrNull { it.wire == value } ?: Bird
+        fun fromWire(value: String?): MascotKind = entries.firstOrNull { it.wire == value } ?: Fox
     }
 }
 
 /** The learner's mascot; provided once at the app root so every [Mascot] follows the choice. */
-val LocalMascot = staticCompositionLocalOf { MascotKind.Bird }
+val LocalMascot = staticCompositionLocalOf { MascotKind.Fox }
 
 /** The name the learner gave the mascot; never blank. */
 val LocalMascotName = staticCompositionLocalOf { "Lexi" }
@@ -64,33 +71,89 @@ val LocalMascotName = staticCompositionLocalOf { "Lexi" }
  */
 @Composable
 fun Mascot(mood: MascotMood, modifier: Modifier = Modifier, size: Dp = 96.dp, kind: MascotKind = LocalMascot.current) {
-    val transition = rememberInfiniteTransition(label = "mascot")
-    val phase by transition.animateFloat(
-        0f, 1f,
-        infiniteRepeatable(tween(3200, easing = LinearEasing), RepeatMode.Restart),
-        label = "mascotPhase",
-    )
+    // One ever-growing clock, so no motion snaps back when a loop restarts.
+    var seconds by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        val start = withInfiniteAnimationFrameMillis { it }
+        while (true) withInfiniteAnimationFrameMillis { seconds = (it - start) / 1000f }
+    }
     val blink = remember { Animatable(0f) }
     LaunchedEffect(mood) {
+        blink.snapTo(0f)
         if (mood == MascotMood.Idle || mood == MascotMood.Sad) {
             while (true) {
-                delay(Random.nextLong(2200, 4800))
-                blink.animateTo(1f, tween(90))
-                blink.animateTo(0f, tween(120))
+                delay(Random.nextLong(1800, 4600))
+                // Now and then a double blink.
+                repeat(if (Random.nextFloat() < 0.25f) 2 else 1) {
+                    blink.animateTo(1f, tween(80))
+                    blink.animateTo(0f, tween(120))
+                }
             }
         }
     }
-    Canvas(modifier.size(size).popOnChange(mood to kind)) {
+    // The eyes dart to a new spot and rest there, instead of swinging like a pendulum.
+    val gaze = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(Random.nextLong(900, 2800))
+            gaze.animateTo(listOf(-2.6f, 0f, 0f, 2.6f).random(), spring(Spring.DampingRatioNoBouncy, Spring.StiffnessMediumLow))
+        }
+    }
+    // A fidget every few seconds: ears flick and the head tilts to one side.
+    val fidget = remember { Animatable(1f) }
+    var side by remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(Random.nextLong(2500, 6000))
+            side = if (Random.nextBoolean()) 1f else -1f
+            fidget.snapTo(0f)
+            fidget.animateTo(1f, tween(900, easing = LinearEasing))
+        }
+    }
+    // A soft landing squash whenever the mood or the creature changes.
+    val squash = remember { Animatable(0f) }
+    LaunchedEffect(mood, kind) {
+        squash.animateTo(0.14f, tween(90))
+        squash.animateTo(0f, spring(0.35f, Spring.StiffnessMediumLow))
+    }
+    val energy by animateFloatAsState(if (mood == MascotMood.Happy || mood == MascotMood.Cheer) 1f else 0f, tween(350), label = "mascotEnergy")
+    val jumping by animateFloatAsState(if (mood == MascotMood.Cheer) 1f else 0f, tween(350), label = "mascotJump")
+
+    Canvas(modifier.size(size)) {
         val u = this.size.minDimension / 100f
-        val wave = sin(phase * 2f * PI.toFloat())
-        val hop = if (mood == MascotMood.Cheer) -abs(sin(phase * 4f * PI.toFloat())) * 9f else wave * 2f
+        val t = seconds
+        val breath = sin(t * 2f * PI.toFloat() / 3.2f)
+        val air = abs(sin(t * PI.toFloat() * 2.5f))
+        val hop = breath * 1.2f * (1f - jumping) - air * 10f * jumping
+        // Flattens on touching the ground and stretches on the way up.
+        val landing = (1f - air).pow(4) * 0.09f * jumping - air * 0.03f * jumping
+        val flat = squash.value + landing - breath * 0.015f
+        val twitch = sin(fidget.value * PI.toFloat() * 4f) * 9f * (1f - fidget.value)
+        val tilt = sin(fidget.value * PI.toFloat()) * 5f * side * (1f - energy)
+        val flap = sin(t * 2f * PI.toFloat() / 3.2f) * 4f * (1f - energy) + sin(t * 2f * PI.toFloat() * 1.25f) * 22f * energy
         // Ground shadow shrinks as the creature lifts.
-        drawOval(Color.Black.copy(alpha = 0.12f), Offset(26f * u, 90f * u), Size(48f * u * (1f + hop / 60f), 7f * u))
-        drawCreature(kind, u, hop, phase, mood, blink.value)
+        val shadow = 48f * u * (1f + hop / 30f + flat)
+        drawOval(Color.Black.copy(alpha = 0.12f), Offset(50f * u - shadow / 2f, 89f * u), Size(shadow, 7f * u))
+        val feet = Offset(50f * u, 90f * u)
+        scale(1f + flat * 0.8f, 1f - flat, feet) {
+            rotate(tilt, feet) {
+                drawCreature(kind, u, hop, t, flap, twitch, gaze.value, mood, blink.value)
+            }
+        }
     }
 }
 
-private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase: Float, mood: MascotMood, blink: Float) {
+private fun DrawScope.drawCreature(
+    kind: MascotKind,
+    u: Float,
+    hop: Float,
+    seconds: Float,
+    flap: Float,
+    twitch: Float,
+    look: Float,
+    mood: MascotMood,
+    blink: Float,
+) {
     val dy = hop * u
     fun o(x: Float, y: Float) = Offset(x * u, y * u + dy)
     fun s(w: Float, h: Float) = Size(w * u, h * u)
@@ -102,9 +165,8 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
         }
         drawPath(path, color)
     }
-    val cycle = phase * 2f * PI.toFloat()
     val excited = mood == MascotMood.Happy || mood == MascotMood.Cheer
-    val flap = if (excited) sin(cycle * 4f) * 22f else sin(cycle) * 4f
+    fun ear(x: Float, y: Float, turn: Float, draw: DrawScope.() -> Unit) = rotate(turn, o(x, y), draw)
     fun limbs(color: Color) {
         rotate(-flap - 8f, o(18f, 56f)) { drawOval(color, o(6f, 44f), s(20f, 36f)) }
         rotate(flap + 8f, o(82f, 56f)) { drawOval(color, o(74f, 44f), s(20f, 36f)) }
@@ -133,10 +195,14 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
                 }
                 drawPath(tail, kind.shade, style = Stroke(9f * u, cap = StrokeCap.Round))
             }
-            shape(kind.body, 17f to 46f, 18f to 7f, 46f to 25f)
-            shape(kind.body, 83f to 46f, 82f to 7f, 54f to 25f)
-            shape(kind.accent, 22f to 32f, 22f to 15f, 36f to 25f)
-            shape(kind.accent, 78f to 32f, 78f to 15f, 64f to 25f)
+            ear(31f, 36f, -twitch) {
+                shape(kind.body, 17f to 46f, 18f to 7f, 46f to 25f)
+                shape(kind.accent, 22f to 32f, 22f to 15f, 36f to 25f)
+            }
+            ear(69f, 36f, twitch) {
+                shape(kind.body, 83f to 46f, 82f to 7f, 54f to 25f)
+                shape(kind.accent, 78f to 32f, 78f to 15f, 64f to 25f)
+            }
             drawOval(kind.body, o(14f, 20f), s(72f, 68f))
             drawOval(Cream.copy(alpha = 0.7f), o(32f, 56f), s(36f, 28f))
             feet(kind.shade)
@@ -146,10 +212,14 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
                 drawOval(kind.shade, o(70f, 54f), s(28f, 36f))
                 drawOval(Cream, o(78f, 54f), s(18f, 16f))
             }
-            shape(kind.body, 15f to 48f, 16f to 4f, 47f to 27f)
-            shape(kind.body, 85f to 48f, 84f to 4f, 53f to 27f)
-            shape(Ink, 17f to 18f, 16f to 4f, 27f to 12f)
-            shape(Ink, 83f to 18f, 84f to 4f, 73f to 12f)
+            ear(31f, 38f, -twitch) {
+                shape(kind.body, 15f to 48f, 16f to 4f, 47f to 27f)
+                shape(Ink, 17f to 18f, 16f to 4f, 27f to 12f)
+            }
+            ear(69f, 38f, twitch) {
+                shape(kind.body, 85f to 48f, 84f to 4f, 53f to 27f)
+                shape(Ink, 83f to 18f, 84f to 4f, 73f to 12f)
+            }
             drawOval(kind.body, o(14f, 20f), s(72f, 68f))
             drawOval(Cream, o(17f, 50f), s(36f, 28f))
             drawOval(Cream, o(47f, 50f), s(36f, 28f))
@@ -165,8 +235,8 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
             drawOval(Color(0xFFE6F7C8), o(28f, 58f), s(44f, 28f))
         }
         MascotKind.Panda -> {
-            drawCircle(kind.shade, 13f * u, o(24f, 26f))
-            drawCircle(kind.shade, 13f * u, o(76f, 26f))
+            ear(32f, 34f, -twitch) { drawCircle(kind.shade, 13f * u, o(24f, 26f)) }
+            ear(68f, 34f, twitch) { drawCircle(kind.shade, 13f * u, o(76f, 26f)) }
             limbs(kind.shade)
             feet(kind.shade, 17f)
             drawOval(kind.body, o(14f, 20f), s(72f, 68f))
@@ -176,13 +246,76 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
         MascotKind.Robot -> {
             drawLine(kind.shade, o(50f, 22f), o(50f, 9f), 3f * u, StrokeCap.Round)
             // The antenna light blinks twice per cycle.
-            drawCircle(kind.accent.copy(alpha = 0.55f + 0.45f * abs(sin(cycle))), 5.5f * u, o(50f, 8f))
+            drawCircle(kind.accent.copy(alpha = 0.55f + 0.45f * abs(sin(seconds * 2f))), 5.5f * u, o(50f, 8f))
             limbs(kind.shade)
             feet(kind.shade, 16f)
             drawRoundRect(kind.shade, o(9f, 40f), s(10f, 22f), corner(5f))
             drawRoundRect(kind.shade, o(81f, 40f), s(10f, 22f), corner(5f))
             drawRoundRect(kind.body, o(14f, 20f), s(72f, 66f), corner(22f))
             drawRoundRect(Ink, o(21f, 29f), s(58f, 43f), corner(14f))
+        }
+        MascotKind.Rabbit -> {
+            ear(40f, 34f, -9f - twitch) {
+                drawOval(kind.body, o(28f, -2f), s(18f, 44f))
+                drawOval(kind.accent.copy(alpha = 0.6f), o(33f, 5f), s(8f, 30f))
+            }
+            ear(60f, 34f, 9f + twitch * 1.6f) {
+                drawOval(kind.body, o(54f, -2f), s(18f, 44f))
+                drawOval(kind.accent.copy(alpha = 0.6f), o(59f, 5f), s(8f, 30f))
+            }
+            drawCircle(Color.White, 9f * u, o(83f, 72f))
+            limbs(kind.shade)
+            drawOval(kind.body, o(16f, 28f), s(68f, 60f))
+            drawOval(Color.White, o(32f, 58f), s(36f, 26f))
+            feet(kind.shade, 19f)
+        }
+        MascotKind.Koala -> {
+            ear(30f, 40f, -twitch) {
+                drawCircle(kind.shade, 18f * u, o(19f, 33f))
+                drawCircle(kind.accent, 10f * u, o(19f, 33f))
+            }
+            ear(70f, 40f, twitch) {
+                drawCircle(kind.shade, 18f * u, o(81f, 33f))
+                drawCircle(kind.accent, 10f * u, o(81f, 33f))
+            }
+            limbs(kind.shade)
+            feet(kind.shade, 17f)
+            drawOval(kind.body, o(16f, 22f), s(68f, 66f))
+            drawOval(Color.White.copy(alpha = 0.55f), o(32f, 64f), s(36f, 22f))
+        }
+        MascotKind.Dragon -> {
+            // Wings that beat with the mood, and a tail with a golden tip.
+            // A scalloped bat wing; [dir] mirrors it for the other side.
+            fun wing(dir: Float) {
+                fun x(v: Float) = (50f + (v - 50f) * dir) * u
+                fun y(v: Float) = v * u + dy
+                val path = Path().apply {
+                    moveTo(x(24f), y(46f))
+                    quadraticTo(x(14f), y(24f), x(-2f), y(26f))
+                    quadraticTo(x(8f), y(38f), x(1f), y(48f))
+                    quadraticTo(x(12f), y(46f), x(11f), y(59f))
+                    quadraticTo(x(18f), y(53f), x(26f), y(62f))
+                    close()
+                }
+                drawPath(path, kind.shade)
+            }
+            ear(24f, 52f, flap * 0.7f) { wing(1f) }
+            ear(76f, 52f, -flap * 0.7f) { wing(-1f) }
+            rotate(flap * 0.5f + twitch * 0.5f, o(70f, 76f)) {
+                val tail = Path().apply {
+                    moveTo(70f * u, 80f * u + dy)
+                    quadraticTo(96f * u, 88f * u + dy, 93f * u, 68f * u + dy)
+                }
+                drawPath(tail, kind.body, style = Stroke(8f * u, cap = StrokeCap.Round))
+                shape(kind.accent, 87f to 70f, 93f to 57f, 99f to 70f)
+            }
+            shape(kind.accent, 30f to 30f, 25f to 7f, 43f to 23f)
+            shape(kind.accent, 70f to 30f, 75f to 7f, 57f to 23f)
+            shape(kind.accent, 45f to 23f, 50f to 11f, 55f to 23f)
+            drawOval(kind.body, o(16f, 20f), s(68f, 68f))
+            drawOval(Cream, o(31f, 56f), s(38f, 30f))
+            listOf(65f, 72f, 79f).forEach { y -> drawLine(kind.accent.copy(alpha = 0.7f), o(38f, y), o(62f, y), 2f * u, StrokeCap.Round) }
+            feet(kind.shade, 17f)
         }
     }
 
@@ -192,8 +325,12 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
         MascotKind.Robot -> kind.accent
         else -> Ink
     }
-    val look = sin(cycle * 0.5f) * 2.4f
-    val eyeY = if (kind == MascotKind.Frog) 30f else 44f
+    val eyeY = when (kind) {
+        MascotKind.Frog -> 30f
+        MascotKind.Rabbit -> 49f
+        MascotKind.Dragon -> 42f
+        else -> 44f
+    }
     val eyes = listOf(37f, 63f)
     val eyeW = if (kind == MascotKind.Panda || kind == MascotKind.Robot) 17f else 22f
     when (mood) {
@@ -258,12 +395,30 @@ private fun DrawScope.drawCreature(kind: MascotKind, u: Float, hop: Float, phase
             mouth(Ink, 69f, 13f)
         }
         MascotKind.Robot -> mouth(kind.accent, 60f, 18f)
+        MascotKind.Rabbit -> {
+            shape(kind.accent, 46f to 59f, 54f to 59f, 50f to 63f)
+            mouth(Ink, 66f, 13f)
+            if (mood != MascotMood.Sad && !excited) {
+                drawRoundRect(Color.White, o(46f, 68.6f), s(3.8f, 5f), corner(1f))
+                drawRoundRect(Color.White, o(50.2f, 68.6f), s(3.8f, 5f), corner(1f))
+            }
+        }
+        MascotKind.Koala -> {
+            drawOval(Ink, o(41f, 47f), s(18f, 19f))
+            drawOval(Color.White.copy(alpha = 0.35f), o(45f, 50f), s(6f, 5f))
+            mouth(Ink, 71f, 13f)
+        }
+        MascotKind.Dragon -> {
+            drawCircle(kind.shade, 1.8f * u, o(45f, 53f))
+            drawCircle(kind.shade, 1.8f * u, o(55f, 53f))
+            mouth(Ink, 60f, 22f)
+        }
     }
 
     if (mood == MascotMood.Sleepy) {
         // Little Zs drifting up and away.
         for (k in 0..1) {
-            val t = (phase + k * 0.5f) % 1f
+            val t = (seconds / 3.2f + k * 0.5f) % 1f
             val zx = 74f + t * 12f
             val zy = 28f - t * 22f
             val a = (1f - t).coerceIn(0f, 1f)

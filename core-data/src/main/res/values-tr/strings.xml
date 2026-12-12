@@ -412,4 +412,7 @@
     <string name="mascot_kind_panda">Panda</string>
     <string name="mascot_kind_robot">Robot</string>
     <string name="onboarding_mascot_title">Çalışma arkadaşını seç</string>
+    <string name="mascot_kind_rabbit">Tavşan</string>
+    <string name="mascot_kind_koala">Koala</string>
+    <string name="mascot_kind_dragon">Ejderha</string>
 </resources>
