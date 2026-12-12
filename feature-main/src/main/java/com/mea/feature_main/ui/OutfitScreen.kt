@@ -75,6 +75,7 @@ import com.mea.core_data.avatar.Wardrobe
 import com.mea.core_ui.components.AccessoryIcon
 import com.mea.core_data.session.XpLevel
 import com.mea.core_ui.components.LexiconProgressBar
+import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.components.accessoryName
 import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconOutlinedButton
@@ -88,7 +89,7 @@ import com.mea.core_ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 @Composable
-fun OutfitRoute(onBack: () -> Unit, viewModel: OutfitViewModel = hiltViewModel()) {
+fun OutfitRoute(onBack: (() -> Unit)? = null, viewModel: OutfitViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val wardrobe by viewModel.wardrobe.collectAsStateWithLifecycle()
     OutfitScreen(state, wardrobe, onBack, viewModel::wear, viewModel::takeOff)
@@ -108,7 +109,7 @@ private fun nameOf(slot: AccessorySlot): Int = when (slot) {
 fun OutfitScreen(
     state: OutfitUiState,
     wardrobe: Wardrobe,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onWear: (Accessory, Boolean) -> Unit,
     onTakeOff: (AccessorySlot) -> Unit,
     modifier: Modifier = Modifier,
@@ -141,7 +142,8 @@ fun OutfitScreen(
             TopAppBar(
                 title = { Text(stringResource(CoreR.string.shop_title), style = MaterialTheme.typography.headlineMedium) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(CoreR.string.back)) }
+                    // As a tab there is nothing to go back to.
+                    if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(CoreR.string.back)) }
                 },
                 actions = { LevelBadge(level) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
@@ -296,7 +298,10 @@ private fun ActionBar(
     onUnlockPro: () -> Unit,
 ) {
     val full = Modifier.fillMaxWidth()
-    Box(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
+    // Above the tab bar when there is one, above the system keys otherwise.
+    val barInset = LocalBottomBarInset.current
+    val clear = if (barInset > 0.dp) Modifier.padding(bottom = barInset) else Modifier.navigationBarsPadding()
+    Box(Modifier.fillMaxWidth().then(clear).padding(horizontal = Spacing.md, vertical = Spacing.sm)) {
         val kind = when {
             item == null -> "hint"
             worn[item.slot] == item -> "worn"

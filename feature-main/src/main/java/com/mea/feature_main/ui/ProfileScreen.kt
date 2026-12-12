@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.GemPicture
+import com.mea.core_ui.components.FlamePicture
 import com.mea.core_ui.components.LexiconLoading
 import com.mea.core_ui.components.LexiconProgressBar
 import androidx.compose.ui.platform.LocalUriHandler
@@ -259,17 +261,17 @@ private fun IdentityCard(state: ProfileUiState, stats: Stats?, modifier: Modifie
 private fun StatTiles(stats: Stats, modifier: Modifier = Modifier) {
     val lexicon = LexiconTheme.colors
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        StatTile(Icons.Rounded.LocalFireDepartment, lexicon.streak, stats.streak, stringResource(CoreR.string.stats_streak), Modifier.weight(1f))
-        StatTile(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, stats.xp, "XP", Modifier.weight(1f))
-        StatTile(Icons.Rounded.MenuBook, lexicon.success, stats.learnedCount, stringResource(CoreR.string.words), Modifier.weight(1f))
+        StatTile({ FlamePicture(it, lit = stats.streak > 0) }, stats.streak, stringResource(CoreR.string.stats_streak), Modifier.weight(1f))
+        StatTile({ GemPicture(it) }, stats.xp, "XP", Modifier.weight(1f))
+        StatTile({ Icon(Icons.Rounded.MenuBook, null, tint = lexicon.success, modifier = it) }, stats.learnedCount, stringResource(CoreR.string.words), Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun StatTile(icon: ImageVector, tint: Color, value: Int, label: String, modifier: Modifier) {
+private fun StatTile(picture: @Composable (Modifier) -> Unit, value: Int, label: String, modifier: Modifier) {
     LexiconCard(modifier, contentPadding = 12.dp) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
+            picture(Modifier.size(28.dp))
             AnimatedCounter(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
         }

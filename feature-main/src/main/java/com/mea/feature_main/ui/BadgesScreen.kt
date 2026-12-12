@@ -1,5 +1,19 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.SortByAlpha
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Diamond
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 import com.mea.feature_main.domain.model.BadgeStatus
 import com.mea.core_data.badges.BadgeDefinition
 import androidx.compose.ui.text.style.TextAlign
@@ -128,7 +142,7 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             onDismiss = { openId = null },
             buttons = { LexiconButton(stringResource(CoreR.string.dialog_ok), onClick = { openId = null }, modifier = Modifier.fillMaxWidth()) },
         ) {
-            BadgeMedal(earned = status.earned, modifier = Modifier.breathe(0.1f).sparkleWhen(status.earned, LexiconTheme.colors.streak))
+            BadgeMedal(earned = status.earned, group = def.group, modifier = Modifier.breathe(0.1f).sparkleWhen(status.earned, LexiconTheme.colors.streak))
             if (!status.earned && status.target > 1) {
                 LexiconProgressBar(status.ratio, color = MaterialTheme.colorScheme.primary, height = 12.dp)
                 Text(stringResource(CoreR.string.badges_progress, status.current, status.target), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -160,7 +174,7 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             val def = BadgeCatalog.find(next.id) ?: return@let
             LexiconCard(Modifier.fillMaxWidth(), containerColor = LexiconTheme.colors.streakContainer, onClick = { openId = def.id }) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    BadgeMedal(earned = false, modifier = Modifier.breathe(0.08f))
+                    BadgeMedal(earned = false, group = def.group, modifier = Modifier.breathe(0.08f))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(CoreR.string.next_badge_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
@@ -215,7 +229,7 @@ private fun BadgeTile(def: BadgeDefinition, status: BadgeStatus, onClick: () -> 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            BadgeMedal(earned = status.earned, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
+            BadgeMedal(earned = status.earned, group = def.group, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
             Text(
                 stringResource(def.nameRes),
                 style = MaterialTheme.typography.labelMedium,
@@ -249,14 +263,43 @@ private fun groupTitle(group: BadgeGroup): Int = when (group) {
     BadgeGroup.Spell -> CoreR.string.badge_group_spell
 }
 
+/** Each family of badges has its own colour and picture, so the page reads as a collection rather than a list. */
+private fun groupLook(group: BadgeGroup): Pair<Color, ImageVector> = when (group) {
+    BadgeGroup.Words -> Color(0xFF22A65A) to Icons.Rounded.MenuBook
+    BadgeGroup.Streak -> Color(0xFFF97316) to Icons.Rounded.LocalFireDepartment
+    BadgeGroup.Quiz -> Color(0xFFE0457B) to Icons.Rounded.Quiz
+    BadgeGroup.Level -> Color(0xFF6366F1) to Icons.Rounded.School
+    BadgeGroup.Xp -> Color(0xFF8B5CF6) to Icons.Rounded.Diamond
+    BadgeGroup.Activity -> Color(0xFFE5A000) to Icons.Rounded.Bolt
+    BadgeGroup.Time -> Color(0xFF0EA5E9) to Icons.Rounded.Timer
+    BadgeGroup.Match -> Color(0xFF0D9488) to Icons.Rounded.SwapHoriz
+    BadgeGroup.Quests -> Color(0xFFDC4C4C) to Icons.Rounded.Flag
+    BadgeGroup.Speed -> Color(0xFF0284C7) to Icons.Rounded.Speed
+    BadgeGroup.Spell -> Color(0xFF9333EA) to Icons.Rounded.SortByAlpha
+}
+
 @Composable
-internal fun BadgeMedal(earned: Boolean, modifier: Modifier = Modifier) {
-    val bg = if (earned) LexiconTheme.colors.streakContainer else MaterialTheme.colorScheme.surfaceVariant
-    val fg = if (earned) LexiconTheme.colors.streak else MaterialTheme.colorScheme.onSurfaceVariant
-    Box(
-        modifier.size(width = 48.dp, height = 52.dp).tactile(CircleShape, bg, if (earned) androidx.compose.ui.graphics.lerp(bg, fg, 0.45f) else MaterialTheme.colorScheme.outlineVariant, edge = 3.dp, borderColor = null),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(if (earned) Icons.Rounded.EmojiEvents else Icons.Rounded.Lock, null, tint = fg, modifier = Modifier.size(26.dp))
+internal fun BadgeMedal(earned: Boolean, group: BadgeGroup, modifier: Modifier = Modifier) {
+    val (color, icon) = groupLook(group)
+    val surface = MaterialTheme.colorScheme.surface
+    // A badge still to be won shows the same picture, washed out and locked.
+    val bg = if (earned) color else color.copy(alpha = 0.16f).compositeOver(surface)
+    val fg = if (earned) Color.White else color.copy(alpha = 0.6f)
+    Box(modifier.size(width = 56.dp, height = 60.dp)) {
+        Box(
+            Modifier.size(width = 56.dp, height = 60.dp)
+                .tactile(CircleShape, bg, if (earned) lerp(color, Color.Black, 0.3f) else color.copy(alpha = 0.3f).compositeOver(surface), edge = 4.dp, borderColor = null),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, tint = fg, modifier = Modifier.size(30.dp))
+        }
+        if (!earned) {
+            Box(
+                Modifier.align(Alignment.BottomEnd).size(20.dp).background(surface, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Lock, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(13.dp))
+            }
+        }
     }
 }

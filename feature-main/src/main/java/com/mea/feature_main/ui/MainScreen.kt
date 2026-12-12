@@ -24,19 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import dev.chrisbanes.haze.HazeState
-import dev.chrisbanes.haze.haze
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.navigationBars
 import com.mea.core_ui.components.LocalBottomBarInset
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BarChart
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -47,7 +37,6 @@ import com.mea.core_data.notifications.LaunchDestination
 import com.mea.core_data.notifications.LaunchTarget
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
@@ -68,12 +57,13 @@ private const val BADGES = "badges"
 private const val SETTINGS = "settings"
 private const val SHOP = "shop"
 
-private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
+private data class Tab(val route: String, val labelRes: Int, val icon: NavIcon)
 
 private val tabs = listOf(
-    Tab(TAB_HOME, CoreR.string.home, Icons.Rounded.Home),
-    Tab(TAB_STATS, CoreR.string.statistics, Icons.Rounded.BarChart),
-    Tab(TAB_PROFILE, CoreR.string.profile, Icons.Rounded.Person),
+    Tab(TAB_HOME, CoreR.string.home, NavIcon.Home),
+    Tab(SHOP, CoreR.string.shop_title, NavIcon.Wardrobe),
+    Tab(TAB_STATS, CoreR.string.statistics, NavIcon.Stats),
+    Tab(TAB_PROFILE, CoreR.string.profile, NavIcon.Profile),
 )
 
 fun NavGraphBuilder.mainScreen(
@@ -141,7 +131,6 @@ private fun MainTabs(
     val currentRoute by navController.currentBackStackEntryAsState()
     val route = currentRoute?.destination?.route
 
-    val hazeState = remember { HazeState() }
     val tour = LocalAppTour.current
     fun openTab(target: String) = navController.navigate(target) {
         popUpTo(navController.graph.findStartDestination().id) { saveState = true }
@@ -161,15 +150,15 @@ private fun MainTabs(
         val tab = tour.stop?.tab ?: return@LaunchedEffect
         if (navController.currentDestination?.route != tab) openTab(tab)
     }
-    val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS && route != SHOP
-    val glassTabs = tabs.map { GlassTab(it.route, stringResource(it.labelRes), it.icon) }
+    val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS
+    val barTabs = tabs.map { BarTab(it.route, stringResource(it.labelRes), it.icon) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
       Box(Modifier.fillMaxSize().ambientBackground()) {
-        // Only the top inset is applied: content runs under the floating bar so the glass has something to blur.
-        CompositionLocalProvider(LocalBottomBarInset provides if (showBar) GlassTabBarInset + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp) {
+        // Only the top inset is applied: screens pad their scrolling content so its end clears the bar.
+        CompositionLocalProvider(LocalBottomBarInset provides if (showBar) BottomBarHeight + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp) {
         NavHost(
             navController,
             startDestination = TAB_HOME,
@@ -177,8 +166,7 @@ private fun MainTabs(
                 .drawWithContent {
                     drawContent()
                     drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, 16.dp.toPx()), blendMode = BlendMode.DstIn)
-                }
-                .haze(hazeState),
+                },
             // Moving between tabs slides in the direction of the tab order; pushing a sub-page slides in from the right.
             enterTransition = {
                 val dir = tabDirection(initialState.destination.route, targetState.destination.route)
@@ -192,7 +180,7 @@ private fun MainTabs(
             popExitTransition = { slideOutHorizontally(tween(260, easing = Motion.Leave)) { it / 6 } + fadeOut(tween(160)) },
         ) {
             composable(TAB_HOME) {
-                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell, onShopClick = { navController.navigate(SHOP) })
+                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell, onShopClick = { openTab(SHOP) })
             }
             composable(TAB_STATS) {
                 StatsRoute(onPracticeHard = onStartHardPractice, onReview = onStartReview)
@@ -203,7 +191,7 @@ private fun MainTabs(
                     onMyWordsClick = { navController.navigate(MY_WORDS) },
                     onBadgesClick = { navController.navigate(BADGES) },
                     onSettingsClick = { navController.navigate(SETTINGS) },
-                    onShopClick = { navController.navigate(SHOP) },
+                    onShopClick = { openTab(SHOP) },
                     onLogoutClick = onLogout,
                 )
             }
@@ -211,7 +199,7 @@ private fun MainTabs(
                 SettingsRoute(onBack = { navController.popBackStack() })
             }
             composable(SHOP) {
-                OutfitRoute(onBack = { navController.popBackStack() })
+                OutfitRoute()
             }
             composable(BADGES) {
                 BadgesRoute(onBack = { navController.popBackStack() })
@@ -221,20 +209,20 @@ private fun MainTabs(
             }
         }
         }
-        val background = MaterialTheme.colorScheme.background
-        // A scrim keeps the system navigation keys readable over whatever scrolls behind them.
-        val navHeight = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        Box(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navHeight + 20.dp)
-                .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to background.copy(alpha = 0.92f), 1f to background)),
-        )
         if (showBar) {
-            GlassTabBar(
-                tabs = glassTabs,
+            BottomBar(
+                tabs = barTabs,
                 selectedRoute = route,
-                hazeState = hazeState,
                 onSelect = { openTab(it) },
                 modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        } else {
+            // A scrim keeps the system navigation keys readable over whatever scrolls behind them.
+            val background = MaterialTheme.colorScheme.background
+            val navHeight = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navHeight + 20.dp)
+                    .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to background.copy(alpha = 0.92f), 1f to background)),
             )
         }
         AppTourOverlay(tour)
@@ -244,7 +232,7 @@ private fun MainTabs(
 
 /** +1 when the destination is to the right of the origin in the tab order (or a sub-page), -1 when to the left. */
 private fun tabDirection(from: String?, to: String?): Int {
-    val order = listOf(TAB_HOME, TAB_STATS, TAB_PROFILE)
+    val order = tabs.map { it.route }
     val a = order.indexOf(from)
     val b = order.indexOf(to)
     return if (a >= 0 && b >= 0 && b < a) -1 else 1

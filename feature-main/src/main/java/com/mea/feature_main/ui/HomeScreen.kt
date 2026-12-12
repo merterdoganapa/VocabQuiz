@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.GemPicture
+import com.mea.core_ui.components.FlamePicture
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyListState
@@ -413,8 +415,8 @@ private fun TopBar(streak: Int, xp: Int, onShopClick: () -> Unit) {
                 }
                 EnergyPill(energy, money::openEnergy)
             }
-            StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak, MaterialTheme.colorScheme.onSurface, animateIcon = streak > 0) { it.toString() }
-            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary,
+            StatPill({ FlamePicture(it, lit = streak > 0) }, streak, MaterialTheme.colorScheme.onSurface) { it.toString() }
+            StatPill({ GemPicture(it) }, xp, MaterialTheme.colorScheme.primary,
                 onClick = onShopClick, label = stringResource(CoreR.string.shop_title),
             ) { n -> n.toString() }
         }
@@ -422,7 +424,7 @@ private fun TopBar(streak: Int, xp: Int, onShopClick: () -> Unit) {
 }
 
 @Composable
-private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: Color, animateIcon: Boolean = false, onClick: (() -> Unit)? = null, label: String? = null, format: (Int) -> String) {
+private fun StatPill(picture: @Composable (Modifier) -> Unit, value: Int, textColor: Color, onClick: (() -> Unit)? = null, label: String? = null, format: (Int) -> String) {
     TactileBox(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
         container = MaterialTheme.colorScheme.surface,
@@ -436,7 +438,7 @@ private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: 
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(icon, null, tint = iconTint, modifier = Modifier.size(20.dp).then(if (animateIcon) Modifier.flicker() else Modifier))
+            picture(Modifier.size(22.dp))
             AnimatedCounter(value, style = MaterialTheme.typography.labelLarge, color = textColor, format = format)
         }
     }
