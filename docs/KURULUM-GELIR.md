@@ -14,7 +14,7 @@ Kod hazır. Gerçek reklam ve satın alma için aşağıdakiler senin hesapları
    - `admobInterstitialId`
 4. **Gizlilik ve mesajlaşma** bölümünde GDPR onay mesajını oluşturup yayınla. Yoksa onay formu çıkmaz.
 
-Kimlikler boşken release sürümünde reklam gösterilmez. Debug sürümü her zaman Google'ın test reklamlarını kullanır. Kendi cihazında gerçek reklama tıklama.
+Kimlikler 12 Aralık 2026'da koda yazıldı. Boş kalan bir kimlik o reklam türünü kapatır. Debug sürümü her zaman Google'ın test reklamlarını kullanır. Kendi cihazında gerçek reklama tıklama.
 
 ## 2. Play Console
 
@@ -47,7 +47,7 @@ Remote Config kullanılmıyor; değişiklik yeni sürümle yayınlanır.
 | --- | --- |
 | Ödüllü reklam | `admobRewardedId` dolu olunca |
 | Enerji sınırı | `admobRewardedId` dolu olunca. Boşken dersler sınırsız, çünkü yenileyecek reklam olmaz |
-| Geçiş reklamı | `admobInterstitialId` dolu ve `interstitialAdsInRelease = true` olunca |
+| Geçiş reklamı | Açık (`interstitialAdsInRelease = true`). Sıklığı `AdPolicy.kt` sınırlar: ilk 3 gün yok, 2 derste bir, en az 3 dakika arayla, günde en çok 4 |
 
 Enerji kuralları `EnergyRules.kt` dosyasında: kapasite 5, 4 saatte 1, reklam başına +2. Tekrarlar ücretsiz, Pro sınırsız.
 

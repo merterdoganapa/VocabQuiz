@@ -11,12 +11,12 @@ plugins {
 }
 
 // AdMob and Play identifiers, all in one place. Debug builds always use Google's public test ads.
-// Fill the three release values from the AdMob console; while they are empty the release build shows no ads.
-val admobAppId = ""
-val admobRewardedId = ""
-val admobInterstitialId = ""
-// Full-screen ads in release stay off until the numbers say people come back.
-val interstitialAdsInRelease = false
+// The three release values come from the AdMob console; an empty one turns that ad off.
+val admobAppId = "ca-app-pub-8148037787730261~9238040231"
+val admobRewardedId = "ca-app-pub-8148037787730261/4742527809"
+val admobInterstitialId = "ca-app-pub-8148037787730261/3780799929"
+// Full-screen ads between lessons; AdPolicy limits how often one appears.
+val interstitialAdsInRelease = true
 // Subscription ids created in Play Console; they must match PRO_PRODUCTS on the server.
 val proMonthlyProductId = "pro_monthly"
 val proYearlyProductId = "pro_yearly"
