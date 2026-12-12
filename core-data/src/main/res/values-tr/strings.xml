@@ -3,7 +3,7 @@
     <string name="sign_in_with_google">Google ile giriş yap</string>
     <string name="welcome_to_vocabquiz">VocabQuiz’e Hoş Geldin</string>
     <string name="turn_words_into_knowledge_let_s_get_started">Kelimeleri bilgiye dönüştür — şimdi başlayalım!</string>
-    <string name="terms_and_privacy_desc">Devam ederek Gizlilik Politikamızı kabul etmiş olursun</string>
+    <string name="terms_and_privacy_desc">Devam ederek %1$s kabul etmiş olursun</string>
 
     <string name="home">Ana Sayfa</string>
     <string name="profile">Profil</string>
@@ -509,6 +509,7 @@
     <string name="profile_group_app">Uygulama</string>
     <string name="profile_group_account">Hesap</string>
     <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="privacy_policy_in_terms">Gizlilik Politikamızı</string>
     <string name="delete_account">Hesabımı sil</string>
     <string name="delete_account_confirmation">Kelimelerin, serin, XP, rozetlerin ve istatistiklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="delete_account_confirm">Kalıcı olarak sil</string>

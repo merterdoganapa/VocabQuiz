@@ -1,5 +1,8 @@
 package com.mea.feature_auth.ui
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.platform.LocalUriHandler
@@ -181,12 +184,23 @@ fun LoginScreen(
 
             val uriHandler = LocalUriHandler.current
             val privacyUrl = stringResource(CoreR.string.privacy_policy_url)
+            // Only the policy's name looks like a link; the whole line stays tappable.
+            val linkText = stringResource(CoreR.string.privacy_policy_in_terms)
+            val terms = stringResource(CoreR.string.terms_and_privacy_desc, linkText)
+            val linkStyle = SpanStyle(
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold,
+                textDecoration = TextDecoration.Underline,
+            )
             Text(
-                text = stringResource(CoreR.string.terms_and_privacy_desc),
+                text = buildAnnotatedString {
+                    append(terms)
+                    val start = terms.indexOf(linkText)
+                    if (start >= 0) addStyle(linkStyle, start, start + linkText.length)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                textDecoration = TextDecoration.Underline,
                 modifier = Modifier.clickable { uriHandler.openUri(privacyUrl) }.padding(Spacing.xs),
             )
         }

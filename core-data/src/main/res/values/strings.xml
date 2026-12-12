@@ -3,7 +3,7 @@
     <string name="sign_in_with_google">Sign in with Google</string>
     <string name="welcome_to_vocabquiz">Welcome to VocabQuiz</string>
     <string name="turn_words_into_knowledge_let_s_get_started">Turn words into knowledge — let’s get started!</string>
-    <string name="terms_and_privacy_desc">By continuing, you agree to our Privacy Policy</string>
+    <string name="terms_and_privacy_desc">By continuing, you agree to our %1$s</string>
 
     <string name="home">Home</string>
     <string name="profile">Profile</string>
@@ -509,6 +509,7 @@
     <string name="profile_group_app">App</string>
     <string name="profile_group_account">Account</string>
     <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_in_terms">Privacy Policy</string>
     <string name="delete_account">Delete my account</string>
     <string name="delete_account_confirmation">Your words, streak, XP, badges and statistics will be permanently deleted. This cannot be undone.</string>
     <string name="delete_account_confirm">Delete permanently</string>
