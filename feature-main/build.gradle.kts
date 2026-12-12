@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.mea.feature_main"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 29
