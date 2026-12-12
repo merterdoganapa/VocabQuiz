@@ -513,7 +513,7 @@
     <string name="delete_account_confirmation">Your words, streak, XP, badges and statistics will be permanently deleted. This cannot be undone.</string>
     <string name="delete_account_confirm">Delete permanently</string>
     <string name="delete_account_failed">The account could not be deleted. Check your connection and try again.</string>
-    <string name="privacy_policy_url" translatable="false">https://vocab-quiz-a098c.web.app/privacy.html</string>
+    <string name="privacy_policy_url" translatable="false">https://merterdoganapa.com/vocabquiz/privacy/</string>
     <string name="pos_noun">noun</string>
     <string name="pos_verb">verb</string>
     <string name="pos_adjective">adjective</string>
