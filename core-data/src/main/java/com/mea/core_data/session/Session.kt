@@ -51,6 +51,8 @@ data class SessionResult(
     val questsCompleted: List<String> = emptyList(),
     /** True when the device was offline: the session is stored and will be sent later, so no rewards are known yet. */
     val savedOffline: Boolean = false,
+    /** Names the session on the server, for rewards that act on it; empty when it was only saved offline. */
+    val sessionId: String = "",
 )
 
 interface SessionRepository {
@@ -118,6 +120,7 @@ internal class RemoteSessionRepository @Inject constructor(
             "lesson_complete",
             mapOf("type" to type.wire, "total" to answers.size, "correct" to answers.count { it.correct }, "seconds" to durationSec),
         )
+        settings.lessonsFinished += 1
         val data = try {
             send(session)
         } catch (e: CancellationException) {
@@ -140,6 +143,7 @@ internal class RemoteSessionRepository @Inject constructor(
         noteStudied(answers.size, data.streak)
         syncPending()
         return SessionResult(
+            sessionId = sessionId,
             streak = data.streak,
             longestStreak = data.longestStreak,
             learnedCount = data.learnedCount,

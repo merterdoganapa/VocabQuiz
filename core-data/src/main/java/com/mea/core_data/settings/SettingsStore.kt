@@ -96,6 +96,11 @@ interface SettingsStore {
         get() = null
         set(_) {}
 
+    /** Lessons ever finished on this device; decides when an ad may follow one. */
+    var lessonsFinished: Int
+        get() = 0
+        set(_) {}
+
     fun setDailyGoal(goal: Int)
     fun setReminder(reminder: Reminder)
     fun setFlashcardLevel(level: String?)
@@ -172,6 +177,10 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         prefs.edit().putString(LEVEL, level).apply()
         _flashcardLevel.value = level
     }
+
+    override var lessonsFinished: Int
+        get() = prefs.getInt("lessons_finished", 0)
+        set(value) = prefs.edit().putInt("lessons_finished", value).apply()
 
     override var lastStudyDate: String?
         get() = prefs.getString(LAST_STUDY, null)

@@ -10,6 +10,19 @@ plugins {
     alias(libs.plugins.crashlytics)
 }
 
+// AdMob and Play identifiers, all in one place. Debug builds always use Google's public test ads.
+// Fill the three release values from the AdMob console; while they are empty the release build shows no ads.
+val admobAppId = ""
+val admobRewardedId = ""
+val admobInterstitialId = ""
+// Subscription ids created in Play Console; they must match PRO_PRODUCTS on the server.
+val proMonthlyProductId = "pro_monthly"
+val proYearlyProductId = "pro_yearly"
+
+val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
+val testRewardedId = "ca-app-pub-3940256099942544/5224354917"
+val testInterstitialId = "ca-app-pub-3940256099942544/1033173712"
+
 android {
     // Lists the app's languages in the system's per-app language setting (Android 13+).
     androidResources {
@@ -32,10 +45,22 @@ android {
         versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "PRO_MONTHLY_ID", "\"$proMonthlyProductId\"")
+        buildConfigField("String", "PRO_YEARLY_ID", "\"$proYearlyProductId\"")
     }
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admobAppId"] = testAdmobAppId
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$testRewardedId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
+        }
         release {
+            // The ads SDK refuses to start without an app id, so an unset one falls back to the test id.
+            manifestPlaceholders["admobAppId"] = admobAppId.ifEmpty { testAdmobAppId }
+            buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -53,6 +78,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -72,6 +98,13 @@ dependencies {
     kapt(libs.hilt.compiler)
 
     implementation(libs.androidx.hilt.navigation.compose)
+
+    // Money: ads with their consent form, subscriptions, and remote switches for both
+    implementation(libs.play.services.ads)
+    implementation(libs.user.messaging.platform)
+    implementation(libs.billing)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.config)
 
     implementation(project(":core-data"))
     implementation(project(":core-network"))

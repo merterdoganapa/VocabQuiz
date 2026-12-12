@@ -14,6 +14,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.mea.core_network.AppLanguage
+import com.mea.core_ui.components.LocalMonetization
+import com.mea.vocabquiz.monetization.AppMonetization
+import com.mea.vocabquiz.monetization.PaywallScreen
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -50,6 +53,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var analytics: Analytics
+    @Inject lateinit var money: AppMonetization
 
     private var language = ""
 
@@ -114,6 +118,7 @@ class MainActivity : ComponentActivity() {
                 ) {
                     CompositionLocalProvider(
                         LocalCelebrationHost provides celebrations,
+                        LocalMonetization provides money,
                         LocalMascot provides MascotKind.fromWire(mascot),
                         LocalMascotHost provides mascotHost,
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
@@ -121,10 +126,18 @@ class MainActivity : ComponentActivity() {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }
                         Box(Modifier.fillMaxSize()) {
                             if (languageChosen) {
-                                AppNavHost(startWithLogout = false, analytics = analytics)
+                                AppNavHost(
+                                    startWithLogout = false,
+                                    analytics = analytics,
+                                    onHome = { money.onHome(this@MainActivity) },
+                                    onLessonClosed = { money.onLessonClosed(this@MainActivity) },
+                                    lessonsFinished = { settings.lessonsFinished },
+                                )
                                 // Above the screens, below the full-screen celebrations it waits for.
                                 MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)
                                 CelebrationLayer(celebrations)
+                                val paywall by money.paywallOpen.collectAsState()
+                                if (paywall) PaywallScreen(money)
                             } else {
                                 LanguageScreen(current = language, onContinue = { code ->
                                     val changed = code != language

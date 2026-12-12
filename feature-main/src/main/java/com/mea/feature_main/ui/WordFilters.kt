@@ -14,6 +14,9 @@ import com.mea.core_data.R as CoreR
 import com.mea.core_data.settings.FLASHCARD_CATEGORIES
 import com.mea.core_data.settings.FLASHCARD_LEVELS
 import com.mea.core_data.settings.FLASHCARD_TOPICS
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.mea.core_ui.components.LocalMonetization
 import com.mea.core_ui.components.TactileChip
 import com.mea.core_ui.theme.Spacing
 
@@ -65,6 +68,8 @@ internal fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
     }
 }
 
+private const val PRO_TOPIC = "academic"
+
 /** Limits the "Learn today" words to a theme (food, travel, work, ...). */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -81,6 +86,12 @@ internal fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
+            // The academic list comes with Pro; without it the chip leads to the offer.
+            LocalMonetization.current?.let { money ->
+                val pro by money.isPro.collectAsState()
+                val name = stringResource(CoreR.string.topic_academic)
+                TactileChip(if (pro) name else "$name 🔒", pro && selected == PRO_TOPIC, { if (pro) onChange(PRO_TOPIC) else money.openPaywall() })
+            }
             FLASHCARD_TOPICS.forEach { topic ->
                 TactileChip(stringResource(topicLabel(topic)), selected == topic, { onChange(topic) })
             }
@@ -89,6 +100,7 @@ internal fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
 }
 
 internal fun topicLabel(topic: String): Int = when (topic) {
+    PRO_TOPIC -> CoreR.string.topic_academic
     "food" -> CoreR.string.topic_food
     "travel" -> CoreR.string.topic_travel
     "home" -> CoreR.string.topic_home

@@ -64,6 +64,7 @@ fun SessionRewardsCard(result: SessionResult, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            DoubleXpOffer(result.sessionId, result.xpGained)
         }
     }
 }

@@ -55,6 +55,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.mea.core_ui.components.FreezeOffer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -203,6 +204,7 @@ fun HomeScreen(
                     }
                 }
             }
+            item { FreezeOffer(streak = state.activity?.streak ?: 0, freezes = state.freezes) }
             state.nextBadge?.let { badge -> item { Box(Modifier.staggeredEntrance(5)) { NextBadgeCard(badge) } } }
             if (state.recommendedWords.isNotEmpty()) {
                 item {

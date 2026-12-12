@@ -65,6 +65,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.mea.core_data.R as CoreR
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.WorkspacePremium
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.LocalContext
+import com.mea.core_ui.components.LocalMonetization
+import com.mea.core_ui.components.findActivity
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.components.LocalBottomBarInset
@@ -171,6 +177,24 @@ fun ProfileScreen(
                 onBadgesClick,
             )
         }
+        val money = LocalMonetization.current
+        if (money != null) {
+            val pro by money.isPro.collectAsState()
+            MenuGroup(stringResource(CoreR.string.pro_title), Modifier.staggeredEntrance(3, "profile-pro")) {
+                MenuRow(
+                    Icons.Rounded.WorkspacePremium,
+                    stringResource(if (pro) CoreR.string.pro_manage else CoreR.string.pro_upgrade),
+                    stringResource(if (pro) CoreR.string.pro_active else CoreR.string.pro_row_subtitle),
+                    onClick = { if (pro) uriHandler.openUri(MANAGE_SUBSCRIPTION_URL) else money.openPaywall() },
+                )
+                val consent by money.adPrivacyOptions.collectAsState()
+                val activity = LocalContext.current.findActivity()
+                if (consent && activity != null) {
+                    MenuDivider()
+                    MenuRow(Icons.Rounded.Tune, stringResource(CoreR.string.ad_privacy_options), null, onClick = { money.showAdPrivacyOptions(activity) })
+                }
+            }
+        }
         MenuGroup(stringResource(CoreR.string.profile_group_app), Modifier.staggeredEntrance(3, "profile1")) {
             MenuRow(Icons.Rounded.Settings, stringResource(CoreR.string.settings), stringResource(CoreR.string.settings_subtitle), onSettingsClick)
             MenuDivider()
@@ -189,6 +213,8 @@ fun ProfileScreen(
         }
     }
 }
+
+private const val MANAGE_SUBSCRIPTION_URL = "https://play.google.com/store/account/subscriptions?package=com.mea.vocabquiz"
 
 /** Who is signed in and how far the level has come. */
 @Composable

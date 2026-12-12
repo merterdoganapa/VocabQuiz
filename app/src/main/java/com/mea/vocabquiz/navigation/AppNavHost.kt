@@ -2,6 +2,13 @@ package com.mea.vocabquiz.navigation
 
 import android.os.Bundle
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.navigation.NavController
 import com.mea.core_data.Analytics
 import com.mea.core_data.NoAnalytics
@@ -45,13 +52,34 @@ fun AppNavHost(
     startWithLogout: Boolean,
     modifier: Modifier = Modifier,
     analytics: Analytics = NoAnalytics,
+    /** The tabs are showing to a signed-in user. */
+    onHome: () -> Unit = {},
+    /** Back on the tabs after a lesson that was finished. */
+    onLessonClosed: () -> Unit = {},
+    lessonsFinished: () -> Int = { 0 },
 ) {
     val navController = rememberNavController()
 
     // One place sees every learning session open; finishing is logged where the result is saved.
+    val scope = rememberCoroutineScope()
+    var lessonsAtStart by rememberSaveable { mutableIntStateOf(-1) }
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, arguments ->
-            sessionName(destination.route, arguments)?.let { analytics.log("lesson_start", mapOf("type" to it)) }
+            val lesson = sessionName(destination.route, arguments)
+            if (lesson != null) {
+                analytics.log("lesson_start", mapOf("type" to lesson))
+                lessonsAtStart = lessonsFinished()
+            } else if (destination.route == MAIN_ROUTE) {
+                onHome()
+                if (lessonsAtStart >= 0 && lessonsFinished() > lessonsAtStart) {
+                    scope.launch {
+                        // "Review now" passes through home on its way to another lesson; no ad in between.
+                        delay(600)
+                        if (navController.currentDestination?.route == MAIN_ROUTE) onLessonClosed()
+                    }
+                }
+                lessonsAtStart = -1
+            }
         }
         navController.addOnDestinationChangedListener(listener)
         onDispose { navController.removeOnDestinationChangedListener(listener) }
