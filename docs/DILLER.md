@@ -26,8 +26,8 @@ Bir dil ancak **çevirisi yüklendikten sonra** `values-xx` klasörüyle uygulam
 
 | Faz | İçerik | Durum |
 |---|---|---|
-| 1 | Altyapı: dil başlığı, sunucuda dile göre çeviri, uygulamada sabit `tr` kaldırıldı | Kod hazır, sunucu deploy edilmedi |
-| 2 | en (İngilizce tanım), es, pt; dil seçimi (uygulama dili ayarı) | es hazır (veri yüklenmedi, deploy edilmedi); dil ayarı eklendi (Android 13+); en ve pt bekliyor |
+| 1 | Altyapı: dil başlığı, sunucuda dile göre çeviri, uygulamada sabit `tr` kaldırıldı | Canlıda (12 Aralık 2026) |
+| 2 | en (İngilizce tanım), es, pt; dil seçimi (uygulama dili ayarı) | es canlıda (12 Aralık 2026); dil ayarı eklendi (Android 13+); en ve pt bekliyor |
 | 3 | de, fr, it, ru, pl | |
 | 4 | id, vi, ja, ko, zh | |
 | 5 | ar (sağdan sola düzen) | |
