@@ -26,12 +26,11 @@ class LoginScreenTest {
     }
 
     @Test
-    fun showsWelcomeTextAndBothSignInButtons() {
+    fun showsWelcomeTextAndGoogleSignInButton() {
         show()
 
         rule.onNodeWithText(str(CoreR.string.welcome_to_vocabquiz)).assertIsDisplayed()
         rule.onNodeWithText(str(CoreR.string.sign_in_with_google)).assertIsDisplayed()
-        rule.onNodeWithText(str(CoreR.string.sign_in_with_email)).assertIsDisplayed()
     }
 
     @Test

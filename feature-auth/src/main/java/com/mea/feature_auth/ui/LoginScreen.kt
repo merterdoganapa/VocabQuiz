@@ -21,13 +21,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Email
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import com.mea.core_ui.components.TactileBox
-import com.mea.core_ui.components.edge
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -191,11 +187,6 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(Modifier.height(Spacing.sm))
-
-            // Email sign-in is not wired to a backend flow yet (same as before the migration).
-            EmailSignInButton(onClick = {})
-
             Spacer(Modifier.height(Spacing.lg))
 
             Text(
@@ -203,37 +194,6 @@ fun LoginScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmailSignInButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TactileBox(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
-        container = MaterialTheme.colorScheme.primary,
-        edgeColor = MaterialTheme.colorScheme.primary.edge(),
-        borderColor = null,
-    ) {
-        Row(
-            Modifier.fillMaxWidth().height(52.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Email,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(20.dp),
-            )
-            Spacer(Modifier.size(12.dp))
-            Text(
-                text = stringResource(CoreR.string.sign_in_with_email),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onPrimary,
             )
         }
     }
