@@ -333,7 +333,7 @@ internal fun MascotGreeting(studied: Int, goal: Int, streak: Int) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Box(
             Modifier
-                .clip(CircleShape)
+                // No clip here: the cheering jump reaches above the mascot's own box.
                 .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {
                     haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.TextHandleMove)
                     cheering = true

@@ -157,7 +157,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item { Box(Modifier.staggeredEntrance(0)) { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) } }
-            item { Box(Modifier.staggeredEntrance(1)) { MascotGreeting(state.todayStudied, state.dailyGoal, state.activity?.streak ?: 0) } }
+            item { Box(Modifier.staggeredEntrance(1).padding(top = 10.dp)) { MascotGreeting(state.todayStudied, state.dailyGoal, state.activity?.streak ?: 0) } }
             item {
                 Box(Modifier.staggeredEntrance(2).tourTarget(TOUR_HERO)) { PlanHero(
                     studied = state.todayStudied,
