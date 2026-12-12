@@ -7,7 +7,7 @@ Kelime verisi (12 Aralık 2026): 3442 kelime; her birinde bir anlam ve bir örne
 ## Nasıl çalışıyor
 
 - Uygulama her istekte `X-Learner-Language` gönderir. Değer `core-network/src/main/res/values*/content_language.xml` içindeki `content_language`'dır; yani arayüz dili ile kelime anlamlarının dili aynı kaynaktan gelir.
-- Sunucu Türkçeyi `words` içinden, diğer dilleri `wordTranslations/{dil}/{kelimeId}` = `{t: anlam, e: örnek cümle çevirisi}` yolundan okur ve yalnızca istenen dili döndürür.
+- Çeviriler kelimenin içinde durur: `words/{n}/translations/{dil}` = `[{translation, examples: [{sentence, translation}]}]`. Sunucu yalnızca istenen dili döndürür.
 - Başlık yoksa (eski sürümler) Türkçe döner. Çevirisi olmayan kelime Türkçe kalır.
 
 Bir dil ancak **çevirisi yüklendikten sonra** `values-xx` klasörüyle uygulamaya eklenir.
@@ -15,12 +15,12 @@ Bir dil ancak **çevirisi yüklendikten sonra** `values-xx` klasörüyle uygulam
 ## Bir dili eklemek
 
 1. 3442 kelimenin anlamını ve örnek cümle çevirisini üret, denetle (eksik, boş, yanlış dil, İngilizcesiyle aynı).
-2. `wordTranslations/{dil}` yoluna yükle.
+2. Backend deposunda `translations/{dil}.json` = `{kelimeId: {t, e}}` hazırla (iki örneği olan kelimede `e` liste). `words`'ü dışa aktar, `python scripts/translations_patch.py {dil} words.json patch.json`, sonra `firebase database:update /words patch.json`.
 3. `values-xx`: `core-data` metinleri, `content_language`, `feature-main` `placement_options` (doğru şıkkın yeri aynı kalmalı).
 4. Arayüz metinlerindeki "Türkçe" ifadelerini o dile uyarla.
 5. Gizlilik sayfası ve Play mağaza açıklaması.
 
-Çeviri dosyaları backend deposunda `translations/{dil}.json`. Yükleme: `firebase database:set /wordTranslations/{dil} translations/{dil}.json`.
+Sunucu kodu istenen dili ayıkladığı için yeni bir dil yüklemek deploy gerektirmez.
 
 ## Fazlar
 
