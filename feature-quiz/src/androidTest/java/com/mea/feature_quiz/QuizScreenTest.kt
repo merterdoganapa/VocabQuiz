@@ -120,7 +120,7 @@ class QuizScreenTest {
         val calls = show(loaded())
 
         rule.onNodeWithContentDescription(str(CoreR.string.exit_session)).performClick()
-        rule.onNodeWithText(str(CoreR.string.cancel)).performClick()
+        rule.onNodeWithText(str(CoreR.string.keep_going)).performClick()
 
         rule.onNodeWithText("gather").assertIsDisplayed()
         assertEquals(0, calls.exit)

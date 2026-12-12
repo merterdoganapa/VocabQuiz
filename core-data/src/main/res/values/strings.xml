@@ -54,11 +54,11 @@
     <string name="sat">Sat</string>
 
     <string name="no_questions_available">There are not enough words for the quiz at this time. Please try again later.</string>
-    <string name="warning">Warning</string>
+    <string name="warning">Leave now?</string>
     <string name="no_flashcards_available">You’ve completed all flashcards. Great job!</string>
     <string name="words">words</string>
-    <string name="choose_the_correct_answer_from_the_options_below">Choose the correct answer from the options below</string>
-    <string name="exit_confirmation">Are you sure you want to exit? If you leave now, your progress will be lost.</string>
+    <string name="choose_the_correct_answer_from_the_options_below">Pick the right meaning</string>
+    <string name="exit_confirmation">If you leave now, this round will not be saved.</string>
     <string name="leave">Leave</string>
     <string name="cancel">Cancel</string>
 
@@ -514,4 +514,16 @@
     <string name="delete_account_confirm">Delete permanently</string>
     <string name="delete_account_failed">The account could not be deleted. Check your connection and try again.</string>
     <string name="privacy_policy_url" translatable="false">https://vocab-quiz-a098c.web.app/privacy.html</string>
+    <string name="pos_noun">noun</string>
+    <string name="pos_verb">verb</string>
+    <string name="pos_adjective">adjective</string>
+    <string name="pos_adverb">adverb</string>
+    <string name="pos_pronoun">pronoun</string>
+    <string name="pos_preposition">preposition</string>
+    <string name="pos_conjunction">conjunction</string>
+    <string name="pos_determiner">determiner</string>
+    <string name="pos_article">article</string>
+    <string name="pos_exclamation">exclamation</string>
+    <string name="pos_number">number</string>
+    <string name="keep_going">Keep going</string>
 </resources>

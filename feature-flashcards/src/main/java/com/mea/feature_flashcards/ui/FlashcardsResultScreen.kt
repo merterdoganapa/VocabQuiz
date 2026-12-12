@@ -111,7 +111,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 }
-                itemsIndexed(state.responses, key = { _, r -> r.flashcard.id }) { n, response ->
+                itemsIndexed(state.responses.sortedBy { it.answer == FlashcardAnswer.Know }, key = { _, r -> r.flashcard.id }) { n, response ->
                     LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "fr-w-${response.flashcard.id}")) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {

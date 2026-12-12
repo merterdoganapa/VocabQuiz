@@ -164,6 +164,10 @@ private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
         }
         return
     }
+    Box(Modifier.fillMaxSize()) {
+    IconButton(onClick = onExit, modifier = Modifier.align(Alignment.TopStart).padding(Spacing.xs)) {
+        Icon(Icons.Rounded.Close, stringResource(CoreR.string.back))
+    }
     Column(Modifier.fillMaxSize().padding(Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
             TactileBox(Modifier.size(96.dp).breathe(0.06f), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
@@ -176,6 +180,7 @@ private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
         Text(stringResource(CoreR.string.speed_intro), modifier = Modifier.staggeredEntrance(2, "speed-intro"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Spacing.xl))
         LexiconButton(stringResource(CoreR.string.speed_start), onClick = { countdown = 3 }, modifier = Modifier.fillMaxWidth().staggeredEntrance(3, "speed-start").breathe())
+    }
     }
 }
 
@@ -190,7 +195,7 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
             title = stringResource(CoreR.string.warning),
             message = stringResource(CoreR.string.exit_confirmation),
             confirmText = stringResource(CoreR.string.leave),
-            dismissText = stringResource(CoreR.string.cancel),
+            dismissText = stringResource(CoreR.string.keep_going),
             onConfirm = onExit,
             onDismiss = { confirmExit = false },
         )

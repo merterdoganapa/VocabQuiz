@@ -108,7 +108,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 }
-                itemsIndexed(result.attempts, key = { _, a -> a.questionId }) { n, attempt ->
+                itemsIndexed(result.attempts.sortedBy { it.isCorrect }, key = { _, a -> a.questionId }) { n, attempt ->
                     Box(Modifier.staggeredEntrance(n + 4, "attempt-${attempt.questionId}")) { AttemptCard(attempt) }
                 }
             }

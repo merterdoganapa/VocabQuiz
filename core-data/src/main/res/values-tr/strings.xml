@@ -7,7 +7,7 @@
 
     <string name="home">Ana Sayfa</string>
     <string name="profile">Profil</string>
-    <string name="streak_title">%1$d günlük giriş serisi</string>
+    <string name="streak_title">%1$d günlük seri</string>
     <string name="learn_today">Bugün Öğren</string>
     <string name="start_quiz">Quiz Başlat</string>
     <string name="search_words">Kelime ara...</string>
@@ -15,13 +15,13 @@
     <string name="my_words">Kelimelerim</string>
     <string name="your_saved_vocabulary_list">Kelime listen</string>
     <string name="logout">Çıkış Yap</string>
-    <string name="sign_out_of_your_account">Hesabınızdan çıkış yapın</string>
+    <string name="sign_out_of_your_account">Hesabından çıkış yap</string>
 
     <string name="i_know">Biliyorum</string>
     <string name="i_dont_know">Bilmiyorum</string>
     <string name="flashcards">Kartlar</string>
     <string name="tap_to_flip">Çevirmek için dokun</string>
-    <string name="flashcards_score_text">%2$d kelimeden %1$d tanesini bildiniz</string>
+    <string name="flashcards_score_text">%2$d kelimeden %1$d tanesini bildin</string>
     <string name="known">Bilinen</string>
     <string name="need_practice">Tekrar Gerekli</string>
 
@@ -36,7 +36,7 @@
     <string name="complete_quiz">Quiz’i Bitir</string>
 
     <!-- Quiz Result Screen -->
-    <string name="quiz_score_text">%2$d sorudan %1$d doğru cevapladınız</string>
+    <string name="quiz_score_text">%2$d sorudan %1$d tanesini doğru cevapladın</string>
     <string name="your_answer">Senin cevabın: %s</string>
     <string name="correct_answer">Doğru cevap: %s</string>
     <string name="correct">Doğru</string>
@@ -53,16 +53,16 @@
     <string name="fri">Cum</string>
     <string name="sat">Cts</string>
 
-    <string name="no_questions_available">Şu anda quiz için yeterli kelime bulunmamaktadır. Lütfen daha sonra tekrar deneyin.</string>
-    <string name="warning">Uyarı</string>
-    <string name="no_flashcards_available">Tüm kartları tamamladınız. Harika bir iş çıkardınız!</string>
+    <string name="no_questions_available">Şu anda quiz için yeterli kelime yok. Biraz sonra tekrar dene.</string>
+    <string name="warning">Çıkılsın mı?</string>
+    <string name="no_flashcards_available">Tüm kartları tamamladın. Harika iş!</string>
     <string name="words">kelime</string>
-    <string name="choose_the_correct_answer_from_the_options_below">Aşağıdaki seçeneklerden doğru cevabı seçin</string>
-    <string name="exit_confirmation">Çıkmak istediğinizden emin misiniz? Şimdi çıkarsanız ilerlemeniz silinecek.</string>
+    <string name="choose_the_correct_answer_from_the_options_below">Doğru anlamı seç</string>
+    <string name="exit_confirmation">Şimdi çıkarsan bu turdaki ilerlemen kaydedilmez.</string>
     <string name="leave">Çık</string>
     <string name="cancel">İptal</string>
 
-    <string name="check_internet_connection">Lütfen internet bağlantınızı kontrol edin ve tekrar deneyin.</string>
+    <string name="check_internet_connection">İnternet bağlantını kontrol edip tekrar dene.</string>
 
     <!-- Compose redesign -->
     <string name="error_generic">Bir şeyler ters gitti. Lütfen tekrar dene.</string>
@@ -513,4 +513,16 @@
     <string name="delete_account_confirmation">Kelimelerin, serin, XP, rozetlerin ve istatistiklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="delete_account_confirm">Kalıcı olarak sil</string>
     <string name="delete_account_failed">Hesap silinemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="pos_noun">isim</string>
+    <string name="pos_verb">fiil</string>
+    <string name="pos_adjective">sıfat</string>
+    <string name="pos_adverb">zarf</string>
+    <string name="pos_pronoun">zamir</string>
+    <string name="pos_preposition">edat</string>
+    <string name="pos_conjunction">bağlaç</string>
+    <string name="pos_determiner">belirteç</string>
+    <string name="pos_article">tanımlık</string>
+    <string name="pos_exclamation">ünlem</string>
+    <string name="pos_number">sayı</string>
+    <string name="keep_going">Devam et</string>
 </resources>

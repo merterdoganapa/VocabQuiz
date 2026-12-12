@@ -176,7 +176,7 @@ private fun QuestionContent(
             title = stringResource(CoreR.string.warning),
             message = stringResource(CoreR.string.exit_confirmation),
             confirmText = stringResource(CoreR.string.leave),
-            dismissText = stringResource(CoreR.string.cancel),
+            dismissText = stringResource(CoreR.string.keep_going),
             onConfirm = onExit,
             onDismiss = { confirmExit = false },
         )
