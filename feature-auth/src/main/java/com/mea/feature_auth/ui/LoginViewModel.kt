@@ -37,9 +37,8 @@ class LoginViewModel @Inject constructor(
                         userManager.setUserData(it)
                         _uiState.value = LoginUiState.Success(it.idToken)
                     }
-                    .onFailure {
-                        _uiState.value = LoginUiState.Error(it.message ?: "Unknown error occurred")
-                    }
+                    // No saved session is the normal state of a new or signed-out user, not an error to report.
+                    .onFailure { _uiState.value = LoginUiState.Initial }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

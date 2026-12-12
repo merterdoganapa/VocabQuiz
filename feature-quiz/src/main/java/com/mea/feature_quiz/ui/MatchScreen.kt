@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ambientBackground
 import com.mea.core_ui.components.ResultMascot
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
@@ -82,7 +83,7 @@ fun MatchScreen(
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize().systemBarsPadding()) {
+    Box(modifier.fillMaxSize().ambientBackground(LexiconTheme.colors.accentMatch).systemBarsPadding()) {
         when {
             state.result != null -> MatchResultScreen(state.result, onDone = onExit)
             state.isLoading || state.isSubmitting -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

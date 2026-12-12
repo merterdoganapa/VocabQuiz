@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ambientBackground
 import androidx.compose.animation.togetherWith
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
@@ -96,7 +97,7 @@ fun QuizScreen(
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize().systemBarsPadding()) {
+    Box(modifier.fillMaxSize().ambientBackground(LexiconTheme.colors.accentQuiz).systemBarsPadding()) {
         when {
             state.result != null -> QuizResultScreen(state.result, onDone = onExit)
 

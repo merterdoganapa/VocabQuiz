@@ -1,5 +1,14 @@
 package com.mea.core_ui.components
 
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -34,6 +43,9 @@ fun LexiconProgressBar(
     var target by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(progress) { target = progress.coerceIn(0f, 1f) }
     val animated by animateFloatAsState(target, tween(800, easing = FastOutSlowInEasing), label = "progress")
+    val shine by rememberInfiniteTransition(label = "shine").animateFloat(
+        -0.5f, 2.5f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "shineX",
+    )
     val shape = RoundedCornerShape(50)
     Box(
         modifier
@@ -47,7 +59,20 @@ fun LexiconProgressBar(
                 .fillMaxHeight()
                 .fillMaxWidth(animated)
                 .clip(shape)
-                .background(color),
+                .background(color)
+                .drawWithContent {
+                    // Gloss along the top, plus a highlight that sweeps across now and then.
+                    drawRoundRect(
+                        Color.White.copy(alpha = 0.25f),
+                        topLeft = Offset(size.height * 0.4f, size.height * 0.18f),
+                        size = Size((size.width - size.height * 0.8f).coerceAtLeast(0f), size.height * 0.22f),
+                        cornerRadius = CornerRadius(size.height),
+                    )
+                    val x = size.width * shine
+                    drawRect(
+                        Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.35f), Color.Transparent), x - size.height * 3, x + size.height * 3),
+                    )
+                },
         )
     }
 }

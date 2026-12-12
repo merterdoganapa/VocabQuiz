@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.confettiRain
 import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,7 +41,7 @@ internal fun GameResultScreen(
     onDone: () -> Unit,
 ) {
     SessionCelebrations(session)
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().confettiRain(ratio >= 0.8f)) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(Spacing.md),
             horizontalAlignment = Alignment.CenterHorizontally,

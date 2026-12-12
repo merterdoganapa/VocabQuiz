@@ -96,7 +96,7 @@ class LoginViewModelTest {
 
         vm.checkExistingSession()
 
-        assertEquals(LoginUiState.Error("User not found"), vm.uiState.value)
+        assertEquals(LoginUiState.Initial, vm.uiState.value)
         assertNull(users.getUserData())
     }
 

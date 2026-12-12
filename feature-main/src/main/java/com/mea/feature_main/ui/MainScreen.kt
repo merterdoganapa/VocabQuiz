@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.ambientBackground
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.fadeOut
@@ -139,7 +140,7 @@ private fun MainTabs(
         NavHost(
             navController,
             startDestination = TAB_HOME,
-            modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState),
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState).ambientBackground(),
             // Moving between tabs slides in the direction of the tab order; pushing a sub-page slides in from the right.
             enterTransition = {
                 val dir = tabDirection(initialState.destination.route, targetState.destination.route)

@@ -1,5 +1,9 @@
 package com.mea.core_ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -73,6 +77,11 @@ fun TactileBox(
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
     val lip by animateDpAsState(if (pressed && enabled) edge / 2 else edge, label = "tactileEdge")
+    val press by animateFloatAsState(
+        if (pressed && enabled) 0.96f else 1f,
+        spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
+        label = "tactilePress",
+    )
     val haptics = LocalHapticFeedback.current
     val click = if (onClick != null) {
         Modifier.clickable(source, null, enabled = enabled, role = role) {
@@ -82,6 +91,7 @@ fun TactileBox(
     } else Modifier
     Box(
         modifier
+            .graphicsLayer { scaleX = press; scaleY = press }
             .tactile(shape, container, edgeColor, lip, borderColor, borderWidth)
             .then(click),
         content = content,

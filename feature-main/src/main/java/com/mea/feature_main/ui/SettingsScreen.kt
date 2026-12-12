@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.LexiconTimePickerDialog
 import com.mea.core_ui.components.staggeredEntrance
 import android.Manifest
@@ -117,7 +118,7 @@ fun SettingsScreen(
     }
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(CoreR.string.settings), style = MaterialTheme.typography.headlineSmall) },
@@ -126,7 +127,7 @@ fun SettingsScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(CoreR.string.back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 // MainScreen already pads for the status bar; adding it here doubled the gap.
                 windowInsets = WindowInsets(0),
             )

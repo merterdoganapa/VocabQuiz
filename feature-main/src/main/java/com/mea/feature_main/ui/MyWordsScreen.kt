@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.LexiconLoading
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
@@ -62,7 +63,7 @@ fun MyWordsScreen(
 ) {
     Scaffold(
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(CoreR.string.my_words), style = MaterialTheme.typography.headlineSmall) },
@@ -71,7 +72,7 @@ fun MyWordsScreen(
                         Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(CoreR.string.back))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
                 // MainScreen already pads for the status bar; adding it here doubled the gap.
                 windowInsets = WindowInsets(0),
             )

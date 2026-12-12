@@ -46,14 +46,12 @@ fun MessageState(
             Alignment.CenterVertically,
         ),
     ) {
-        if (icon != null) {
-            androidx.compose.material3.Icon(
-                icon,
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        // The bird carries every empty and error page; [icon] is kept for callers but no longer drawn.
+        Mascot(
+            if (icon == null && actionText != null) MascotMood.Sad else MascotMood.Sleepy,
+            Modifier.staggeredEntrance(0, "msg-bird"),
+            size = 120.dp,
+        )
         androidx.compose.material3.Text(
             text = message,
             style = MaterialTheme.typography.bodyLarge,

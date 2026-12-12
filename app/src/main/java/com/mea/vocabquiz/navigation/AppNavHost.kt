@@ -1,5 +1,10 @@
 package com.mea.vocabquiz.navigation
 
+import com.mea.feature_auth.ui.LOGIN_ROUTE
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,10 +45,16 @@ fun AppNavHost(
         navController = navController,
         startDestination = if (startWithLogout) loginRoute(isLogout = true) else SPLASH_ROUTE,
         modifier = modifier,
-        enterTransition = { slideInHorizontally(tween(320)) { it / 6 } + fadeIn(tween(320)) },
+        enterTransition = {
+            if (isActivity(targetState.destination.route)) slideInVertically(tween(380)) { it / 5 } + scaleIn(tween(380), initialScale = 0.92f) + fadeIn(tween(300))
+            else slideInHorizontally(tween(320)) { it / 6 } + fadeIn(tween(320))
+        },
         exitTransition = { slideOutHorizontally(tween(320)) { -it / 10 } + fadeOut(tween(200)) },
         popEnterTransition = { slideInHorizontally(tween(320)) { -it / 10 } + fadeIn(tween(320)) },
-        popExitTransition = { slideOutHorizontally(tween(320)) { it / 6 } + fadeOut(tween(200)) },
+        popExitTransition = {
+            if (isActivity(initialState.destination.route)) slideOutVertically(tween(300)) { it / 5 } + scaleOut(tween(300), targetScale = 0.92f) + fadeOut(tween(240))
+            else slideOutHorizontally(tween(320)) { it / 6 } + fadeOut(tween(200))
+        },
     ) {
         splashScreen(
             onFinished = {
@@ -80,3 +91,7 @@ fun AppNavHost(
         )
     }
 }
+
+/** Learning sessions (quiz, cards, games) open like a sheet rising over the tabs. */
+private fun isActivity(route: String?): Boolean =
+    route != null && route != SPLASH_ROUTE && route != MAIN_ROUTE && !route.startsWith(LOGIN_ROUTE)

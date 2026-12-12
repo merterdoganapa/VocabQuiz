@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.confettiRain
 import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.lazy.itemsIndexed
 import com.mea.core_ui.components.staggeredEntrance
@@ -53,7 +54,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
     val lexicon = LexiconTheme.colors
 
     SessionCelebrations(state.session)
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().confettiRain(ratio >= EXCELLENT_THRESHOLD)) {
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(Spacing.md),

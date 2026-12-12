@@ -1,5 +1,13 @@
 package com.mea.feature_auth.ui
 
+import androidx.compose.foundation.shape.CircleShape
+import com.mea.core_ui.components.edge
+import com.mea.core_ui.components.staggeredEntrance
+import com.mea.core_ui.components.breathe
+import com.mea.core_ui.components.floatY
+import com.mea.core_ui.components.ambientBackground
+import com.mea.core_ui.components.MascotMood
+import com.mea.core_ui.components.Mascot
 import androidx.compose.material3.Snackbar
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -36,7 +44,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -139,6 +146,7 @@ fun LoginScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                .ambientBackground()
                 .padding(padding)
                 .systemBarsPadding()
                 .verticalScroll(rememberScrollState())
@@ -146,20 +154,7 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // The illustration has a white background, so it always sits on a white card.
-            TactileBox(
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                container = Color.White,
-                edgeColor = MaterialTheme.colorScheme.outlineVariant,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.welcoming_page),
-                    contentDescription = null,
-                    contentScale = ContentScale.FillWidth,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+            HeroBird()
 
             Spacer(Modifier.height(Spacing.xl))
 
@@ -168,6 +163,7 @@ fun LoginScreen(
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.staggeredEntrance(2, "login-title"),
             )
             Spacer(Modifier.height(Spacing.xs))
             Text(
@@ -175,11 +171,12 @@ fun LoginScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.staggeredEntrance(3, "login-sub"),
             )
 
             Spacer(Modifier.height(Spacing.xl))
 
-            Box(Modifier.height(60.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(60.dp).staggeredEntrance(5, "login-google"), contentAlignment = Alignment.Center) {
                 if (isLoading) {
                     LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
                 } else {
@@ -195,6 +192,37 @@ fun LoginScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+        }
+    }
+}
+
+/** Lexi surrounded by floating words: the app says what it does before any text is read. */
+@Composable
+private fun HeroBird() {
+    val lexicon = LexiconTheme.colors
+    Box(Modifier.fillMaxWidth().height(300.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(230.dp).breathe(0.05f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), CircleShape))
+        Box(Modifier.size(170.dp).breathe(0.08f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), CircleShape))
+        Mascot(MascotMood.Cheer, Modifier.staggeredEntrance(0, "login-bird"), size = 170.dp)
+        WordBubble("hello", "merhaba", lexicon.accentQuiz, Modifier.align(Alignment.TopStart).padding(top = 18.dp), 0f)
+        WordBubble("book", "kitap", lexicon.accentMatch, Modifier.align(Alignment.TopEnd).padding(top = 44.dp), 0.3f)
+        WordBubble("dream", "hayal", lexicon.accentSpell, Modifier.align(Alignment.BottomStart).padding(bottom = 30.dp), 0.6f)
+        WordBubble("sun", "güneş", lexicon.accentReview, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp), 0.85f)
+    }
+}
+
+@Composable
+private fun WordBubble(word: String, meaning: String, color: Color, modifier: Modifier, phase: Float) {
+    TactileBox(
+        modifier = modifier.floatY(amplitude = 8f, phase = phase),
+        shape = MaterialTheme.shapes.medium,
+        container = color,
+        edgeColor = color.edge(0.35f),
+        borderColor = null,
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(word, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            Text(meaning, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.85f))
         }
     }
 }

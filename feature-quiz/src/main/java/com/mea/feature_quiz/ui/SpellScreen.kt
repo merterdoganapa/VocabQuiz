@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.ambientBackground
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -76,7 +77,7 @@ fun SpellScreen(
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.fillMaxSize().systemBarsPadding()) {
+    Box(modifier.fillMaxSize().ambientBackground(LexiconTheme.colors.accentSpell).systemBarsPadding()) {
         when {
             state.result != null -> GameResultScreen(
                 title = stringResource(CoreR.string.spell_done),

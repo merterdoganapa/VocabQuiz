@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.confettiRain
 import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +50,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
     }
 
     SessionCelebrations(result.session)
-    Column(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize().confettiRain(ratio >= EXCELLENT_THRESHOLD)) {
         LazyColumn(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(Spacing.md),
