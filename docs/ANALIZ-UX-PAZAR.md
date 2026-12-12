@@ -22,6 +22,8 @@
 
 ## İsim
 
+**Karar (12 Aralık 2026): ad şimdilik VocabQuiz kalıyor.** Aşağıdaki seçenekler ileride bakmak için duruyor.
+
 Mağaza başlığı en fazla 30 karakter ([Google Play yardım](https://support.google.com/googleplay/android-developer/answer/13393723)).
 
 | Seçenek | Başlık | Artı | Eksi |
