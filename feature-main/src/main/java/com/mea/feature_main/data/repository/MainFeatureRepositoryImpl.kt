@@ -30,6 +30,8 @@ class MainFeatureRepositoryImpl @Inject constructor(
         return mainFeatureRemoteDataSource.getRecommendedWords(userId)
     }
 
+    override suspend fun deleteAccount(): Boolean = mainFeatureRemoteDataSource.deleteAccount()
+
     override suspend fun getStats(userId: String, localDate: String): Stats? {
         return mainFeatureRemoteDataSource.getStats(userId, localDate)?.toDomain()
     }

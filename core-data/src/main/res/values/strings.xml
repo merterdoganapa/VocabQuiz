@@ -505,4 +505,12 @@
     <string name="logout_confirmation">You will need to sign in again. Your progress stays in your account.</string>
     <string name="show_all_words">Show all (%1$d)</string>
     <string name="show_less">Show less</string>
+    <string name="profile_group_learning">Learning</string>
+    <string name="profile_group_app">App</string>
+    <string name="profile_group_account">Account</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="delete_account">Delete my account</string>
+    <string name="delete_account_confirmation">Your words, streak, XP, badges and statistics will be permanently deleted. This cannot be undone.</string>
+    <string name="delete_account_confirm">Delete permanently</string>
+    <string name="delete_account_failed">The account could not be deleted. Check your connection and try again.</string>
 </resources>

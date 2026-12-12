@@ -7,6 +7,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.platform.app.InstrumentationRegistry
@@ -124,7 +127,9 @@ class ProfileScreenTest {
         show(ProfileUiState(user, 1))
 
         rule.onNodeWithText(str(CoreR.string.my_words)).performClick()
-        rule.onNodeWithText(str(CoreR.string.logout)).performClick()
+        rule.onNodeWithText(str(CoreR.string.logout)).performScrollTo().performClick()
+        // Logging out asks first; the dialog's confirm button carries the same label as the row.
+        rule.onAllNodesWithText(str(CoreR.string.logout)).onLast().performClick()
 
         assertEquals(1, myWords)
         assertEquals(1, logout)

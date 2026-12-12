@@ -16,6 +16,8 @@ import javax.inject.Inject
 
 class GetWordsApiResponse : Response<GetWordsResponse>()
 
+class DeleteAccountApiResponse : Response<Any>()
+
 data class GetWordsResponse(
     val words: List<WordDto>
 )
@@ -65,6 +67,17 @@ class MainFeatureRemoteDataSource @Inject constructor(
         return apiResponse.data?.recommended?.map {
             it.toDomain()
         }
+    }
+
+    suspend fun deleteAccount(): Boolean {
+        // The server identifies the caller from the ID token alone.
+        val apiResponse = networkRequestable.request(
+            endpoint = "/api/delete-account",
+            method = HttpMethod.POST,
+            body = emptyMap<String, String>(),
+            responseType = object : TypeToken<DeleteAccountApiResponse>() {}
+        )
+        return apiResponse.status == 200
     }
 
     suspend fun getStats(userId: String, localDate: String): StatsResponse? {

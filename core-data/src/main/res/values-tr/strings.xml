@@ -505,4 +505,12 @@
     <string name="logout_confirmation">Tekrar giriş yapman gerekecek. İlerlemen hesabında kalır.</string>
     <string name="show_all_words">Tümünü göster (%1$d)</string>
     <string name="show_less">Daha az göster</string>
+    <string name="profile_group_learning">Öğrenme</string>
+    <string name="profile_group_app">Uygulama</string>
+    <string name="profile_group_account">Hesap</string>
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="delete_account">Hesabımı sil</string>
+    <string name="delete_account_confirmation">Kelimelerin, serin, XP, rozetlerin ve istatistiklerin kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
+    <string name="delete_account_confirm">Kalıcı olarak sil</string>
+    <string name="delete_account_failed">Hesap silinemedi. Bağlantını kontrol edip tekrar dene.</string>
 </resources>

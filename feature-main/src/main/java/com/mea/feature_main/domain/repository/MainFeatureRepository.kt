@@ -14,4 +14,7 @@ interface MainFeatureRepository {
     suspend fun getRecommendedWords(userId: String): List<Word>?
 
     suspend fun getStats(userId: String, localDate: String): Stats?
+
+    /** Permanently removes the signed-in user's data and sign-in; true once the server confirms it. */
+    suspend fun deleteAccount(): Boolean = false
 }

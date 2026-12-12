@@ -1,5 +1,14 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.LexiconLoading
+import com.mea.core_ui.components.LexiconProgressBar
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.Policy
+import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -61,6 +70,9 @@ import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
 
+/** Where the privacy policy is published (Firebase Hosting). */
+private const val PRIVACY_URL = "https://vocab-quiz-a098c.web.app/privacy.html"
+
 @Composable
 fun ProfileRoute(
     onMyWordsClick: () -> Unit,
@@ -75,7 +87,15 @@ fun ProfileRoute(
     // The level and streak come from the same source as the statistics tab.
     val statsViewModel: StatsViewModel = hiltViewModel()
     val stats by statsViewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick, stats = stats.stats, onTourClick = onTourClick)
+    // A deleted account has nothing left to show; leaving also clears the sign-in kept on the device.
+    LaunchedEffect(state.deletion) { if (state.deletion == Deletion.Done) onLogoutClick() }
+    ProfileScreen(
+        state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick,
+        stats = stats.stats,
+        onTourClick = onTourClick,
+        onDeleteAccount = viewModel::deleteAccount,
+        onDismissDeletionError = viewModel::dismissDeletionError,
+    )
 }
 
 @Composable
@@ -88,8 +108,11 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
     stats: Stats? = null,
     onTourClick: () -> Unit = {},
+    onDeleteAccount: () -> Unit = {},
+    onDismissDeletionError: () -> Unit = {},
 ) {
     var confirmLogout by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     if (confirmLogout) {
         ConfirmDialog(
             title = stringResource(CoreR.string.logout),
@@ -100,110 +123,140 @@ fun ProfileScreen(
             onDismiss = { confirmLogout = false },
         )
     }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(CoreR.string.delete_account),
+            message = stringResource(CoreR.string.delete_account_confirmation),
+            confirmText = stringResource(CoreR.string.delete_account_confirm),
+            dismissText = stringResource(CoreR.string.cancel),
+            onConfirm = { confirmDelete = false; onDeleteAccount() },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+    if (state.deletion == Deletion.Failed) {
+        ConfirmDialog(
+            title = stringResource(CoreR.string.delete_account),
+            message = stringResource(CoreR.string.delete_account_failed),
+            confirmText = stringResource(CoreR.string.retry),
+            dismissText = stringResource(CoreR.string.cancel),
+            onConfirm = onDeleteAccount,
+            onDismiss = onDismissDeletionError,
+        )
+    }
+    val uriHandler = LocalUriHandler.current
+    val scheme = MaterialTheme.colorScheme
+    val danger = LexiconTheme.colors.danger
     Column(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        Spacer(Modifier.height(Spacing.lg))
-        Avatar(url = state.user?.profilePictureUrl)
-        Spacer(Modifier.height(Spacing.md))
-        state.user?.username?.let {
-            Text(it, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
-        }
-        // The level card below carries the count; this line only stands in while it is unavailable.
-        state.learnedWordsCount?.takeIf { stats == null }?.let {
-            Spacer(Modifier.height(Spacing.xxs))
-            Text(
-                stringResource(CoreR.string.learned_words_count, it),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        IdentityCard(state, stats, Modifier.staggeredEntrance(0, "profile-level"))
+        stats?.let { StatTiles(it, Modifier.staggeredEntrance(1, "profile-tiles")) }
+
+        MenuGroup(stringResource(CoreR.string.profile_group_learning), Modifier.staggeredEntrance(2, "profile0")) {
+            MenuRow(
+                Icons.Rounded.MenuBook,
+                stringResource(CoreR.string.my_words),
+                (stats?.learnedCount ?: state.learnedWordsCount)?.let { stringResource(CoreR.string.learned_words_count, it) }
+                    ?: stringResource(CoreR.string.your_saved_vocabulary_list),
+                onMyWordsClick,
+            )
+            MenuDivider()
+            MenuRow(
+                Icons.Rounded.EmojiEvents,
+                stringResource(CoreR.string.badges),
+                stats?.takeIf { it.badges.isNotEmpty() }?.let { stringResource(CoreR.string.badges_earned_count, it.earnedBadges, it.badges.size) }
+                    ?: stringResource(CoreR.string.badges_your_collection),
+                onBadgesClick,
             )
         }
-        if (stats != null) {
-            Spacer(Modifier.height(Spacing.md))
-            LevelCard(stats, Modifier.staggeredEntrance(0, "profile-level"))
+        MenuGroup(stringResource(CoreR.string.profile_group_app), Modifier.staggeredEntrance(3, "profile1")) {
+            MenuRow(Icons.Rounded.Settings, stringResource(CoreR.string.settings), stringResource(CoreR.string.settings_subtitle), onSettingsClick)
+            MenuDivider()
+            MenuRow(Icons.Rounded.Explore, stringResource(CoreR.string.tour_replay), stringResource(CoreR.string.tour_replay_subtitle), onTourClick)
+            MenuDivider()
+            MenuRow(Icons.Rounded.Policy, stringResource(CoreR.string.privacy_policy), null, onClick = { uriHandler.openUri(PRIVACY_URL) })
         }
-        Spacer(Modifier.height(Spacing.md))
+        MenuGroup(stringResource(CoreR.string.profile_group_account), Modifier.staggeredEntrance(4, "profile3")) {
+            MenuRow(Icons.AutoMirrored.Rounded.Logout, stringResource(CoreR.string.logout), null, onClick = { confirmLogout = true })
+            MenuDivider()
+            if (state.deletion == Deletion.Running) {
+                Box(Modifier.fillMaxWidth().padding(Spacing.md), contentAlignment = Alignment.Center) { LexiconLoading(color = danger) }
+            } else {
+                MenuRow(Icons.Rounded.DeleteForever, stringResource(CoreR.string.delete_account), null, onClick = { confirmDelete = true }, tint = danger)
+            }
+        }
+    }
+}
 
-        ProfileAction(
-            modifier = Modifier.staggeredEntrance(1, "profile0"),
-            icon = Icons.Rounded.MenuBook,
-            title = stringResource(CoreR.string.my_words),
-            subtitle = stringResource(CoreR.string.your_saved_vocabulary_list),
-            onClick = onMyWordsClick,
-        )
-        Spacer(Modifier.height(Spacing.sm))
-        ProfileAction(
-            modifier = Modifier.staggeredEntrance(2, "profile1"),
-            icon = Icons.Rounded.EmojiEvents,
-            title = stringResource(CoreR.string.badges),
-            subtitle = stringResource(CoreR.string.badges_your_collection),
-            onClick = onBadgesClick,
-        )
-        Spacer(Modifier.height(Spacing.sm))
-        ProfileAction(
-            modifier = Modifier.staggeredEntrance(3, "profile2"),
-            icon = Icons.Rounded.Settings,
-            title = stringResource(CoreR.string.settings),
-            subtitle = stringResource(CoreR.string.settings_subtitle),
-            onClick = onSettingsClick,
-        )
-        Spacer(Modifier.height(Spacing.sm))
-        ProfileAction(
-            modifier = Modifier.staggeredEntrance(4, "profile-tour"),
-            icon = Icons.Rounded.Explore,
-            title = stringResource(CoreR.string.tour_replay),
-            subtitle = stringResource(CoreR.string.tour_replay_subtitle),
-            onClick = onTourClick,
-        )
-        Spacer(Modifier.height(Spacing.sm))
-        ProfileAction(
-            modifier = Modifier.staggeredEntrance(4, "profile3"),
-            icon = Icons.AutoMirrored.Rounded.Logout,
-            title = stringResource(CoreR.string.logout),
-            subtitle = stringResource(CoreR.string.sign_out_of_your_account),
-            onClick = { confirmLogout = true },
-            iconTint = LexiconTheme.colors.danger,
-            danger = true,
-        )
+/** Who is signed in and how far the level has come. */
+@Composable
+private fun IdentityCard(state: ProfileUiState, stats: Stats?, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    LexiconCard(modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Avatar(url = state.user?.profilePictureUrl)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                state.user?.username?.let {
+                    Text(it, style = MaterialTheme.typography.headlineSmall, color = scheme.onSurface)
+                }
+                if (stats != null) {
+                    val level = XpLevel.forXp(stats.xp)
+                    Text(stringResource(CoreR.string.level_label, level.level), style = MaterialTheme.typography.titleMedium, color = scheme.primary)
+                    LexiconProgressBar(level.ratio, color = scheme.primary, height = 10.dp)
+                    Text("${level.xpIntoLevel} / ${level.xpForNext} XP", style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+                } else {
+                    // The words count stands in while the level is unavailable.
+                    state.learnedWordsCount?.let {
+                        Text(stringResource(CoreR.string.learned_words_count, it), style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatTiles(stats: Stats, modifier: Modifier = Modifier) {
+    val lexicon = LexiconTheme.colors
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        StatTile(Icons.Rounded.LocalFireDepartment, lexicon.streak, stats.streak, stringResource(CoreR.string.stats_streak), Modifier.weight(1f))
+        StatTile(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, stats.xp, "XP", Modifier.weight(1f))
+        StatTile(Icons.Rounded.MenuBook, lexicon.success, stats.learnedCount, stringResource(CoreR.string.words), Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun StatTile(icon: ImageVector, tint: Color, value: Int, label: String, modifier: Modifier) {
+    LexiconCard(modifier, contentPadding = 12.dp) {
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(26.dp))
+            AnimatedCounter(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        }
     }
 }
 
 @Composable
 private fun Avatar(url: String?) {
-    val scale = remember { androidx.compose.animation.core.Animatable(0.6f) }
-    LaunchedEffect(Unit) {
-        scale.animateTo(1f, androidx.compose.animation.core.spring(androidx.compose.animation.core.Spring.DampingRatioMediumBouncy, androidx.compose.animation.core.Spring.StiffnessLow))
-    }
-    val spin by androidx.compose.animation.core.rememberInfiniteTransition(label = "avatarRing").animateFloat(
-        0f, 360f,
-        androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(6000, easing = androidx.compose.animation.core.LinearEasing)),
-        label = "avatarSpin",
-    )
     val primary = MaterialTheme.colorScheme.primary
     val ring = listOf(primary, LexiconTheme.colors.accentQuiz, LexiconTheme.colors.accentMatch, primary)
     Box(
         Modifier
-            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = scale.value.coerceIn(0f, 1f) }
-            .size(124.dp)
+            .size(84.dp)
             .drawBehind {
-                rotate(spin) {
-                    drawCircle(androidx.compose.ui.graphics.Brush.sweepGradient(ring), style = androidx.compose.ui.graphics.drawscope.Stroke(5.dp.toPx()))
-                }
+                drawCircle(androidx.compose.ui.graphics.Brush.sweepGradient(ring), style = androidx.compose.ui.graphics.drawscope.Stroke(4.dp.toPx()))
             },
         contentAlignment = Alignment.Center,
     ) {
         Box(
-            Modifier
-                .size(112.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
+            Modifier.size(74.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Rounded.Person, null, modifier = Modifier.size(56.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
+            Icon(Icons.Rounded.Person, null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
             if (!url.isNullOrBlank()) {
                 AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             }
@@ -211,64 +264,43 @@ private fun Avatar(url: String?) {
     }
 }
 
+/** A titled card holding related rows, so the screen reads as a few groups instead of a stack of buttons. */
 @Composable
-private fun ProfileAction(
-    modifier: Modifier = Modifier,
+private fun MenuGroup(title: String, modifier: Modifier = Modifier, rows: @Composable () -> Unit) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(
+            title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = Spacing.xs, top = Spacing.xs),
+        )
+        LexiconCard(Modifier.fillMaxWidth(), contentPadding = 0.dp) { rows() }
+    }
+}
+
+@Composable
+private fun MenuDivider() = HorizontalDivider(Modifier.padding(horizontal = Spacing.md), color = MaterialTheme.colorScheme.outlineVariant)
+
+@Composable
+private fun MenuRow(
     icon: ImageVector,
     title: String,
-    subtitle: String,
+    subtitle: String?,
     onClick: () -> Unit,
-    iconTint: Color = MaterialTheme.colorScheme.onPrimaryContainer,
-    danger: Boolean = false,
+    tint: Color = MaterialTheme.colorScheme.primary,
 ) {
-    LexiconCard(modifier = modifier.fillMaxWidth(), onClick = onClick) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Box(
-                Modifier.size(44.dp).background(
-                    if (danger) LexiconTheme.colors.dangerContainer else MaterialTheme.colorScheme.primaryContainer,
-                    MaterialTheme.shapes.medium,
-                ),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, null, tint = iconTint, modifier = Modifier.size(26.dp))
-            }
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.md, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.12f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
         }
-    }
-}
-
-@Composable
-private fun LevelCard(stats: Stats, modifier: Modifier = Modifier) {
-    val lexicon = LexiconTheme.colors
-    val scheme = MaterialTheme.colorScheme
-    val level = XpLevel.forXp(stats.xp)
-    LexiconCard(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            ProgressRing(level.ratio, size = 84.dp) {
-                Text(level.level.toString(), style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
-            }
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(CoreR.string.level_label, level.level), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
-                Text("${level.xpIntoLevel} / ${level.xpForNext} XP", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                Spacer(Modifier.height(Spacing.xs))
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                    MiniStat(Icons.Rounded.LocalFireDepartment, lexicon.streak, stats.streak, Modifier)
-                    MiniStat(Icons.Rounded.Diamond, scheme.primary, stats.xp, Modifier)
-                    MiniStat(Icons.Rounded.MenuBook, lexicon.success, stats.learnedCount, Modifier)
-                }
-            }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
-    }
-}
-
-@Composable
-private fun MiniStat(icon: ImageVector, tint: Color, value: Int, modifier: Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
-        AnimatedCounter(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

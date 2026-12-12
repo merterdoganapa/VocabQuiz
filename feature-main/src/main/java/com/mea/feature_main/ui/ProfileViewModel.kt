@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import com.mea.feature_main.domain.repository.MainFeatureRepository
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserData
@@ -18,16 +19,37 @@ data class ProfileUiState(
     val user: UserData? = null,
     /** Null until loaded (or if loading failed), so the UI can hide the stat. */
     val learnedWordsCount: Int? = null,
+    val deletion: Deletion = Deletion.Idle,
 )
+
+enum class Deletion { Idle, Running, Failed, Done }
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userManager: UserManager,
     private val getMyWordsUseCase: GetMyWordsUseCase,
+    private val repository: MainFeatureRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState(user = userManager.getUserData()))
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
+
+    fun deleteAccount() {
+        if (_uiState.value.deletion == Deletion.Running) return
+        _uiState.update { it.copy(deletion = Deletion.Running) }
+        viewModelScope.launch {
+            val deleted = try {
+                repository.deleteAccount()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                false
+            }
+            _uiState.update { it.copy(deletion = if (deleted) Deletion.Done else Deletion.Failed) }
+        }
+    }
+
+    fun dismissDeletionError() = _uiState.update { it.copy(deletion = Deletion.Idle) }
 
     fun refresh() {
         val userId = userManager.getUserData()?.userId ?: return
