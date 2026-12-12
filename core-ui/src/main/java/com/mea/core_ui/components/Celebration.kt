@@ -1,5 +1,6 @@
 package com.mea.core_ui.components
 
+import com.mea.core_data.avatar.Accessory
 import android.provider.Settings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -63,7 +64,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.random.Random
 
-enum class CelebrationKind { Badge, Level, Streak, Freeze }
+enum class CelebrationKind { Badge, Level, Streak, Freeze, Outfit }
 
 /** One full-screen moment. [big] is an optional large figure such as the streak length. */
 data class CelebrationItem(
@@ -71,6 +72,8 @@ data class CelebrationItem(
     val title: String,
     val detail: String,
     val big: String? = null,
+    /** An outfit that just opened, drawn in place of the icon. */
+    val accessory: Accessory? = null,
 )
 
 /**
@@ -160,14 +163,14 @@ private fun CelebrationContent(items: List<CelebrationItem>, continueLabel: Stri
 @Composable
 private fun accentFor(kind: CelebrationKind): Color = when (kind) {
     CelebrationKind.Badge -> LexiconTheme.colors.streak
-    CelebrationKind.Level -> MaterialTheme.colorScheme.primary
+    CelebrationKind.Level, CelebrationKind.Outfit -> MaterialTheme.colorScheme.primary
     CelebrationKind.Streak -> LexiconTheme.colors.streak
     CelebrationKind.Freeze -> Color(0xFF4FC3F7)
 }
 
 private fun iconFor(kind: CelebrationKind): ImageVector = when (kind) {
     CelebrationKind.Badge -> Icons.Rounded.EmojiEvents
-    CelebrationKind.Level -> Icons.Rounded.Star
+    CelebrationKind.Level, CelebrationKind.Outfit -> Icons.Rounded.Star
     CelebrationKind.Streak -> Icons.Rounded.LocalFireDepartment
     CelebrationKind.Freeze -> Icons.Rounded.AcUnit
 }
@@ -183,7 +186,12 @@ private fun Medal(item: CelebrationItem, accent: Color, key: Int) {
         contentAlignment = Alignment.Center,
     ) {
         Box(Modifier.size(128.dp).clip(CircleShape).background(accent), contentAlignment = Alignment.Center) {
-            if (item.big != null) {
+            if (item.accessory != null) {
+                // On white, so every colour of the outfit reads against the accent ring.
+                Box(Modifier.size(104.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                    AccessoryIcon(item.accessory, Modifier.size(80.dp))
+                }
+            } else if (item.big != null) {
                 Text(item.big, style = MaterialTheme.typography.displayMedium, color = Color.White)
             } else {
                 Icon(iconFor(item.kind), null, tint = Color.White, modifier = Modifier.size(72.dp))

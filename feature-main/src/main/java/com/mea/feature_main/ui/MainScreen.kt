@@ -211,7 +211,7 @@ private fun MainTabs(
                 SettingsRoute(onBack = { navController.popBackStack() })
             }
             composable(SHOP) {
-                ShopRoute(onBack = { navController.popBackStack() })
+                OutfitRoute(onBack = { navController.popBackStack() })
             }
             composable(BADGES) {
                 BadgesRoute(onBack = { navController.popBackStack() })

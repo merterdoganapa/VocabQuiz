@@ -1,5 +1,6 @@
 package com.mea.core_ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import com.mea.core_data.R as CoreR
 import com.mea.core_data.avatar.Accessory
 import com.mea.core_data.avatar.AccessorySlot
 
@@ -308,7 +310,39 @@ internal fun DrawScope.drawAccessory(item: Accessory, at: Anchors, u: Float, dy:
     }
 }
 
-/** The accessory on its own, centred and as large as fits, for the shop shelves. */
+/** The item's name. */
+@StringRes
+fun accessoryName(item: Accessory): Int = when (item) {
+    Accessory.BowTie -> CoreR.string.item_bow_tie
+    Accessory.RoundGlasses -> CoreR.string.item_round_glasses
+    Accessory.PartyHat -> CoreR.string.item_party_hat
+    Accessory.Scarf -> CoreR.string.item_scarf
+    Accessory.Sunglasses -> CoreR.string.item_sunglasses
+    Accessory.Cap -> CoreR.string.item_cap
+    Accessory.Headphones -> CoreR.string.item_headphones
+    Accessory.StarGlasses -> CoreR.string.item_star_glasses
+    Accessory.TopHat -> CoreR.string.item_top_hat
+    Accessory.GraduationCap -> CoreR.string.item_graduation_cap
+    Accessory.Cape -> CoreR.string.item_cape
+    Accessory.Crown -> CoreR.string.item_crown
+    Accessory.Tie -> CoreR.string.item_tie
+    Accessory.Beanie -> CoreR.string.item_beanie
+    Accessory.FlowerLei -> CoreR.string.item_flower_lei
+    Accessory.HeartGlasses -> CoreR.string.item_heart_glasses
+    Accessory.FlowerCrown -> CoreR.string.item_flower_crown
+    Accessory.Monocle -> CoreR.string.item_monocle
+    Accessory.Backpack -> CoreR.string.item_backpack
+    Accessory.CowboyHat -> CoreR.string.item_cowboy_hat
+    Accessory.PirateHat -> CoreR.string.item_pirate_hat
+    Accessory.NeonVisor -> CoreR.string.item_neon_visor
+    Accessory.GoldChain -> CoreR.string.item_gold_chain
+    Accessory.Halo -> CoreR.string.item_halo
+    Accessory.WizardHat -> CoreR.string.item_wizard_hat
+    Accessory.AngelWings -> CoreR.string.item_angel_wings
+    Accessory.DiamondCrown -> CoreR.string.item_diamond_crown
+}
+
+/** The accessory on its own, centred and as large as fits, for the wardrobe shelves. */
 @Composable
 fun AccessoryIcon(item: Accessory, modifier: Modifier = Modifier) {
     val at = anchorsOf(MascotKind.Fox)

@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
             val mascot by settings.mascot.collectAsState()
             val mascotName by settings.mascotName.collectAsState()
             val wardrobe by wardrobes.wardrobe.collectAsState()
+            val pro by money.isPro.collectAsState()
             val mascotHost = remember { MascotHost(settings::wasTipShown, settings::markTipShown) }
             val celebrations = remember { CelebrationHost() }
             // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
@@ -128,7 +129,7 @@ class MainActivity : ComponentActivity() {
                         LocalMonetization provides money,
                         LocalMascot provides MascotKind.fromWire(mascot),
                         LocalMascotHost provides mascotHost,
-                        LocalOutfit provides wardrobe.worn,
+                        LocalOutfit provides wardrobe.visible(pro),
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }

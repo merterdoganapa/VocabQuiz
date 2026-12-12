@@ -571,19 +571,16 @@
     <string name="energy_count">Energy: %1$d of %2$d</string>
     <string name="energy_unlimited">Unlimited energy</string>
     <string name="pro_benefit_energy">Unlimited energy</string>
-    <string name="shop_title">Shop</string>
-    <string name="shop_row_subtitle">Dress up %1$s with your XP</string>
+    <string name="shop_title">Wardrobe</string>
+    <string name="shop_row_subtitle">Outfits for %1$s open as you level up</string>
     <string name="shop_all">All</string>
     <string name="shop_slot_head">Hats</string>
     <string name="shop_slot_face">Glasses</string>
     <string name="shop_slot_neck">Neck</string>
     <string name="shop_slot_back">Back</string>
-    <string name="shop_hint">Tap something to try it on. Buying never lowers your level.</string>
-    <string name="shop_buy">Buy · %1$d XP</string>
+    <string name="shop_hint">Tap something to try it on. A new outfit opens with every level.</string>
     <string name="shop_wear">Wear</string>
     <string name="shop_take_off">Take off</string>
-    <string name="shop_short">%1$d more XP needed</string>
-    <string name="shop_owned">Owned</string>
     <string name="shop_worn">Wearing</string>
     <string name="item_bow_tie">Bow tie</string>
     <string name="item_round_glasses">Round glasses</string>
@@ -598,7 +595,6 @@
     <string name="item_cape">Cape</string>
     <string name="item_crown">Crown</string>
     <string name="shop_unlock_pro">Unlock with Pro</string>
-    <string name="shop_buy_failed">Could not buy it. Check your connection and try again.</string>
     <string name="pro_benefit_outfits">Exclusive mascot outfits</string>
     <string name="item_tie">Tie</string>
     <string name="item_beanie">Beanie</string>
@@ -615,4 +611,8 @@
     <string name="item_wizard_hat">Wizard hat</string>
     <string name="item_angel_wings">Angel wings</string>
     <string name="item_diamond_crown">Diamond crown</string>
+    <string name="shop_open">Unlocked</string>
+    <string name="shop_locked">Level %1$d · %2$d XP</string>
+    <string name="shop_more">%1$d XP to go</string>
+    <string name="celebrate_outfit_title">New outfit unlocked</string>
 </resources>

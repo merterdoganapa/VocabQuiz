@@ -572,19 +572,16 @@
     <string name="energy_count">Energía: %1$d de %2$d</string>
     <string name="energy_unlimited">Energía ilimitada</string>
     <string name="pro_benefit_energy">Energía ilimitada</string>
-    <string name="shop_title">Tienda</string>
-    <string name="shop_row_subtitle">Viste a %1$s con tus XP</string>
+    <string name="shop_title">Armario</string>
+    <string name="shop_row_subtitle">Sube de nivel y consigue trajes para %1$s</string>
     <string name="shop_all">Todo</string>
     <string name="shop_slot_head">Gorros</string>
     <string name="shop_slot_face">Gafas</string>
     <string name="shop_slot_neck">Cuello</string>
     <string name="shop_slot_back">Espalda</string>
-    <string name="shop_hint">Toca algo para probarlo. Comprar no baja tu nivel.</string>
-    <string name="shop_buy">Comprar · %1$d XP</string>
+    <string name="shop_hint">Toca algo para probarlo. Cada nivel desbloquea un traje nuevo.</string>
     <string name="shop_wear">Ponerse</string>
     <string name="shop_take_off">Quitar</string>
-    <string name="shop_short">Faltan %1$d XP</string>
-    <string name="shop_owned">Tuyo</string>
     <string name="shop_worn">Puesto</string>
     <string name="item_bow_tie">Pajarita</string>
     <string name="item_round_glasses">Gafas redondas</string>
@@ -599,7 +596,6 @@
     <string name="item_cape">Capa</string>
     <string name="item_crown">Corona</string>
     <string name="shop_unlock_pro">Desbloquear con Pro</string>
-    <string name="shop_buy_failed">No se pudo comprar. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="pro_benefit_outfits">Trajes exclusivos para la mascota</string>
     <string name="item_tie">Corbata</string>
     <string name="item_beanie">Gorro</string>
@@ -616,4 +612,8 @@
     <string name="item_wizard_hat">Sombrero de mago</string>
     <string name="item_angel_wings">Alas de ángel</string>
     <string name="item_diamond_crown">Corona de diamantes</string>
+    <string name="shop_open">Disponible</string>
+    <string name="shop_locked">Nivel %1$d · %2$d XP</string>
+    <string name="shop_more">Faltan %1$d XP</string>
+    <string name="celebrate_outfit_title">Nuevo traje desbloqueado</string>
 </resources>

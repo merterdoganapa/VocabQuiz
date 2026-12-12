@@ -5,52 +5,48 @@ import com.mea.core_data.avatar.AccessorySlot
 import com.mea.core_data.avatar.Look
 import com.mea.core_data.avatar.Wardrobe
 import com.mea.core_data.avatar.shouldPushLook
+import com.mea.core_data.session.XpLevel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WardrobeTest {
 
     @Test
-    fun `buying spends the balance and puts the item on`() {
-        val after = Wardrobe().buy(Accessory.PartyHat, totalXp = 135)
-        assertEquals(35, after.balance(135))
-        assertEquals(Accessory.PartyHat, after.worn[AccessorySlot.Head])
+    fun `every level from 2 to 22 opens exactly one outfit`() {
+        assertEquals((2..22).toList(), Accessory.entries.filter { !it.pro }.map { it.level }.sorted())
     }
 
     @Test
-    fun `nothing happens without enough balance`() {
-        val start = Wardrobe().buy(Accessory.PartyHat, totalXp = 135)
-        assertEquals(start, start.buy(Accessory.BowTie, totalXp = 135))
+    fun `a level is reached at the XP the ladder says`() {
+        for (level in 1..25) {
+            val xp = XpLevel.totalFor(level)
+            assertEquals(level, XpLevel.forXp(xp).level)
+            if (level > 1) assertEquals(level - 1, XpLevel.forXp(xp - 1).level)
+        }
     }
 
     @Test
-    fun `an owned item is not paid for twice`() {
-        val once = Wardrobe().buy(Accessory.BowTie, totalXp = 500)
-        assertEquals(once, once.buy(Accessory.BowTie, totalXp = 500))
+    fun `a locked outfit cannot be worn`() {
+        assertEquals(Wardrobe(), Wardrobe().wear(Accessory.Crown, playerLevel = 2, isPro = false))
+        val worn = Wardrobe().wear(Accessory.BowTie, playerLevel = 2, isPro = false)
+        assertEquals(Accessory.BowTie, worn.worn[AccessorySlot.Neck])
+        assertNull(worn.takeOff(AccessorySlot.Neck).worn[AccessorySlot.Neck])
     }
 
     @Test
-    fun `one item per slot and taking off keeps ownership`() {
-        val two = Wardrobe().buy(Accessory.PartyHat, 500).buy(Accessory.Cap, 500)
-        assertEquals(Accessory.Cap, two.worn[AccessorySlot.Head])
-        val off = two.takeOff(AccessorySlot.Head)
-        assertNull(off.worn[AccessorySlot.Head])
-        assertEquals(Accessory.PartyHat, off.wear(Accessory.PartyHat).worn[AccessorySlot.Head])
+    fun `Pro outfits hide when Pro ends and return with it`() {
+        val worn = Wardrobe().wear(Accessory.Halo, playerLevel = 1, isPro = true)
+        assertTrue(worn.visible(isPro = false).isEmpty())
+        assertEquals(Accessory.Halo, worn.visible(isPro = true)[AccessorySlot.Head])
     }
 
     @Test
-    fun `only owned items can be worn`() {
-        assertEquals(Wardrobe(), Wardrobe().wear(Accessory.Crown))
-    }
-
-    @Test
-    fun `Pro items need Pro to buy and stay wearable afterwards`() {
-        assertEquals(Wardrobe(), Wardrobe().buy(Accessory.Halo, totalXp = 5000))
-        val bought = Wardrobe().buy(Accessory.Halo, totalXp = 5000, isPro = true)
-        assertEquals(Accessory.Halo, bought.takeOff(AccessorySlot.Head).wear(Accessory.Halo).worn[AccessorySlot.Head])
+    fun `climbing levels reports what opened`() {
+        assertEquals(listOf(Accessory.RoundGlasses, Accessory.PartyHat), Accessory.unlockedBetween(2, 4))
+        assertTrue(Accessory.unlockedBetween(30, 31).isEmpty())
     }
 
     @Test

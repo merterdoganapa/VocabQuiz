@@ -8,6 +8,9 @@ data class XpLevel(val level: Int, val xpIntoLevel: Int, val xpForNext: Int) {
         /** XP needed to climb from [level] to the next one. */
         fun xpToNext(level: Int): Int = 100 + 25 * level
 
+        /** The total XP at which [level] is reached. */
+        fun totalFor(level: Int): Int = (1 until level).sumOf(::xpToNext)
+
         fun forXp(totalXp: Int): XpLevel {
             var level = 1
             var rest = totalXp.coerceAtLeast(0)

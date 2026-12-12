@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.mea.core_data.R as CoreR
+import com.mea.core_data.avatar.Accessory
 import com.mea.core_data.badges.BadgeCatalog
 import com.mea.core_data.session.SessionResult
 import com.mea.core_data.session.XpLevel
@@ -85,9 +86,14 @@ fun SessionCelebrations(result: SessionResult?) {
     val earnedTitle = stringResource(CoreR.string.celebrate_freeze_earned_title)
     val earnedDetail = stringResource(CoreR.string.celebrate_freeze_earned_detail)
 
+    val opened = Accessory.unlockedBetween(result.previousLevel, result.level)
+    val outfitTitle = stringResource(CoreR.string.celebrate_outfit_title)
+    val outfitNames = opened.map { stringResource(accessoryName(it)) }.joinToString(", ")
+
     val items = buildList {
         if (badgeNames.isNotEmpty()) add(CelebrationItem(CelebrationKind.Badge, badgeTitle, badgeNames.joinToString(", ")))
         if (result.level > result.previousLevel) add(CelebrationItem(CelebrationKind.Level, levelTitle, levelDetail, big = result.level.toString()))
+        if (opened.isNotEmpty()) add(CelebrationItem(CelebrationKind.Outfit, outfitTitle, outfitNames, accessory = opened.last()))
         if (result.streakExtended && result.streak in STREAK_MILESTONES) {
             add(CelebrationItem(CelebrationKind.Streak, streakTitle, streakDetail, big = result.streak.toString()))
         }

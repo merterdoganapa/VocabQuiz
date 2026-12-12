@@ -570,19 +570,16 @@
     <string name="energy_count">Enerji: %1$d / %2$d</string>
     <string name="energy_unlimited">Sınırsız enerji</string>
     <string name="pro_benefit_energy">Sınırsız enerji</string>
-    <string name="shop_title">Mağaza</string>
-    <string name="shop_row_subtitle">%1$s için XP ile kıyafet al</string>
+    <string name="shop_title">Gardırop</string>
+    <string name="shop_row_subtitle">Seviye atladıkça %1$s için kıyafet açılır</string>
     <string name="shop_all">Tümü</string>
     <string name="shop_slot_head">Şapka</string>
     <string name="shop_slot_face">Gözlük</string>
     <string name="shop_slot_neck">Boyun</string>
     <string name="shop_slot_back">Sırt</string>
-    <string name="shop_hint">Denemek için bir parçaya dokun. Alışveriş seviyeni düşürmez.</string>
-    <string name="shop_buy">Satın al · %1$d XP</string>
+    <string name="shop_hint">Denemek için bir parçaya dokun. Her seviyede yeni bir kıyafet açılır.</string>
     <string name="shop_wear">Giy</string>
     <string name="shop_take_off">Çıkar</string>
-    <string name="shop_short">%1$d XP daha gerek</string>
-    <string name="shop_owned">Sende</string>
     <string name="shop_worn">Üstünde</string>
     <string name="item_bow_tie">Papyon</string>
     <string name="item_round_glasses">Yuvarlak gözlük</string>
@@ -597,7 +594,6 @@
     <string name="item_cape">Pelerin</string>
     <string name="item_crown">Taç</string>
     <string name="shop_unlock_pro">Pro ile aç</string>
-    <string name="shop_buy_failed">Alınamadı. Bağlantını kontrol edip tekrar dene.</string>
     <string name="pro_benefit_outfits">Özel maskot kıyafetleri</string>
     <string name="item_tie">Kravat</string>
     <string name="item_beanie">Bere</string>
@@ -614,4 +610,8 @@
     <string name="item_wizard_hat">Büyücü şapkası</string>
     <string name="item_angel_wings">Melek kanatları</string>
     <string name="item_diamond_crown">Elmas taç</string>
+    <string name="shop_open">Açık</string>
+    <string name="shop_locked">Seviye %1$d · %2$d XP</string>
+    <string name="shop_more">%1$d XP kaldı</string>
+    <string name="celebrate_outfit_title">Yeni kıyafet açıldı</string>
 </resources>
