@@ -604,4 +604,25 @@
     <string name="celebrate_outfit_title">Nuevo traje desbloqueado</string>
     <string name="sound_setting">Efectos de sonido</string>
     <string name="sound_setting_hint">Un sonido para respuestas correctas e incorrectas</string>
+    <string name="pro_offer_headline">Aprende sin límites</string>
+    <string name="pro_offer_energy_title">Energía ilimitada</string>
+    <string name="pro_offer_energy_text">Juega todas las lecciones que quieras</string>
+    <string name="pro_offer_ads_title">Sin anuncios</string>
+    <string name="pro_offer_ads_text">Nada entre tú y tu próxima palabra</string>
+    <string name="pro_offer_outfits_title">Trajes exclusivos</string>
+    <string name="pro_offer_outfits_text">%1$d prendas solo para Pro</string>
+    <string name="pro_plan_yearly">Anual</string>
+    <string name="pro_plan_monthly">Mensual</string>
+    <string name="pro_plan_weekly">Semanal</string>
+    <string name="pro_plan_per_month">%1$s al mes</string>
+    <string name="pro_plan_save">Ahorra %1$d%%</string>
+    <string name="pro_plan_trial">Primeros %1$d días gratis</string>
+    <string name="pro_offer_continue">Continuar</string>
+    <string name="pro_offer_start_trial">Prueba gratis</string>
+    <string name="pro_offer_renews">Se renueva automáticamente hasta que canceles. Cancela cuando quieras en Google Play.</string>
+    <string name="pro_offer_restore">Restaurar compras</string>
+    <string name="pro_offer_failed">No se pudo completar la compra. Inténtalo de nuevo.</string>
+    <string name="pro_offer_pending">Tu pago está pendiente de aprobación. Pro se activará cuando se apruebe.</string>
+    <string name="pro_offer_nothing_to_restore">No se encontró ninguna suscripción para restaurar.</string>
+    <string name="pro_offer_retry">Reintentar</string>
 </resources>

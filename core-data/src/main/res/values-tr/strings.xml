@@ -602,4 +602,25 @@
     <string name="celebrate_outfit_title">Yeni kıyafet açıldı</string>
     <string name="sound_setting">Ses efektleri</string>
     <string name="sound_setting_hint">Doğru ve yanlış cevaplarda ses çalar</string>
+    <string name="pro_offer_headline">Sınır olmadan öğren</string>
+    <string name="pro_offer_energy_title">Sınırsız enerji</string>
+    <string name="pro_offer_energy_text">İstediğin kadar ders oyna</string>
+    <string name="pro_offer_ads_title">Reklamsız</string>
+    <string name="pro_offer_ads_text">Sıradaki kelimeyle aranda hiçbir şey yok</string>
+    <string name="pro_offer_outfits_title">Özel kıyafetler</string>
+    <string name="pro_offer_outfits_text">Yalnız Pro’ya özel %1$d parça</string>
+    <string name="pro_plan_yearly">Yıllık</string>
+    <string name="pro_plan_monthly">Aylık</string>
+    <string name="pro_plan_weekly">Haftalık</string>
+    <string name="pro_plan_per_month">Ayda %1$s</string>
+    <string name="pro_plan_save">%%%1$d tasarruf</string>
+    <string name="pro_plan_trial">İlk %1$d gün ücretsiz</string>
+    <string name="pro_offer_continue">Devam et</string>
+    <string name="pro_offer_start_trial">Ücretsiz dene</string>
+    <string name="pro_offer_renews">İptal edene kadar otomatik yenilenir. Google Play’den istediğin zaman iptal edebilirsin.</string>
+    <string name="pro_offer_restore">Satın almaları geri yükle</string>
+    <string name="pro_offer_failed">Satın alma tamamlanamadı. Lütfen tekrar dene.</string>
+    <string name="pro_offer_pending">Ödemen onay bekliyor. Onaylanınca Pro açılacak.</string>
+    <string name="pro_offer_nothing_to_restore">Geri yüklenecek abonelik bulunamadı.</string>
+    <string name="pro_offer_retry">Tekrar dene</string>
 </resources>

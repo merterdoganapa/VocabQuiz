@@ -603,4 +603,25 @@
     <string name="celebrate_outfit_title">New outfit unlocked</string>
     <string name="sound_setting">Sound effects</string>
     <string name="sound_setting_hint">A sound for right and wrong answers</string>
+    <string name="pro_offer_headline">Learn without limits</string>
+    <string name="pro_offer_energy_title">Unlimited energy</string>
+    <string name="pro_offer_energy_text">Play as many lessons as you like</string>
+    <string name="pro_offer_ads_title">No ads</string>
+    <string name="pro_offer_ads_text">Nothing between you and your next word</string>
+    <string name="pro_offer_outfits_title">Exclusive outfits</string>
+    <string name="pro_offer_outfits_text">%1$d looks only Pro can dress up in</string>
+    <string name="pro_plan_yearly">Yearly</string>
+    <string name="pro_plan_monthly">Monthly</string>
+    <string name="pro_plan_weekly">Weekly</string>
+    <string name="pro_plan_per_month">%1$s per month</string>
+    <string name="pro_plan_save">Save %1$d%%</string>
+    <string name="pro_plan_trial">First %1$d days free</string>
+    <string name="pro_offer_continue">Continue</string>
+    <string name="pro_offer_start_trial">Start free trial</string>
+    <string name="pro_offer_renews">Renews automatically until you cancel. Cancel any time in Google Play.</string>
+    <string name="pro_offer_restore">Restore purchases</string>
+    <string name="pro_offer_failed">The purchase did not go through. Please try again.</string>
+    <string name="pro_offer_pending">Your payment is waiting for approval. Pro opens once it goes through.</string>
+    <string name="pro_offer_nothing_to_restore">No subscription found to restore.</string>
+    <string name="pro_offer_retry">Try again</string>
 </resources>

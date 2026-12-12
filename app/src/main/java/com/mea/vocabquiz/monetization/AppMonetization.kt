@@ -6,7 +6,6 @@ import com.mea.core_data.energy.EnergyRepository
 import com.mea.core_data.monetization.ProRepository
 import com.mea.core_data.monetization.XpBonus
 import com.mea.core_ui.components.Monetization
-import com.revenuecat.purchases.CustomerInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -101,9 +100,6 @@ class AppMonetization @Inject constructor(
     fun closePaywall() {
         _paywallOpen.value = false
     }
-
-    /** A purchase or restore went through. */
-    fun onPurchased(info: CustomerInfo) = purchases.accept(info)
 
     override fun openCustomerCenter() {
         _customerCenterOpen.value = true

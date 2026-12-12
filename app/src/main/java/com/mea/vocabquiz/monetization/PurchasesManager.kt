@@ -1,5 +1,6 @@
 package com.mea.vocabquiz.monetization
 
+import android.app.Activity
 import android.content.Context
 import android.util.Log
 import com.mea.core_data.Analytics
@@ -9,18 +10,27 @@ import com.mea.core_network.AppLanguage
 import com.mea.vocabquiz.BuildConfig
 import com.revenuecat.purchases.CustomerInfo
 import com.revenuecat.purchases.LogLevel
+import com.revenuecat.purchases.PurchaseParams
 import com.revenuecat.purchases.Purchases
 import com.revenuecat.purchases.PurchasesConfiguration
+import com.revenuecat.purchases.PurchasesErrorCode
 import com.revenuecat.purchases.PurchasesException
+import com.revenuecat.purchases.PurchasesTransactionException
 import com.revenuecat.purchases.awaitCustomerInfo
 import com.revenuecat.purchases.awaitLogIn
+import com.revenuecat.purchases.awaitOfferings
+import com.revenuecat.purchases.awaitPurchase
+import com.revenuecat.purchases.awaitRestore
 import com.revenuecat.purchases.interfaces.UpdatedCustomerInfoListener
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
 /** The RevenueCat entitlement that unlocks Pro. Its products are yearly, monthly and weekly. */
 const val PRO_ENTITLEMENT = "vocabquiz_pro"
+
+enum class PurchaseOutcome { Done, Cancelled, Pending, Failed }
 
 /**
  * Subscriptions through RevenueCat. Customers are identified by the signed-in user's id, so Pro follows the
@@ -72,6 +82,49 @@ class PurchasesManager @Inject constructor(
         return true
     }
 
+    /** What is on sale now; empty when it cannot be read. */
+    suspend fun plans(): List<ProPlan> {
+        val purchases = purchases() ?: return emptyList()
+        return try {
+            val locale = Locale.forLanguageTag(AppLanguage.current(context))
+            plans(purchases.awaitOfferings().current?.availablePackages.orEmpty(), locale)
+        } catch (e: PurchasesException) {
+            Log.w(TAG, "Could not read offerings: ${e.code} ${e.underlyingErrorMessage.orEmpty()}")
+            emptyList()
+        }
+    }
+
+    suspend fun buy(activity: Activity, plan: ProPlan): PurchaseOutcome {
+        val purchases = purchases() ?: return PurchaseOutcome.Failed
+        analytics.log("purchase_start", mapOf("product" to plan.pack.product.id))
+        return try {
+            accept(purchases.awaitPurchase(PurchaseParams.Builder(activity, plan.pack).build()).customerInfo)
+            analytics.log("purchase_success")
+            PurchaseOutcome.Done
+        } catch (e: PurchasesTransactionException) {
+            when {
+                e.userCancelled -> PurchaseOutcome.Cancelled
+                e.code == PurchasesErrorCode.PaymentPendingError -> PurchaseOutcome.Pending
+                else -> {
+                    analytics.log("purchase_error", mapOf("code" to e.code.name))
+                    PurchaseOutcome.Failed
+                }
+            }
+        }
+    }
+
+    /** [PurchaseOutcome.Cancelled] stands for "there was nothing to restore". */
+    suspend fun restore(): PurchaseOutcome {
+        val purchases = purchases() ?: return PurchaseOutcome.Failed
+        return try {
+            val info = purchases.awaitRestore()
+            accept(info)
+            if (PRO_ENTITLEMENT in info.entitlements.active) PurchaseOutcome.Done else PurchaseOutcome.Cancelled
+        } catch (e: PurchasesException) {
+            PurchaseOutcome.Failed
+        }
+    }
+
     /** Also called by the SDK whenever a purchase, renewal or restore changes what the customer owns. */
     fun accept(info: CustomerInfo) {
         // An answer about anyone but the signed-in user says nothing about them.
@@ -80,10 +133,6 @@ class PurchasesManager @Inject constructor(
         // No expiry date means it never runs out.
         pro.fromStore(if (entitlement == null) 0 else entitlement.expirationDate?.time ?: Long.MAX_VALUE)
     }
-
-    fun purchaseStarted(productId: String) = analytics.log("purchase_start", mapOf("product" to productId))
-    fun purchaseCompleted() = analytics.log("purchase_success")
-    fun purchaseFailed(code: String) = analytics.log("purchase_error", mapOf("code" to code))
 
     private companion object {
         const val TAG = "Purchases"

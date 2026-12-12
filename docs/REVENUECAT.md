@@ -48,7 +48,7 @@ Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanı
 1. **Entitlement:** `vocabquiz_pro`.
 2. **Ürünler:** `weekly`, `monthly`, `yearly`; üçünü de yetkiye bağla.
 3. **Offering:** `default` (current), paketler `$rc_weekly`, `$rc_monthly`, `$rc_annual`.
-4. **Paywall:** `default` offering'i için bir paywall tasarlayıp **yayınla**. Türkçe ve İspanyolca metin ekle. Yayınlanana kadar SDK sade bir varsayılan şablon gösterir.
+4. **Paywall:** panelde tasarlamak gerekmez; ekran uygulamanın içinde. Paneldeki paywall kullanılmıyor.
 5. **Customer Center:** metinleri ve destek e-postasını ayarla.
 
 ### 4. Google Play'e geçiş (yayından önce)
@@ -89,14 +89,8 @@ Ekranlar bunu doğrudan sormaz; `ProRepository.isPro` akışını izler.
 
 ### Paywall
 
-```kotlin
-Paywall(
-    PaywallOptions.Builder(dismissRequest = onClose)
-        .setShouldDisplayDismissButton(true)
-        .setListener(listener) // onPurchaseCompleted, onPurchaseError, onRestoreCompleted
-        .build(),
-)
-```
+Ekran uygulamada (`PaywallScreen.kt`); planları ve fiyatları `default` offering'den alır (`ProPlan.kt`).
+Aylık fiyat varsa yıllık planda tasarruf yüzdesi, mağaza ücretsiz deneme veriyorsa deneme süresi gösterilir.
 
 ### Customer Center
 
@@ -106,7 +100,7 @@ CustomerCenter(modifier = Modifier.fillMaxSize(), onDismiss = onClose)
 
 Profil → "Aboneliği yönet" açar.
 
-### Kendi ekranından satın alma (şu an kullanılmıyor, paywall yapıyor)
+### Satın alma ve geri yükleme
 
 ```kotlin
 try {
@@ -127,6 +121,7 @@ val restored = Purchases.sharedInstance.awaitRestore()
 - SDK çağrıları `PurchasesException` yakalanarak yapılır; çevrimdışıyken SDK önbellekten cevap verir.
 - Pro'yu yetkiden oku, ürün kimliğinden değil: yeni plan eklemek kod istemez.
 - Fiyatları koda yazma; paywall mağazadan alır.
+- Pro’nun verdikleri değişirse paywall metinlerini (`pro_offer_*`, üç dil) de güncelle.
 - "Geri yükle" her zaman erişilebilir olmalı (paywall ve Customer Center'da var).
 - Sunucudan gelen bir içerik ileride Pro yapılırsa sunucu RevenueCat'e kendisi sormalı; istemcinin sözü yetmez.
 - Gizlilik sayfasına ve Play "Veri güvenliği" formuna RevenueCat (satın alma geçmişi, kullanıcı kimliği) eklenmeli.
