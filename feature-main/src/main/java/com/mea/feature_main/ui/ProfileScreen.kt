@@ -199,7 +199,7 @@ fun ProfileScreen(
                     Icons.Rounded.WorkspacePremium,
                     stringResource(if (pro) CoreR.string.pro_manage else CoreR.string.pro_upgrade),
                     stringResource(if (pro) CoreR.string.pro_active else CoreR.string.pro_row_subtitle),
-                    onClick = { if (pro) uriHandler.openUri(MANAGE_SUBSCRIPTION_URL) else money.openPaywall() },
+                    onClick = { if (pro) money.openCustomerCenter() else money.openPaywall() },
                 )
                 val consent by money.adPrivacyOptions.collectAsState()
                 val activity = LocalContext.current.findActivity()
@@ -228,7 +228,6 @@ fun ProfileScreen(
     }
 }
 
-private const val MANAGE_SUBSCRIPTION_URL = "https://play.google.com/store/account/subscriptions?package=com.mea.vocabquiz"
 
 /** Who is signed in and how far the level has come. */
 @Composable

@@ -19,6 +19,7 @@ import com.mea.core_network.AppLanguage
 import com.mea.core_ui.components.LocalMonetization
 import com.mea.vocabquiz.monetization.AppMonetization
 import com.mea.vocabquiz.monetization.EnergySheet
+import com.mea.vocabquiz.monetization.CustomerCenterScreen
 import com.mea.vocabquiz.monetization.PaywallScreen
 import android.graphics.Color
 import android.os.Bundle
@@ -162,6 +163,8 @@ class MainActivity : ComponentActivity() {
                                 CelebrationLayer(celebrations)
                                 val paywall by money.paywallOpen.collectAsState()
                                 if (paywall) PaywallScreen(money)
+                                val customerCenter by money.customerCenterOpen.collectAsState()
+                                if (customerCenter) CustomerCenterScreen(money)
                             } else {
                                 LanguageScreen(current = language, onContinue = { code ->
                                     val changed = code != language

@@ -17,9 +17,11 @@ val admobRewardedId = "ca-app-pub-8148037787730261/4742527809"
 val admobInterstitialId = "ca-app-pub-8148037787730261/3780799929"
 // Full-screen ads between lessons; AdPolicy limits how often one appears.
 val interstitialAdsInRelease = true
-// Subscription ids created in Play Console; they must match PRO_PRODUCTS on the server.
-val proMonthlyProductId = "pro_monthly"
-val proYearlyProductId = "pro_yearly"
+// RevenueCat public SDK keys (subscriptions). The server holds the same key in functions/src/logic/revenuecat.ts.
+// Debug uses the Test Store. Release needs the Google Play key (goog_...): the SDK crashes a release build
+// that is configured with a test key, so while this is empty the release build offers no subscription.
+val revenueCatTestKey = "test_bBstphlgAYSaqQWUKCoWATWsyhE"
+val revenueCatPlayKey = ""
 
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val testRewardedId = "ca-app-pub-3940256099942544/5224354917"
@@ -48,14 +50,13 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "PRO_MONTHLY_ID", "\"$proMonthlyProductId\"")
-        buildConfigField("String", "PRO_YEARLY_ID", "\"$proYearlyProductId\"")
     }
 
     buildTypes {
         debug {
             manifestPlaceholders["admobAppId"] = testAdmobAppId
             buildConfigField("String", "ADMOB_REWARDED_ID", "\"$testRewardedId\"")
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenueCatTestKey\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
             buildConfigField("boolean", "INTERSTITIAL_ADS", "true")
         }
@@ -63,6 +64,7 @@ android {
             // The ads SDK refuses to start without an app id, so an unset one falls back to the test id.
             manifestPlaceholders["admobAppId"] = admobAppId.ifEmpty { testAdmobAppId }
             buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
+            buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenueCatPlayKey\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
             buildConfigField("boolean", "INTERSTITIAL_ADS", "$interstitialAdsInRelease")
             isMinifyEnabled = false
@@ -106,7 +108,8 @@ dependencies {
     // Money: ads with their consent form, and subscriptions
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
-    implementation(libs.billing)
+    implementation(libs.revenuecat)
+    implementation(libs.revenuecat.ui)
 
     implementation(project(":core-data"))
     implementation(project(":core-network"))

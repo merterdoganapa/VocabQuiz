@@ -40,6 +40,7 @@ interface Monetization {
     suspend fun doubleXp(sessionId: String): XpBonus?
     suspend fun claimFreeze(): Int?
     fun openPaywall()
+    fun openCustomerCenter()
     fun showAdPrivacyOptions(activity: Activity)
 }
 

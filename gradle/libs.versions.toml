@@ -1,14 +1,14 @@
 [versions]
 work = "2.9.1"
-agp = "8.5.2"
-kotlin = "2.0.0"
-kotlin-kapt = "2.0.10"
-ksp = "2.0.0-1.0.21"
+agp = "8.7.3"
+kotlin = "2.2.21"
+kotlin-kapt = "2.2.21"
+ksp = "2.2.21-2.0.4"
 androidxActivity = "1.9.1"
 androidxCore = "1.13.1"
 androidxLifecycle = "2.8.4"
 androidxNavigation = "2.8.9"
-hilt = "2.51.1"
+hilt = "2.57.2"
 retrofit = "2.11.0"
 okHttp = "4.12.0"
 coroutines = "1.8.1"
@@ -78,7 +78,8 @@ ktor-client-serialization = { module = "io.ktor:ktor-client-serialization", vers
 ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-gson = { module = "io.ktor:ktor-serialization-gson", version.ref = "ktor" }
-billing = { module = "com.android.billingclient:billing", version = "8.0.0" }
+revenuecat = { module = "com.revenuecat.purchases:purchases", version = "11.9.0" }
+revenuecat-ui = { module = "com.revenuecat.purchases:purchases-ui", version = "11.9.0" }
 user-messaging-platform = { module = "com.google.android.ump:user-messaging-platform", version = "3.1.0" }
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-config = { module = "com.google.firebase:firebase-config" }

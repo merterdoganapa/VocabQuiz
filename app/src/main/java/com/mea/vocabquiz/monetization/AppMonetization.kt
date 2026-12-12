@@ -6,6 +6,7 @@ import com.mea.core_data.energy.EnergyRepository
 import com.mea.core_data.monetization.ProRepository
 import com.mea.core_data.monetization.XpBonus
 import com.mea.core_ui.components.Monetization
+import com.revenuecat.purchases.CustomerInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +21,7 @@ import javax.inject.Singleton
 class AppMonetization @Inject constructor(
     private val pro: ProRepository,
     private val ads: AdsManager,
-    val billing: BillingManager,
+    val purchases: PurchasesManager,
     private val analytics: Analytics,
     private val energyStore: EnergyRepository,
 ) : Monetization {
@@ -30,6 +31,9 @@ class AppMonetization @Inject constructor(
 
     private val _energyOpen = MutableStateFlow(false)
     val energyOpen: StateFlow<Boolean> = _energyOpen.asStateFlow()
+
+    private val _customerCenterOpen = MutableStateFlow(false)
+    val customerCenterOpen: StateFlow<Boolean> = _customerCenterOpen.asStateFlow()
 
     override val energy = energyStore.energy
     override val isPro = pro.isPro
@@ -49,11 +53,9 @@ class AppMonetization @Inject constructor(
     fun onHome(activity: Activity) {
         energyStore.refresh()
         scope.launch {
+            purchases.sync()
             pro.refresh()
-            if (!pro.isPro.value) {
-                billing.restore()
-                ads.prepare(activity)
-            }
+            if (!pro.isPro.value) ads.prepare(activity)
         }
     }
 
@@ -93,11 +95,24 @@ class AppMonetization @Inject constructor(
 
     override fun openPaywall() {
         analytics.log("paywall_view")
-        billing.loadPlans()
         _paywallOpen.value = true
     }
 
     fun closePaywall() {
         _paywallOpen.value = false
+    }
+
+    /** A purchase or restore went through: unlock now, then let the server check it for itself. */
+    fun onPurchased(info: CustomerInfo) {
+        purchases.accept(info)
+        scope.launch { pro.refresh() }
+    }
+
+    override fun openCustomerCenter() {
+        _customerCenterOpen.value = true
+    }
+
+    fun closeCustomerCenter() {
+        _customerCenterOpen.value = false
     }
 }

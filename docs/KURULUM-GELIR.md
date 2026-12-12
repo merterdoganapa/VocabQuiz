@@ -16,30 +16,17 @@ Kod hazır. Gerçek reklam ve satın alma için aşağıdakiler senin hesapları
 
 Kimlikler 12 Aralık 2026'da koda yazıldı. Boş kalan bir kimlik o reklam türünü kapatır. Debug sürümü her zaman Google'ın test reklamlarını kullanır. Kendi cihazında gerçek reklama tıklama.
 
-## 2. Play Console
+## 2. Abonelikler (RevenueCat)
 
-1. Ödeme profilini ve banka bilgilerini tamamla.
-2. İmzalı AAB'yi en az dahili test kanalına yükle. Ürünler ancak bundan sonra uygulamada görünür.
-3. İki abonelik oluştur. Kimlikler `build.gradle.kts` ve sunucudaki `PRO_PRODUCTS` ile aynı olmalı:
-   - `pro_monthly` (öneri: 79,99 TL)
-   - `pro_yearly` (öneri: 499,99 TL, 7 gün ücretsiz deneme teklifi)
-4. **Lisans testi** listesine kendi hesabını ekle; test alımlarında para çekilmez.
+Adım adım: [REVENUECAT.md](REVENUECAT.md).
 
-## 3. Sunucunun satın almayı doğrulayabilmesi
-
-1. Google Cloud'da `vocab-quiz-a098c` projesi için **Google Play Android Developer API**'yi aç.
-2. Play Console → Kullanıcılar ve izinler → functions servis hesabını davet et. Varsayılan hesap `<proje-numarası>-compute@developer.gserviceaccount.com` biçimindedir.
-3. İzinler: finansal verileri görüntüleme, siparişleri ve abonelikleri yönetme.
-
-## 4. Deploy
+## 3. Deploy
 
 ```powershell
 firebase deploy --only functions,hosting
 ```
 
-Hosting de gerekli: yeni `/api/verify-purchase`, `/api/get-entitlement`, `/api/claim-reward` yolları ve `/api/delete-account` oradan yönlendiriliyor.
-
-## 5. Aç / kapat (`app/build.gradle.kts`)
+## 4. Aç / kapat (`app/build.gradle.kts`)
 
 Remote Config kullanılmıyor; değişiklik yeni sürümle yayınlanır.
 
@@ -53,7 +40,7 @@ Enerji kuralları `EnergyRules.kt` dosyasında: kapasite 5, 4 saatte 1, reklam b
 
 Geçiş reklamı açık. Kuralları `AdPolicy.kt` dosyasında: 2 derste en fazla 1, en az 3 dakika ara, günde en fazla 4.
 
-## 6. Play beyanları
+## 5. Play beyanları
 
 - "Uygulama reklam içeriyor": evet.
 - Reklam kimliği: reklam ve analiz amacıyla kullanılıyor.
