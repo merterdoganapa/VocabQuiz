@@ -66,12 +66,14 @@ class WardrobeRepository @Inject constructor(
             server = call(
                 "look", "worn" to local.worn.toList(), "mascot" to local.mascot, "mascotName" to local.mascotName,
             ) ?: return@withLock
+            // What was sent, not what is worn now: a change made meanwhile still counts as unsent.
+            remember(local)
         } else {
             server.mascot?.let(settings::setMascot)
             server.mascotName?.let(settings::setMascotName)
             save(Wardrobe(server.worn.orEmpty().mapNotNull(Accessory::fromWire).associateBy { it.slot }))
+            remember(look(_wardrobe.value))
         }
-        remember(look(_wardrobe.value))
     }
 
     private fun look(wardrobe: Wardrobe) =

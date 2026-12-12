@@ -1,5 +1,7 @@
 package com.mea.vocabquiz
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.LaunchedEffect
 import com.mea.core_ui.components.MascotSheetLayer
 import com.mea.core_ui.components.LocalMascotHost
 import com.mea.core_ui.components.MascotHost
@@ -107,6 +109,11 @@ class MainActivity : ComponentActivity() {
             val mascotName by settings.mascotName.collectAsState()
             val wardrobe by wardrobes.wardrobe.collectAsState()
             val pro by money.isPro.collectAsState()
+            // A change to the look goes to the account once it settles, so other phones get it without a restart.
+            LaunchedEffect(wardrobe, mascot, mascotName) {
+                delay(1_500)
+                wardrobes.sync()
+            }
             val mascotHost = remember { MascotHost(settings::wasTipShown, settings::markTipShown) }
             val celebrations = remember { CelebrationHost() }
             // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
