@@ -6,17 +6,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdPolicyTest {
-    private val day = 24 * 60 * 60 * 1000L
-    private val now = 100 * day
+    private val now = 100 * 24 * 60 * 60 * 1000L
 
-    private fun allowed(installed: Long = now - 10 * day, lessons: Int = 2, lastAd: Long = 0, today: Int = 0) =
-        AdPolicy.interstitialAllowed(now, installed, lessons, lastAd, today)
-
-    @Test
-    fun afterTwoLessonsForASettledUser() = assertTrue(allowed())
+    private fun allowed(lessons: Int = 2, lastAd: Long = 0, today: Int = 0) =
+        AdPolicy.interstitialAllowed(now, lessons, lastAd, today)
 
     @Test
-    fun neverInTheFirstThreeDays() = assertFalse(allowed(installed = now - 2 * day))
+    fun afterTwoLessons() = assertTrue(allowed())
 
     @Test
     fun notAfterEveryLessonNorTooSoonNorTooOften() {

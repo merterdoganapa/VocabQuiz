@@ -137,9 +137,8 @@ class AdsManager @Inject constructor(
         val now = System.currentTimeMillis()
         val today = Date().today()
         val shownToday = if (prefs.getString(DAY, null) == today) prefs.getInt(COUNT, 0) else 0
-        val installed = context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
         val since = settings.lessonsFinished - prefs.getInt(LESSONS_AT_AD, 0)
-        if (!AdPolicy.interstitialAllowed(now, installed, since, prefs.getLong(LAST_AD, 0), shownToday)) return
+        if (!AdPolicy.interstitialAllowed(now, since, prefs.getLong(LAST_AD, 0), shownToday)) return
 
         interstitial = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {

@@ -47,11 +47,11 @@ Remote Config kullanılmıyor; değişiklik yeni sürümle yayınlanır.
 | --- | --- |
 | Ödüllü reklam | `admobRewardedId` dolu olunca |
 | Enerji sınırı | `admobRewardedId` dolu olunca. Boşken dersler sınırsız, çünkü yenileyecek reklam olmaz |
-| Geçiş reklamı | Açık (`interstitialAdsInRelease = true`). Sıklığı `AdPolicy.kt` sınırlar: ilk 3 gün yok, 2 derste bir, en az 3 dakika arayla, günde en çok 4 |
+| Geçiş reklamı | Açık (`interstitialAdsInRelease = true`). Sıklığı `AdPolicy.kt` sınırlar: 2 derste bir, en az 3 dakika arayla, günde en çok 4 |
 
 Enerji kuralları `EnergyRules.kt` dosyasında: kapasite 5, 4 saatte 1, reklam başına +2. Tekrarlar ücretsiz, Pro sınırsız.
 
-Geçiş reklamını 7. gün geri dönüş oranına baktıktan sonra aç. Kuralları `AdPolicy.kt` dosyasında: ilk 3 gün yok, 2 derste en fazla 1, en az 3 dakika ara, günde en fazla 4.
+Geçiş reklamı açık. Kuralları `AdPolicy.kt` dosyasında: 2 derste en fazla 1, en az 3 dakika ara, günde en fazla 4.
 
 ## 6. Play beyanları
 
