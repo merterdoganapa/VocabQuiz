@@ -42,8 +42,8 @@ class StatsScreenTest {
             hardWords = listOf(HardWord("w", "hurdle", "B1", "engel", 4)),
         )
         show(StatsUiState(isLoading = false, stats = stats, today = "2026-12-09"))
-        rule.onNodeWithText("42").assertIsDisplayed()
-        rule.onNodeWithText(ctx.getString(CoreR.string.stats_streak)).assertIsDisplayed()
+        rule.onNodeWithText(ctx.getString(CoreR.string.stats_this_week)).assertIsDisplayed()
+        rule.onNodeWithText("42").performScrollTo().assertIsDisplayed()
     }
 
     @Test

@@ -44,7 +44,7 @@ data class LevelProgress(val level: String, val learned: Int, val total: Int) {
     val ratio: Float get() = if (total == 0) 0f else (learned.toFloat() / total).coerceIn(0f, 1f)
 }
 
-data class DailyCount(val date: String, val studied: Int)
+data class DailyCount(val date: String, val studied: Int, val correct: Int = 0, val wrong: Int = 0)
 
 data class WeekAccuracy(val weekStart: String, val correct: Int, val wrong: Int) {
     val total: Int get() = correct + wrong
@@ -88,7 +88,7 @@ fun StatsResponse.toDomain(): Stats = Stats(
         l.level?.let { LevelProgress(it, l.learned ?: 0, l.total ?: 0) }
     },
     activeDates = activeDates.orEmpty().toSet(),
-    daily = daily.orEmpty().mapNotNull { d -> d.date?.let { DailyCount(it, d.studied ?: 0) } },
+    daily = daily.orEmpty().mapNotNull { d -> d.date?.let { DailyCount(it, d.studied ?: 0, d.correct ?: 0, d.wrong ?: 0) } },
     weeklyAccuracy = weeklyAccuracy.orEmpty().mapNotNull { w ->
         w.weekStart?.let { WeekAccuracy(it, w.correct ?: 0, w.wrong ?: 0) }
     },

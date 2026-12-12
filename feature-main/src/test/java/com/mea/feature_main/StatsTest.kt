@@ -90,7 +90,7 @@ class StatsViewModelTest {
 
     private val users = UserManager().apply { setUserData(UserData("token", "user-1", "Ada", null)) }
 
-    private fun vm(repo: StatsRepo) = StatsViewModel(GetStatsUseCase(repo), users)
+    private fun vm(repo: StatsRepo) = StatsViewModel(GetStatsUseCase(repo), users, FakeSettings())
 
     @Test
     fun `loads stats and sends the device date`() = runTest {

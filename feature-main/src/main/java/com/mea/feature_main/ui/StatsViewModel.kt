@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_data.settings.DEFAULT_DAILY_GOAL
+import com.mea.core_data.settings.SettingsStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
@@ -21,12 +23,15 @@ data class StatsUiState(
     val stats: Stats? = null,
     /** The device's today, used by the calendar and daily chart to align their axes. */
     val today: String = "",
+    /** The learner's daily word goal, drawn on the activity chart. */
+    val dailyGoal: Int = DEFAULT_DAILY_GOAL,
 )
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
     private val getStatsUseCase: GetStatsUseCase,
     private val userManager: UserManager,
+    private val settings: SettingsStore,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(StatsUiState())
@@ -42,7 +47,7 @@ class StatsViewModel @Inject constructor(
     fun refresh() {
         viewModelScope.launch {
             val today = todayProvider()
-            _uiState.update { it.copy(isLoading = it.stats == null, hasError = false, today = today) }
+            _uiState.update { it.copy(isLoading = it.stats == null, hasError = false, today = today, dailyGoal = settings.dailyGoal.value) }
             try {
                 val stats = getStatsUseCase(userManager.getUserData()?.userId.orEmpty(), today)
                 _uiState.update { it.copy(isLoading = false, hasError = stats == null && it.stats == null, stats = stats ?: it.stats) }

@@ -171,7 +171,7 @@ private fun MainTabs(
                 HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell)
             }
             composable(TAB_STATS) {
-                StatsRoute(onPracticeHard = onStartHardPractice)
+                StatsRoute(onPracticeHard = onStartHardPractice, onReview = onStartReview)
             }
             composable(TAB_PROFILE) {
                 ProfileRoute(
