@@ -39,14 +39,19 @@ firebase deploy --only functions,hosting
 
 Hosting de gerekli: yeni `/api/verify-purchase`, `/api/get-entitlement`, `/api/claim-reward` yolları ve `/api/delete-account` oradan yönlendiriliyor.
 
-## 5. Aç / kapat (Firebase Remote Config)
+## 5. Aç / kapat (`app/build.gradle.kts`)
 
-| Anahtar | Varsayılan (release) | Ne yapar |
-| --- | --- | --- |
-| `ads_rewarded_enabled` | `true` | Ödüllü reklam teklifleri |
-| `ads_interstitial_enabled` | `false` | Geçiş reklamı |
+Remote Config kullanılmıyor; değişiklik yeni sürümle yayınlanır.
 
-Geçiş reklamını, 7. gün geri dönüş oranına baktıktan sonra `true` yap. Kurallar kodda (`AdPolicy.kt`): ilk 3 gün yok, 2 derste en fazla 1, en az 3 dakika ara, günde en fazla 4.
+| Ne | Nasıl açılır |
+| --- | --- |
+| Ödüllü reklam | `admobRewardedId` dolu olunca |
+| Enerji sınırı | `admobRewardedId` dolu olunca. Boşken dersler sınırsız, çünkü yenileyecek reklam olmaz |
+| Geçiş reklamı | `admobInterstitialId` dolu ve `interstitialAdsInRelease = true` olunca |
+
+Enerji kuralları `EnergyRules.kt` dosyasında: kapasite 5, 4 saatte 1, reklam başına +2. Tekrarlar ücretsiz, Pro sınırsız.
+
+Geçiş reklamını 7. gün geri dönüş oranına baktıktan sonra aç. Kuralları `AdPolicy.kt` dosyasında: ilk 3 gün yok, 2 derste en fazla 1, en az 3 dakika ara, günde en fazla 4.
 
 ## 6. Play beyanları
 
@@ -60,5 +65,6 @@ Geçiş reklamını, 7. gün geri dönüş oranına baktıktan sonra `true` yap.
 - Ödüllü reklamın izlendiğini uygulama bildiriyor. Sunucu günlük sınır koyuyor (XP ikiye katlama 5, koruma 1). Kötüye kullanım görülürse AdMob sunucu tarafı doğrulaması (SSV) eklenmeli.
 - İade edilen abonelikte Pro, kayıtlı bitiş tarihine kadar sürer.
 - Ömür boyu satın alma yok.
+- Enerji telefonda tutulur: uygulamayı silip yeniden kurmak veya saati ileri almak enerjiyi doldurur.
 - Ödeme ekranına yalnızca Profil kartından ve kilitli "Akademik" konusundan gidiliyor.
 - "Akademik" liste mevcut kelime havuzundan seçildi; resmi YDS/IELTS listesi değildir.

@@ -56,6 +56,8 @@ import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.mea.core_ui.components.FreezeOffer
+import com.mea.core_ui.components.EnergyPill
+import com.mea.core_ui.components.LocalMonetization
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -395,23 +397,19 @@ private fun NextBadgeCard(badge: BadgeStatus) {
 private fun TopBar(streak: Int, xp: Int) {
     val lexicon = LexiconTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            TactileBox(
-                Modifier.size(38.dp),
-                shape = MaterialTheme.shapes.medium,
-                container = MaterialTheme.colorScheme.primary,
-                edgeColor = MaterialTheme.colorScheme.primary.edge(),
-                borderColor = null,
-                edge = 2.dp,
-            ) {
-                Icon(Icons.Rounded.Bolt, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.align(Alignment.Center).size(22.dp))
+        Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
+            LocalMonetization.current?.let { money ->
+                val energy by money.energy.collectAsStateWithLifecycle()
+                // Time gives energy back while the screen is just sitting there.
+                LifecycleResumeEffect(Unit) {
+                    money.refreshEnergy()
+                    onPauseOrDispose {}
+                }
+                EnergyPill(energy, money::openEnergy)
             }
-            Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak, MaterialTheme.colorScheme.onSurface, animateIcon = streak > 0) { it.toString() }
-            val context = androidx.compose.ui.platform.LocalContext.current
-            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary) { n -> context.getString(CoreR.string.xp_amount, n) }
+            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary) { n -> n.toString() }
         }
     }
 }

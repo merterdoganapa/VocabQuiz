@@ -57,6 +57,10 @@ fun AppNavHost(
     /** Back on the tabs after a lesson that was finished. */
     onLessonClosed: () -> Unit = {},
     lessonsFinished: () -> Int = { 0 },
+    /** Asked before a lesson that costs energy; answers false after showing why it cannot start. */
+    startLesson: () -> Boolean = { true },
+    /** Drawn over the screens; [review] opens a review, which is always free. */
+    energySheet: @Composable (review: () -> Unit) -> Unit = {},
 ) {
     val navController = rememberNavController()
 
@@ -89,6 +93,10 @@ fun AppNavHost(
     val reviewInstead: () -> Unit = {
         navController.popBackStack()
         navController.navigate(REVIEW_ROUTE)
+    }
+
+    fun lesson(route: String) {
+        if (startLesson()) navController.navigate(route)
     }
 
     NavHost(
@@ -133,13 +141,13 @@ fun AppNavHost(
         spellScreen(onExit = { navController.popBackStack() }, onReview = reviewInstead)
         flashcardsScreen(onExit = { navController.popBackStack() })
         mainScreen(
-            onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },
-            onStartQuiz = { mode -> navController.navigate(quizRoute(mode)) },
+            onStartFlashcards = { lesson(FLASHCARDS_ROUTE) },
+            onStartQuiz = { mode -> lesson(quizRoute(mode)) },
             onStartReview = { navController.navigate(REVIEW_ROUTE) },
-            onStartHardPractice = { navController.navigate(HARD_ROUTE) },
-            onStartMatch = { navController.navigate(MATCH_ROUTE) },
-            onStartSpeed = { navController.navigate(SPEED_ROUTE) },
-            onStartSpell = { navController.navigate(SPELL_ROUTE) },
+            onStartHardPractice = { lesson(HARD_ROUTE) },
+            onStartMatch = { lesson(MATCH_ROUTE) },
+            onStartSpeed = { lesson(SPEED_ROUTE) },
+            onStartSpell = { lesson(SPELL_ROUTE) },
             onLogout = {
                 navController.navigate(loginRoute(isLogout = true)) {
                     popUpTo(0) { inclusive = true }
@@ -147,6 +155,7 @@ fun AppNavHost(
             },
         )
     }
+    energySheet { navController.navigate(REVIEW_ROUTE) }
 }
 
 /** The session type a destination starts, or null for screens that are not a session. */

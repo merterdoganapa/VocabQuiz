@@ -18,6 +18,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import com.mea.core_data.energy.Energy
 import com.mea.core_data.monetization.XpBonus
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,6 +32,10 @@ interface Monetization {
     /** The law where the user is requires a way to change the ad consent. */
     val adPrivacyOptions: StateFlow<Boolean>
 
+    val energy: StateFlow<Energy>
+
+    fun refreshEnergy()
+    fun openEnergy()
     fun showRewarded(activity: Activity, onEarned: () -> Unit)
     suspend fun doubleXp(sessionId: String): XpBonus?
     suspend fun claimFreeze(): Int?

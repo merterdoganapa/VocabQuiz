@@ -15,6 +15,8 @@ plugins {
 val admobAppId = ""
 val admobRewardedId = ""
 val admobInterstitialId = ""
+// Full-screen ads in release stay off until the numbers say people come back.
+val interstitialAdsInRelease = false
 // Subscription ids created in Play Console; they must match PRO_PRODUCTS on the server.
 val proMonthlyProductId = "pro_monthly"
 val proYearlyProductId = "pro_yearly"
@@ -55,12 +57,14 @@ android {
             manifestPlaceholders["admobAppId"] = testAdmobAppId
             buildConfigField("String", "ADMOB_REWARDED_ID", "\"$testRewardedId\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$testInterstitialId\"")
+            buildConfigField("boolean", "INTERSTITIAL_ADS", "true")
         }
         release {
             // The ads SDK refuses to start without an app id, so an unset one falls back to the test id.
             manifestPlaceholders["admobAppId"] = admobAppId.ifEmpty { testAdmobAppId }
             buildConfigField("String", "ADMOB_REWARDED_ID", "\"$admobRewardedId\"")
             buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"$admobInterstitialId\"")
+            buildConfigField("boolean", "INTERSTITIAL_ADS", "$interstitialAdsInRelease")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -99,12 +103,10 @@ dependencies {
 
     implementation(libs.androidx.hilt.navigation.compose)
 
-    // Money: ads with their consent form, subscriptions, and remote switches for both
+    // Money: ads with their consent form, and subscriptions
     implementation(libs.play.services.ads)
     implementation(libs.user.messaging.platform)
     implementation(libs.billing)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.config)
 
     implementation(project(":core-data"))
     implementation(project(":core-network"))

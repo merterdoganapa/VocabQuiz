@@ -2,6 +2,7 @@ package com.mea.vocabquiz.monetization
 
 import android.app.Activity
 import com.mea.core_data.Analytics
+import com.mea.core_data.energy.EnergyRepository
 import com.mea.core_data.monetization.ProRepository
 import com.mea.core_data.monetization.XpBonus
 import com.mea.core_ui.components.Monetization
@@ -21,21 +22,32 @@ class AppMonetization @Inject constructor(
     private val ads: AdsManager,
     val billing: BillingManager,
     private val analytics: Analytics,
+    private val energyStore: EnergyRepository,
 ) : Monetization {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _paywallOpen = MutableStateFlow(false)
     val paywallOpen: StateFlow<Boolean> = _paywallOpen.asStateFlow()
 
+    private val _energyOpen = MutableStateFlow(false)
+    val energyOpen: StateFlow<Boolean> = _energyOpen.asStateFlow()
+
+    override val energy = energyStore.energy
     override val isPro = pro.isPro
     override val rewardedReady = ads.rewardedReady
     override val adPrivacyOptions = ads.privacyOptions
 
     init {
-        scope.launch { pro.isPro.collect(ads::setPro) }
+        scope.launch {
+            pro.isPro.collect {
+                ads.setPro(it)
+                energyStore.refresh()
+            }
+        }
     }
 
     /** Signed in and on the tabs: find out about Pro, then get ads ready for everyone else. */
     fun onHome(activity: Activity) {
+        energyStore.refresh()
         scope.launch {
             pro.refresh()
             if (!pro.isPro.value) {
@@ -51,6 +63,33 @@ class AppMonetization @Inject constructor(
     override suspend fun doubleXp(sessionId: String): XpBonus? = pro.doubleXp(sessionId)
     override suspend fun claimFreeze(): Int? = pro.claimFreeze()
     override fun showAdPrivacyOptions(activity: Activity) = ads.showPrivacyOptions(activity)
+
+    /** True when a lesson may start; otherwise the energy sheet opens instead. */
+    fun startLesson(): Boolean {
+        if (energyStore.refresh().canStartLesson) return true
+        analytics.log("energy_empty")
+        openEnergy()
+        return false
+    }
+
+    override fun refreshEnergy() {
+        energyStore.refresh()
+    }
+
+    override fun openEnergy() {
+        energyStore.refresh()
+        _energyOpen.value = true
+    }
+
+    fun closeEnergy() {
+        _energyOpen.value = false
+    }
+
+    fun prepareAds(activity: Activity) {
+        if (!pro.isPro.value) ads.prepare(activity)
+    }
+
+    fun watchAdForEnergy(activity: Activity) = ads.showRewarded(activity) { energyStore.addFromAd() }
 
     override fun openPaywall() {
         analytics.log("paywall_view")

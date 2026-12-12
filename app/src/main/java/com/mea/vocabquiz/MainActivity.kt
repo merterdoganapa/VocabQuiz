@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import com.mea.core_network.AppLanguage
 import com.mea.core_ui.components.LocalMonetization
 import com.mea.vocabquiz.monetization.AppMonetization
+import com.mea.vocabquiz.monetization.EnergySheet
 import com.mea.vocabquiz.monetization.PaywallScreen
 import android.graphics.Color
 import android.os.Bundle
@@ -132,6 +133,8 @@ class MainActivity : ComponentActivity() {
                                     onHome = { money.onHome(this@MainActivity) },
                                     onLessonClosed = { money.onLessonClosed(this@MainActivity) },
                                     lessonsFinished = { settings.lessonsFinished },
+                                    startLesson = money::startLesson,
+                                    energySheet = { review -> EnergySheet(money, review) },
                                 )
                                 // Above the screens, below the full-screen celebrations it waits for.
                                 MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)

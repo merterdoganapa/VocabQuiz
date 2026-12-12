@@ -1,5 +1,7 @@
 package com.mea.core_data.session
 
+import com.mea.core_data.energy.LessonCost
+import com.mea.core_data.energy.NoLessonCost
 import com.google.gson.reflect.TypeToken
 import com.mea.core_data.Analytics
 import com.mea.core_data.NoAnalytics
@@ -99,6 +101,7 @@ internal class RemoteSessionRepository @Inject constructor(
     private val settings: SettingsStore,
     private val pending: PendingSessionStore = InMemoryPendingSessionStore(),
     private val analytics: Analytics = NoAnalytics,
+    private val lessonCost: LessonCost = NoLessonCost,
 ) : SessionRepository {
 
     override suspend fun complete(
@@ -121,6 +124,7 @@ internal class RemoteSessionRepository @Inject constructor(
             mapOf("type" to type.wire, "total" to answers.size, "correct" to answers.count { it.correct }, "seconds" to durationSec),
         )
         settings.lessonsFinished += 1
+        lessonCost.lessonFinished(type)
         val data = try {
             send(session)
         } catch (e: CancellationException) {

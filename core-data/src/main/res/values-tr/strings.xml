@@ -534,7 +534,7 @@
     <string name="plan_new_words">Yeni kelime öğren</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Pro’ya geç</string>
-    <string name="pro_row_subtitle">Reklamsız, akademik kelimeler, daha fazla koruma</string>
+    <string name="pro_row_subtitle">Sınırsız enerji, reklamsız, akademik kelimeler</string>
     <string name="pro_manage">Aboneliği yönet</string>
     <string name="pro_active">Pro üyeliğin aktif</string>
     <string name="pro_headline">Kesintisiz öğren</string>
@@ -558,4 +558,16 @@
     <string name="reward_freeze_added">Seri koruması eklendi</string>
     <string name="ad_privacy_options">Reklam gizlilik tercihleri</string>
     <string name="reward_failed">Ödül eklenemedi. Lütfen daha sonra tekrar dene.</string>
+    <string name="energy_title">Enerji</string>
+    <string name="energy_empty">Enerjin bitti</string>
+    <string name="energy_full">Enerjin dolu</string>
+    <string name="energy_body">Biten her ders 1 enerji harcar. Tekrarlar her zaman ücretsiz.</string>
+    <string name="energy_next">Sonraki enerji: %1$s</string>
+    <string name="energy_watch_ad">Reklam izle: +%1$d enerji</string>
+    <string name="energy_ad_loading">Şu an hazır reklam yok</string>
+    <string name="energy_go_pro">Pro: sınırsız enerji</string>
+    <string name="energy_review">Ücretsiz tekrar yap</string>
+    <string name="energy_count">Enerji: %1$d / %2$d</string>
+    <string name="energy_unlimited">Sınırsız enerji</string>
+    <string name="pro_benefit_energy">Sınırsız enerji</string>
 </resources>

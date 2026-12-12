@@ -535,7 +535,7 @@
     <string name="plan_new_words">Learn new words</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Go Pro</string>
-    <string name="pro_row_subtitle">No ads, academic words, more freezes</string>
+    <string name="pro_row_subtitle">Unlimited energy, no ads, academic words</string>
     <string name="pro_manage">Manage subscription</string>
     <string name="pro_active">Your Pro is active</string>
     <string name="pro_headline">Learn without interruptions</string>
@@ -559,4 +559,16 @@
     <string name="reward_freeze_added">Streak freeze added</string>
     <string name="ad_privacy_options">Ad privacy choices</string>
     <string name="reward_failed">The reward could not be added. Please try again later.</string>
+    <string name="energy_title">Energy</string>
+    <string name="energy_empty">Out of energy</string>
+    <string name="energy_full">Your energy is full</string>
+    <string name="energy_body">Each finished lesson uses 1 energy. Reviews are always free.</string>
+    <string name="energy_next">Next energy in %1$s</string>
+    <string name="energy_watch_ad">Watch an ad: +%1$d energy</string>
+    <string name="energy_ad_loading">No ad available right now</string>
+    <string name="energy_go_pro">Pro: unlimited energy</string>
+    <string name="energy_review">Review for free</string>
+    <string name="energy_count">Energy: %1$d of %2$d</string>
+    <string name="energy_unlimited">Unlimited energy</string>
+    <string name="pro_benefit_energy">Unlimited energy</string>
 </resources>

@@ -536,7 +536,7 @@
     <string name="plan_new_words">Aprender palabras nuevas</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Hazte Pro</string>
-    <string name="pro_row_subtitle">Sin anuncios, palabras académicas, más protectores</string>
+    <string name="pro_row_subtitle">Energía ilimitada, sin anuncios, palabras académicas</string>
     <string name="pro_manage">Gestionar suscripción</string>
     <string name="pro_active">Tu Pro está activo</string>
     <string name="pro_headline">Aprende sin interrupciones</string>
@@ -560,4 +560,16 @@
     <string name="reward_freeze_added">Protector de racha añadido</string>
     <string name="ad_privacy_options">Privacidad de los anuncios</string>
     <string name="reward_failed">No se pudo añadir la recompensa. Inténtalo más tarde.</string>
+    <string name="energy_title">Energía</string>
+    <string name="energy_empty">Sin energía</string>
+    <string name="energy_full">Tu energía está llena</string>
+    <string name="energy_body">Cada lección terminada gasta 1 de energía. Los repasos son siempre gratis.</string>
+    <string name="energy_next">Siguiente energía en %1$s</string>
+    <string name="energy_watch_ad">Ver un anuncio: +%1$d de energía</string>
+    <string name="energy_ad_loading">No hay anuncios ahora mismo</string>
+    <string name="energy_go_pro">Pro: energía ilimitada</string>
+    <string name="energy_review">Repasar gratis</string>
+    <string name="energy_count">Energía: %1$d de %2$d</string>
+    <string name="energy_unlimited">Energía ilimitada</string>
+    <string name="pro_benefit_energy">Energía ilimitada</string>
 </resources>

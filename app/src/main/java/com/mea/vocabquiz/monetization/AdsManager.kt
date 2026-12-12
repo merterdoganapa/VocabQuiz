@@ -14,7 +14,6 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
 import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.mea.core_data.Analytics
 import com.mea.core_data.monetization.AdPolicy
 import com.mea.core_data.settings.SettingsStore
@@ -30,7 +29,7 @@ import javax.inject.Singleton
 
 /**
  * Loads and shows ads. Nothing starts before the consent check allows it, and nothing at all for Pro.
- * `ads_rewarded_enabled` and `ads_interstitial_enabled` in Remote Config switch the two kinds without a release.
+ * Which kinds exist is set in build.gradle: an empty unit id or `INTERSTITIAL_ADS = false` turns one off.
  */
 @Singleton
 class AdsManager @Inject constructor(
@@ -39,7 +38,6 @@ class AdsManager @Inject constructor(
     private val analytics: Analytics,
 ) {
     private val prefs = context.getSharedPreferences("vocabquiz_ads", Context.MODE_PRIVATE)
-    private val config = FirebaseRemoteConfig.getInstance()
 
     private val _rewardedReady = MutableStateFlow(false)
     val rewardedReady: StateFlow<Boolean> = _rewardedReady.asStateFlow()
@@ -51,12 +49,6 @@ class AdsManager @Inject constructor(
     private var started = false
     private var asked = false
     private var isPro = false
-
-    init {
-        // Full-screen ads stay off until the numbers say people come back; rewarded ones are opt-in anyway.
-        config.setDefaultsAsync(mapOf(REWARDED_SWITCH to true, INTERSTITIAL_SWITCH to BuildConfig.DEBUG))
-        config.fetchAndActivate()
-    }
 
     fun setPro(pro: Boolean) {
         isPro = pro
@@ -95,7 +87,7 @@ class AdsManager @Inject constructor(
 
     private fun load() {
         if (!started || isPro) return
-        if (rewarded == null && BuildConfig.ADMOB_REWARDED_ID.isNotEmpty() && config.getBoolean(REWARDED_SWITCH)) {
+        if (rewarded == null && BuildConfig.ADMOB_REWARDED_ID.isNotEmpty()) {
             RewardedAd.load(context, BuildConfig.ADMOB_REWARDED_ID, AdRequest.Builder().build(), object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     if (isPro) return
@@ -106,7 +98,7 @@ class AdsManager @Inject constructor(
                 override fun onAdFailedToLoad(error: LoadAdError) = Unit
             })
         }
-        if (interstitial == null && BuildConfig.ADMOB_INTERSTITIAL_ID.isNotEmpty() && config.getBoolean(INTERSTITIAL_SWITCH)) {
+        if (interstitial == null && BuildConfig.ADMOB_INTERSTITIAL_ID.isNotEmpty() && BuildConfig.INTERSTITIAL_ADS) {
             InterstitialAd.load(context, BuildConfig.ADMOB_INTERSTITIAL_ID, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
                     if (!isPro) interstitial = ad
@@ -141,7 +133,7 @@ class AdsManager @Inject constructor(
     /** Called when the learner is back home after finishing a lesson. */
     fun onLessonClosed(activity: Activity) {
         val ad = interstitial ?: return
-        if (isPro || !config.getBoolean(INTERSTITIAL_SWITCH)) return
+        if (isPro) return
         val now = System.currentTimeMillis()
         val today = Date().today()
         val shownToday = if (prefs.getString(DAY, null) == today) prefs.getInt(COUNT, 0) else 0
@@ -161,8 +153,6 @@ class AdsManager @Inject constructor(
     }
 
     private companion object {
-        const val REWARDED_SWITCH = "ads_rewarded_enabled"
-        const val INTERSTITIAL_SWITCH = "ads_interstitial_enabled"
         const val LAST_AD = "last_ad_at"
         const val DAY = "day"
         const val COUNT = "count"
