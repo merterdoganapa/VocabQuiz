@@ -1,5 +1,6 @@
 package com.mea.feature_main.domain.model
 
+import com.mea.core_data.data.model.learnerEntries
 import com.mea.core_data.badges.BadgeCatalog
 import com.mea.core_data.session.XpLevel
 import com.mea.feature_main.data.model.StatsResponse
@@ -94,7 +95,7 @@ fun StatsResponse.toDomain(): Stats = Stats(
     },
     hardWords = hardWords.orEmpty().mapNotNull { h ->
         val id = h.id ?: return@mapNotNull null
-        HardWord(id, h.word.orEmpty(), h.level.orEmpty(), h.translations?.get("tr")?.firstOrNull()?.translation.orEmpty(), h.wrongCount ?: 0)
+        HardWord(id, h.word.orEmpty(), h.level.orEmpty(), h.translations?.learnerEntries()?.firstOrNull()?.translation.orEmpty(), h.wrongCount ?: 0)
     },
     reviewDue = reviewDue ?: 0,
     badges = badges.orEmpty().mapNotNull { b ->

@@ -1,5 +1,8 @@
 package com.mea.core_network
 
+import io.ktor.client.request.header
+import dagger.hilt.android.qualifiers.ApplicationContext
+import android.content.Context
 import com.google.gson.Gson
 import dagger.Module
 import dagger.Provides
@@ -18,7 +21,7 @@ object NetworkModule {
 
     @Provides
     @Singleton
-    fun provideHttpClient(): HttpClient {
+    fun provideHttpClient(@ApplicationContext context: Context): HttpClient {
         return HttpClient(Android) {
             install(ContentNegotiation) {
                 gson {
@@ -27,6 +30,8 @@ object NetworkModule {
             }
             defaultRequest {
                 url("https://vocab-quiz-a098c.web.app")
+                // Read per request, so a language change applies without a restart.
+                header("X-Learner-Language", context.getString(R.string.content_language))
             }
         }
     }

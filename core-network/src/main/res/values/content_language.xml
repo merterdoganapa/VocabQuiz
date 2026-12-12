@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Language of the word meanings asked from the server. Each values-xx folder that ships sets its own.
+         Stays "tr" by default until English definitions exist. -->
+    <string name="content_language" translatable="false">tr</string>
+</resources>

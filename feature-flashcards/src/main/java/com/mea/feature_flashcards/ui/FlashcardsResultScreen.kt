@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_data.data.model.learnerEntries
 import com.mea.core_ui.components.confettiRain
 import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -121,7 +122,7 @@ fun FlashcardsResultScreen(state: FlashcardsUiState, onDone: () -> Unit, modifie
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 Text(
-                                    response.flashcard.translations["tr"]?.firstOrNull()?.translation.orEmpty(),
+                                    response.flashcard.translations.learnerEntries().firstOrNull()?.translation.orEmpty(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

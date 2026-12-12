@@ -54,8 +54,10 @@ class WordExtensionsTest {
         assertEquals("kedi", w.primaryTranslation())
         assertEquals("The cat sleeps.", w.firstExample()?.sentence)
 
-        assertEquals("", w.primaryTranslation("de"))
-        assertNull(w.firstExample("de"))
+        // The server sends one language; whatever it is, it is the one shown.
+        val spanish = w.copy(translations = HashMap(w.translations.mapKeys { "es" }))
+        assertEquals("kedi", spanish.primaryTranslation())
+        assertEquals("", w.copy(translations = HashMap()).primaryTranslation())
         assertNull(word("dog", "köpek").firstExample())
     }
 }

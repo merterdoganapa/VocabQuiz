@@ -1,22 +1,22 @@
 package com.mea.feature_main.ui
 
-/** One placement question: an English word and three Turkish meanings. */
-internal data class PlacementQuestion(val level: String, val word: String, val options: List<String>, val correct: Int)
+/** One placement question: an English word; [correct] is the right one of its three meanings (R.array.placement_options). */
+internal data class PlacementQuestion(val level: String, val word: String, val correct: Int)
 
 /**
  * A short, offline level check: three words per level, easiest first. It is bundled with the app so it works
  * before anything has been loaded and costs no request.
  */
 internal val PLACEMENT_QUESTIONS = listOf(
-    PlacementQuestion("A1", "apple", listOf("masa", "elma", "yağmur"), 1),
-    PlacementQuestion("A1", "cheap", listOf("uzak", "temiz", "ucuz"), 2),
-    PlacementQuestion("A1", "borrow", listOf("ödünç almak", "boyamak", "satmak"), 0),
-    PlacementQuestion("A2", "journey", listOf("gazete", "komşu", "yolculuk"), 2),
-    PlacementQuestion("A2", "improve", listOf("ispatlamak", "geliştirmek", "ertelemek"), 1),
-    PlacementQuestion("A2", "crowded", listOf("sessiz", "eğri", "kalabalık"), 2),
-    PlacementQuestion("B1", "reliable", listOf("kırılgan", "güvenilir", "isteksiz"), 1),
-    PlacementQuestion("B1", "achieve", listOf("vazgeçmek", "başarmak", "suçlamak"), 1),
-    PlacementQuestion("B1", "nevertheless", listOf("yine de", "bu nedenle", "bu arada"), 0),
+    PlacementQuestion("A1", "apple", correct = 1),
+    PlacementQuestion("A1", "cheap", correct = 2),
+    PlacementQuestion("A1", "borrow", correct = 0),
+    PlacementQuestion("A2", "journey", correct = 2),
+    PlacementQuestion("A2", "improve", correct = 1),
+    PlacementQuestion("A2", "crowded", correct = 2),
+    PlacementQuestion("B1", "reliable", correct = 1),
+    PlacementQuestion("B1", "achieve", correct = 1),
+    PlacementQuestion("B1", "nevertheless", correct = 0),
 )
 
 /** How many of a level's three words must be right to move past it. */

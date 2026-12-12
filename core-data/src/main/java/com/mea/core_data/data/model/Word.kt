@@ -22,12 +22,14 @@ data class Example(
     val translation: String
 )
 
-private const val DEFAULT_LANGUAGE = "tr"
+/** The server sends meanings in one language, the learner's; these are its entries. */
+fun <T> Map<String, List<T>>.learnerEntries(): List<T> = values.firstOrNull { it.isNotEmpty() }.orEmpty()
 
-/** First translation for [language], or an empty string when none exists. */
-fun Word.primaryTranslation(language: String = DEFAULT_LANGUAGE): String =
-    translations[language]?.firstOrNull()?.translation.orEmpty()
+/** Code of the language the meanings are in. */
+fun <T> Map<String, List<T>>.learnerLanguage(): String = entries.firstOrNull { it.value.isNotEmpty() }?.key ?: "tr"
 
-/** First example sentence that exists for [language], if any. */
-fun Word.firstExample(language: String = DEFAULT_LANGUAGE): Example? =
-    translations[language]?.firstNotNullOfOrNull { it.examples.firstOrNull() }
+/** First translation, or an empty string when none exists. */
+fun Word.primaryTranslation(): String = translations.learnerEntries().firstOrNull()?.translation.orEmpty()
+
+/** First example sentence that exists, if any. */
+fun Word.firstExample(): Example? = translations.learnerEntries().firstNotNullOfOrNull { it.examples.firstOrNull() }

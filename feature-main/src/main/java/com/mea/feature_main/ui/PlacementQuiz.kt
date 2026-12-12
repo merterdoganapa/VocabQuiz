@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.feature_main.R
+import androidx.compose.ui.res.stringArrayResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -105,7 +107,7 @@ internal fun PlacementQuiz(onResult: (String) -> Unit, onClose: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                question.options.forEachIndexed { i, option ->
+                stringArrayResource(R.array.placement_options)[index].split("|").forEachIndexed { i, option ->
                     AnswerOption(
                         text = option,
                         letter = ('A' + i).toString(),

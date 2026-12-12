@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_data.data.model.learnerEntries
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -189,7 +190,7 @@ internal fun Question.toQuizQuestion(mode: QuizMode = QuizMode.Meaning): QuizQue
     // Cloze options are the English words themselves; the other modes show Turkish meanings.
     fun text(answer: com.mea.feature_quiz.data.model.Answer) =
         if (mode == QuizMode.Cloze) answer.word.trim()
-        else answer.translation["tr"]?.firstOrNull()?.translation.orEmpty().trim()
+        else answer.translation.learnerEntries().firstOrNull()?.translation.orEmpty().trim()
     if (mode == QuizMode.Cloze && clozeSentence.isNullOrBlank()) return null
 
     val correct = answers.getOrNull(correctAnswerIndex)?.let(::text)?.takeIf { it.isNotEmpty() } ?: return null

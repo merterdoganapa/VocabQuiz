@@ -1,5 +1,7 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_data.data.model.learnerLanguage
+import com.mea.core_data.data.model.learnerEntries
 import com.mea.core_ui.components.MascotSessionMoment
 import com.mea.core_ui.components.MascotGuide
 import com.mea.core_ui.components.pressScale
@@ -245,7 +247,7 @@ private fun CardsContent(
                 SmallRoundButton(Icons.Rounded.Cached, stringResource(CoreR.string.flip_card), onClick = onFlip)
                 SmallRoundButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word)) {
                     val card = state.current ?: return@SmallRoundButton
-                    if (state.isFlipped) speaker.speak(card.primaryTranslationTr(), Locale("tr"))
+                    if (state.isFlipped) speaker.speak(card.meaning(), Locale(card.translations.learnerLanguage()))
                     else speaker.speak(card.word, Locale.ENGLISH)
                 }
             }
@@ -260,7 +262,7 @@ private fun CardsContent(
     }
 }
 
-private fun Flashcard.primaryTranslationTr(): String = translations["tr"]?.firstOrNull()?.translation.orEmpty()
+private fun Flashcard.meaning(): String = translations.learnerEntries().firstOrNull()?.translation.orEmpty()
 
 @Composable
 private fun AnswerButton(
@@ -379,7 +381,7 @@ private fun CardFront(card: Flashcard) {
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
-            val example = card.translations["tr"]?.firstNotNullOfOrNull { it.examples.firstOrNull() }
+            val example = card.translations.learnerEntries().firstNotNullOfOrNull { it.examples.firstOrNull() }
             if (example != null) {
                 Spacer(Modifier.height(Spacing.md))
                 Text(
@@ -409,12 +411,12 @@ private fun CardBack(card: Flashcard) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                card.primaryTranslationTr().ifEmpty { "—" },
+                card.meaning().ifEmpty { "—" },
                 style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
             )
-            val example = card.translations["tr"]?.firstNotNullOfOrNull { it.examples.firstOrNull() }
+            val example = card.translations.learnerEntries().firstNotNullOfOrNull { it.examples.firstOrNull() }
             if (example != null) {
                 Spacer(Modifier.height(Spacing.md))
                 Text(
