@@ -1,5 +1,6 @@
 package com.mea.feature_auth.ui
 
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.clickable
@@ -13,9 +14,6 @@ import com.mea.core_ui.components.MascotMood
 import com.mea.core_ui.components.Mascot
 import androidx.compose.material3.Snackbar
 import com.mea.core_ui.components.LexiconLoading
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.IntentSenderRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -96,13 +94,7 @@ fun LoginRoute(
     val latestOnLoginSuccess = rememberUpdatedState(onLoginSuccess)
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val signInLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartIntentSenderForResult(),
-    ) { result ->
-        if (result.resultCode == android.app.Activity.RESULT_OK) {
-            viewModel.onSignInResult(result.data)
-        }
-    }
+    val context = LocalContext.current
 
     LaunchedEffect(isLogout) {
         if (isLogout) viewModel.signOut() else viewModel.checkExistingSession()
@@ -119,9 +111,7 @@ fun LoginRoute(
     LoginScreen(
         isLoading = uiState is LoginUiState.Loading,
         snackbarHostState = snackbarHostState,
-        onGoogleSignIn = { viewModel.onGoogleSignInClick { sender ->
-            signInLauncher.launch(IntentSenderRequest.Builder(sender).build())
-        } },
+        onGoogleSignIn = { viewModel.onGoogleSignInClick(context) },
     )
 }
 

@@ -1,7 +1,6 @@
 package com.mea.feature_auth.ui
 
-import android.content.Intent
-import android.content.IntentSender
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.TokenCleaner
@@ -10,6 +9,7 @@ import com.mea.feature_auth.AuthClient
 import com.mea.feature_auth.ConnectivityInfo
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -47,43 +47,32 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    /** Starts One Tap; [launch] is called with the sender the UI has to launch. */
-    fun onGoogleSignInClick(launch: (IntentSender) -> Unit) {
-        viewModelScope.launch {
+    private var signInJob: Job? = null
+
+    /** [activityContext] is only used to show Google's picker and is not kept. */
+    fun onGoogleSignInClick(activityContext: Context) {
+        if (signInJob?.isActive == true) return
+        signInJob = viewModelScope.launch {
+            _uiState.value = LoginUiState.Loading
             try {
-                val sender = authClient.signIn() ?: return@launch
-                launch(sender)
+                val result = authClient.signIn(activityContext)
+                val userData = result?.data
+                _uiState.value = when {
+                    result == null -> LoginUiState.Initial
+                    userData != null -> LoginUiState.Success(userData.idToken)
+                    else -> error(result.errorMessage)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _uiState.value = if (!connectivity.isOnline()) {
-                    LoginUiState.Error(connectivity.offlineMessage())
-                } else {
-                    LoginUiState.Error(e.localizedMessage ?: "An unexpected error occurred")
-                }
+                _uiState.value = error(e.localizedMessage)
             }
         }
     }
 
-    fun onSignInResult(intent: Intent?) {
-        if (intent == null) return
-        viewModelScope.launch {
-            val signInResult = try {
-                authClient.signInWithIntent(intent)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _uiState.value = LoginUiState.Error(e.localizedMessage ?: "Sign-in failed")
-                return@launch
-            }
-            val userData = signInResult.data
-            _uiState.value = if (userData != null) {
-                LoginUiState.Success(userData.idToken)
-            } else {
-                LoginUiState.Error(signInResult.errorMessage ?: "Sign-in failed")
-            }
-        }
-    }
+    private fun error(message: String?) = LoginUiState.Error(
+        if (!connectivity.isOnline()) connectivity.offlineMessage() else message ?: "Sign-in failed",
+    )
 
     /** Local state is always cleared, even when the remote sign-out fails. */
     fun signOut() {

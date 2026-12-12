@@ -45,7 +45,10 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.viewModel)
-    implementation(libs.play.services.auth)
+    implementation(libs.androidx.credentials)
+    // Lets Credential Manager work through Google Play services before Android 14.
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     implementation(libs.androidx.hilt.navigation.compose)
 
     // Testing dependencies

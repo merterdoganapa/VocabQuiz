@@ -1,13 +1,14 @@
 package com.mea.feature_auth
 
-import android.content.Intent
-import android.content.IntentSender
+import android.content.Context
 
 /** What [com.mea.feature_auth.ui.LoginViewModel] needs from Google/Firebase sign-in. */
 interface AuthClient {
-    /** Starts One Tap; returns the sender to launch, or null when there is nothing to show. */
-    suspend fun signIn(): IntentSender?
-    suspend fun signInWithIntent(intent: Intent): SignInResult
+    /**
+     * Shows Google's account picker over [activityContext] and signs in to Firebase with the choice.
+     * Returns null when the user closes the picker.
+     */
+    suspend fun signIn(activityContext: Context): SignInResult?
     suspend fun signOut()
 }
 

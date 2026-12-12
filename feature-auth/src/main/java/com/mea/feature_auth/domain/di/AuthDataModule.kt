@@ -1,10 +1,10 @@
 package com.mea.feature_auth.domain.di
 
 import android.content.Context
+import androidx.credentials.CredentialManager
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
-import com.google.android.gms.auth.api.identity.Identity
 import com.google.firebase.auth.FirebaseAuth
 import com.mea.core_data.data.TokenCleaner
 import com.mea.core_data.data.TokenManager
@@ -62,7 +62,7 @@ object LoginModule {
         userManager: UserManager
     ): GoogleAuthUiClient {
         return GoogleAuthUiClient(
-            oneTapClient = Identity.getSignInClient(context),
+            credentialManager = CredentialManager.create(context),
             tokenManager = tokenManager,
             userManager = userManager
         )

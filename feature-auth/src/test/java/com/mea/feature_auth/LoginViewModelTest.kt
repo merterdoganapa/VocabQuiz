@@ -1,7 +1,7 @@
 package com.mea.feature_auth
 
-import android.content.Intent
-import android.content.IntentSender
+import android.app.Activity
+import android.content.Context
 import com.mea.core_data.data.TokenCleaner
 import com.mea.core_data.data.UserData
 import com.mea.core_data.data.UserManager
@@ -10,8 +10,6 @@ import com.mea.feature_auth.ui.LoginViewModel
 import com.mea.feature_auth.ui.SessionChecker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertSame
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,18 +24,15 @@ private fun <T> blank(type: Class<T>): T {
 private val user = UserData(idToken = "id-token", userId = "uid", username = "Ada", profilePictureUrl = null)
 
 private class FakeAuthClient : AuthClient {
-    var sender: IntentSender? = null
-    var signInError: Exception? = null
-    var result: () -> SignInResult = { SignInResult(user, null) }
+    var result: () -> SignInResult? = { SignInResult(user, null) }
+    var signInCalls = 0
     var signOutError: Exception? = null
     var signOutCalls = 0
 
-    override suspend fun signIn(): IntentSender? {
-        signInError?.let { throw it }
-        return sender
+    override suspend fun signIn(activityContext: Context): SignInResult? {
+        signInCalls++
+        return result()
     }
-
-    override suspend fun signInWithIntent(intent: Intent) = result()
 
     override suspend fun signOut() {
         signOutCalls++
@@ -61,6 +56,7 @@ class LoginViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
     private val auth = FakeAuthClient()
+    private val activity = blank(Activity::class.java)
     private val tokens = FakeTokenCleaner()
     private val connectivity = FakeConnectivity()
     private val users = UserManager()
@@ -111,97 +107,63 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `google sign in hands the sender to the ui`() {
-        val sender = blank(IntentSender::class.java)
-        auth.sender = sender
-        val vm = viewModel()
-        var launched: IntentSender? = null
-
-        vm.onGoogleSignInClick { launched = it }
-
-        assertSame(sender, launched)
-        assertEquals(LoginUiState.Initial, vm.uiState.value)
-    }
-
-    @Test
-    fun `google sign in with nothing to show does not launch or fail`() {
-        auth.sender = null
-        val vm = viewModel()
-        var launched = false
-
-        vm.onGoogleSignInClick { launched = true }
-
-        assertTrue(!launched)
-        assertEquals(LoginUiState.Initial, vm.uiState.value)
-    }
-
-    @Test
-    fun `google sign in failure while offline shows the offline message`() {
-        auth.signInError = RuntimeException("network")
-        connectivity.online = false
+    fun `google sign in with a user succeeds`() {
         val vm = viewModel()
 
-        vm.onGoogleSignInClick { }
-
-        assertEquals(LoginUiState.Error("offline-message"), vm.uiState.value)
-    }
-
-    @Test
-    fun `google sign in failure while online shows the exception message`() {
-        auth.signInError = RuntimeException("play services missing")
-        val vm = viewModel()
-
-        vm.onGoogleSignInClick { }
-
-        assertEquals(LoginUiState.Error("play services missing"), vm.uiState.value)
-    }
-
-    @Test
-    fun `sign in result with user succeeds`() {
-        val vm = viewModel()
-
-        vm.onSignInResult(blank(Intent::class.java))
+        vm.onGoogleSignInClick(activity)
 
         assertEquals(LoginUiState.Success("id-token"), vm.uiState.value)
     }
 
     @Test
-    fun `sign in result without user is an error, not a success`() {
+    fun `closing the account picker changes nothing and shows no error`() {
+        auth.result = { null }
+        val vm = viewModel()
+
+        vm.onGoogleSignInClick(activity)
+
+        assertEquals(LoginUiState.Initial, vm.uiState.value)
+    }
+
+    @Test
+    fun `a result without a user is an error, not a success`() {
         auth.result = { SignInResult(null, "token rejected") }
         val vm = viewModel()
 
-        vm.onSignInResult(blank(Intent::class.java))
+        vm.onGoogleSignInClick(activity)
 
         assertEquals(LoginUiState.Error("token rejected"), vm.uiState.value)
     }
 
     @Test
-    fun `sign in result without user or message uses the default message`() {
+    fun `a result without user or message uses the default message`() {
         auth.result = { SignInResult(null, null) }
         val vm = viewModel()
 
-        vm.onSignInResult(blank(Intent::class.java))
+        vm.onGoogleSignInClick(activity)
 
         assertEquals(LoginUiState.Error("Sign-in failed"), vm.uiState.value)
     }
 
     @Test
-    fun `sign in result that throws becomes an error`() {
-        auth.result = { throw IllegalStateException("bad intent") }
+    fun `a thrown sign in error shows its message`() {
+        auth.result = { throw IllegalStateException("play services missing") }
         val vm = viewModel()
 
-        vm.onSignInResult(blank(Intent::class.java))
+        vm.onGoogleSignInClick(activity)
 
-        assertEquals(LoginUiState.Error("bad intent"), vm.uiState.value)
+        assertEquals(LoginUiState.Error("play services missing"), vm.uiState.value)
     }
 
     @Test
-    fun `cancelled sign in with no data changes nothing`() {
+    fun `a sign in failure while offline shows the offline message`() {
+        auth.result = { throw RuntimeException("network") }
+        connectivity.online = false
         val vm = viewModel()
 
-        vm.onSignInResult(null)
+        vm.onGoogleSignInClick(activity)
 
-        assertEquals(LoginUiState.Initial, vm.uiState.value)
+        assertEquals(LoginUiState.Error("offline-message"), vm.uiState.value)
     }
 
     @Test

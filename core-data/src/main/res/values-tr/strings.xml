@@ -525,4 +525,5 @@
     <string name="pos_exclamation">ünlem</string>
     <string name="pos_number">sayı</string>
     <string name="keep_going">Devam et</string>
+    <string name="no_google_account">Bu cihaza bir Google hesabı ekleyip tekrar dene.</string>
 </resources>
