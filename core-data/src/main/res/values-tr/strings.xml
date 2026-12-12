@@ -145,7 +145,7 @@
     <string name="daily_goal_progress">Bugün %1$d / %2$d kelime</string>
     <string name="daily_goal_reached">Hedefe ulaştın. Harika!</string>
     <string name="reminder_setting">Günlük hatırlatıcı</string>
-    <string name="reminder_setting_hint">O gün çalışmadıysan seni hatırlatırız.</string>
+    <string name="reminder_setting_hint">O gün çalışmadıysan sana hatırlatırız.</string>
     <string name="reminder_time">Hatırlatma saati</string>
     <string name="reminder_permission_denied">Bildirimler kapalı. Sistem ayarlarından izin ver.</string>
     <string name="review">Tekrar</string>
@@ -530,4 +530,6 @@
     <string name="language_title">Hangi dili konuşuyorsun?</string>
     <string name="language_hint">Kelime anlamları ve uygulama bu dilde olacak. Sonradan Ayarlar’dan değiştirebilirsin.</string>
     <string name="language_setting">Dil</string>
+    <string name="plan_review">Şimdi tekrar et</string>
+    <string name="plan_new_words">Yeni kelime öğren</string>
 </resources>

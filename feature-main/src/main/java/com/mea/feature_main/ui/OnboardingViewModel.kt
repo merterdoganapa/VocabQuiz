@@ -1,6 +1,8 @@
 package com.mea.feature_main.ui
 
 import androidx.lifecycle.ViewModel
+import com.mea.core_data.Analytics
+import com.mea.core_data.NoAnalytics
 import com.mea.core_data.settings.Reminder
 import com.mea.core_data.settings.ReminderApplier
 import com.mea.core_data.settings.SettingsStore
@@ -18,6 +20,7 @@ private const val TOUR_VERSION = "1"
 class OnboardingViewModel @Inject constructor(
     private val settings: SettingsStore,
     private val reminderApplier: ReminderApplier,
+    private val analytics: Analytics = NoAnalytics,
 ) : ViewModel() {
 
     private val _done = MutableStateFlow(settings.onboardingDone)
@@ -31,6 +34,8 @@ class OnboardingViewModel @Inject constructor(
         // The tour already said hello.
         settings.markTipShown("home_welcome", "once")
     }
+
+    fun onStep(step: Int) = analytics.log("onboarding_step", mapOf("step" to step))
 
     val defaultGoal: Int get() = settings.dailyGoal.value
 
@@ -52,6 +57,8 @@ class OnboardingViewModel @Inject constructor(
             reminderApplier.apply(reminder)
         }
         settings.onboardingDone = true
+        // A null goal means the learner skipped the rest.
+        analytics.log("onboarding_done", mapOf("skipped" to (goal == null).toString()))
         _done.value = true
     }
 }

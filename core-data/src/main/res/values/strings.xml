@@ -531,4 +531,6 @@
     <string name="language_title">Which language do you speak?</string>
     <string name="language_hint">Word meanings and the app will be in this language. You can change it later in Settings.</string>
     <string name="language_setting">Language</string>
+    <string name="plan_review">Review now</string>
+    <string name="plan_new_words">Learn new words</string>
 </resources>

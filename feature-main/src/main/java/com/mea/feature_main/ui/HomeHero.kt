@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.SortByAlpha
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,6 +79,10 @@ internal fun PlanHero(
     quests: List<Quest>,
     subtitle: String,
     onContinue: () -> Unit,
+    /** Words due for review; when [reviewFirst] the main action reviews them and new words step back. */
+    reviewDue: Int = 0,
+    reviewFirst: Boolean = false,
+    onReview: () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     val shape = MaterialTheme.shapes.extraLarge
@@ -169,11 +174,26 @@ internal fun PlanHero(
                 container = onHero,
                 edgeColor = Color(0xFFCFD2F5),
                 borderColor = null,
-                onClick = onContinue,
+                onClick = if (reviewFirst) onReview else onContinue,
             ) {
                 Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(stringResource(CoreR.string.plan_continue), style = MaterialTheme.typography.titleMedium, color = base)
-                    Text(subtitle, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(if (reviewFirst) CoreR.string.plan_review else CoreR.string.plan_continue),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = base,
+                    )
+                    Text(
+                        if (reviewFirst) stringResource(CoreR.string.review_due_short, reviewDue) else subtitle,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = scheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (reviewFirst) {
+                TextButton(onClick = onContinue, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    Text(stringResource(CoreR.string.plan_new_words), style = MaterialTheme.typography.labelLarge, color = onHero)
                 }
             }
         }
@@ -190,11 +210,13 @@ internal fun PracticeGrid(
     onReview: () -> Unit,
     onSpeed: () -> Unit,
     onSpell: () -> Unit,
+    /** False while the plan card above already leads with the review. */
+    showReview: Boolean = true,
 ) {
     val colors = LexiconTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(CoreR.string.practice_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
-        ReviewBanner(reviewDue, onReview)
+        if (showReview) ReviewBanner(reviewDue, onReview)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             PracticeTile(stringResource(CoreR.string.start_quiz), quizSubtitle, Icons.Rounded.Quiz, colors.accentQuiz, Color.White, onQuiz, Modifier.weight(1f))
             PracticeTile(stringResource(CoreR.string.match_title), stringResource(CoreR.string.match_sub_short), Icons.Rounded.SwapHoriz, colors.accentMatch, Color.White, onMatch, Modifier.weight(1f))

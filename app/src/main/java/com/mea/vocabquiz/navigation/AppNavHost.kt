@@ -1,5 +1,10 @@
 package com.mea.vocabquiz.navigation
 
+import android.os.Bundle
+import androidx.compose.runtime.DisposableEffect
+import androidx.navigation.NavController
+import com.mea.core_data.Analytics
+import com.mea.core_data.NoAnalytics
 import com.mea.core_ui.components.Motion
 import com.mea.feature_auth.ui.LOGIN_ROUTE
 import androidx.compose.animation.scaleOut
@@ -39,8 +44,18 @@ import com.mea.feature_splash.ui.splashScreen
 fun AppNavHost(
     startWithLogout: Boolean,
     modifier: Modifier = Modifier,
+    analytics: Analytics = NoAnalytics,
 ) {
     val navController = rememberNavController()
+
+    // One place sees every learning session open; finishing is logged where the result is saved.
+    DisposableEffect(navController) {
+        val listener = NavController.OnDestinationChangedListener { _, destination, arguments ->
+            sessionName(destination.route, arguments)?.let { analytics.log("lesson_start", mapOf("type" to it)) }
+        }
+        navController.addOnDestinationChangedListener(listener)
+        onDispose { navController.removeOnDestinationChangedListener(listener) }
+    }
 
     // The mascot's "review now" after a weak result: the finished session is swapped for a review.
     val reviewInstead: () -> Unit = {
@@ -103,6 +118,19 @@ fun AppNavHost(
                 }
             },
         )
+    }
+}
+
+/** The session type a destination starts, or null for screens that are not a session. */
+private fun sessionName(route: String?, arguments: Bundle?): String? {
+    if (!isActivity(route)) return null
+    val name = route!!.substringBefore('?')
+    if (name != "flashcards") return name
+    fun flag(key: String) = arguments?.get(key).toString() == "true"
+    return when {
+        flag("review") -> "review"
+        flag("hard") -> "hard"
+        else -> "flashcard"
     }
 }
 

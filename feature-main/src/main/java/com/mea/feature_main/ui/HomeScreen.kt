@@ -167,6 +167,9 @@ fun HomeScreen(
                     quests = state.quests,
                     subtitle = learnSubtitle(state),
                     onContinue = onLearnClick,
+                    reviewDue = state.reviewDue,
+                    reviewFirst = state.reviewDue >= REVIEW_NUDGE_FROM,
+                    onReview = onReviewClick,
                 ) }
             }
             item {
@@ -178,6 +181,7 @@ fun HomeScreen(
                     onReview = onReviewClick,
                     onSpeed = onSpeedClick,
                     onSpell = onSpellClick,
+                    showReview = state.reviewDue < REVIEW_NUDGE_FROM,
                 ) }
             }
             // Today's goals sit right under the ways to reach them.

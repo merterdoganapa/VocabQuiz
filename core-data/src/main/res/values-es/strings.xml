@@ -532,4 +532,6 @@
     <string name="language_title">¿Qué idioma hablas?</string>
     <string name="language_hint">Los significados y la aplicación estarán en este idioma. Puedes cambiarlo en Ajustes.</string>
     <string name="language_setting">Idioma</string>
+    <string name="plan_review">Repasar ahora</string>
+    <string name="plan_new_words">Aprender palabras nuevas</string>
 </resources>

@@ -3,6 +3,8 @@ package com.mea.feature_auth.ui
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mea.core_data.Analytics
+import com.mea.core_data.NoAnalytics
 import com.mea.core_data.data.TokenCleaner
 import com.mea.core_data.data.UserManager
 import com.mea.feature_auth.AuthClient
@@ -23,6 +25,7 @@ class LoginViewModel @Inject constructor(
     private val userManager: UserManager,
     private val authClient: AuthClient,
     private val connectivity: ConnectivityInfo,
+    private val analytics: Analytics = NoAnalytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<LoginUiState>(LoginUiState.Initial)
@@ -59,7 +62,7 @@ class LoginViewModel @Inject constructor(
                 val userData = result?.data
                 _uiState.value = when {
                     result == null -> LoginUiState.Initial
-                    userData != null -> LoginUiState.Success(userData.idToken)
+                    userData != null -> LoginUiState.Success(userData.idToken).also { analytics.log("login_success") }
                     else -> error(result.errorMessage)
                 }
             } catch (e: CancellationException) {

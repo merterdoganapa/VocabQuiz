@@ -21,7 +21,7 @@ const val DEFAULT_MASCOT = "fox"
 const val DEFAULT_MASCOT_NAME = "Lexi"
 const val MASCOT_NAME_MAX = 12
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
-val FLASHCARD_LEVELS = listOf("A1", "A2", "B1")
+val FLASHCARD_LEVELS = listOf("A1", "A2", "B1", "B2")
 
 /** Which color scheme the app uses; System follows the device setting. */
 enum class ThemeMode(val wire: String) {
@@ -43,7 +43,7 @@ interface SettingsStore {
     val dailyGoal: StateFlow<Int>
     val reminder: StateFlow<Reminder>
 
-    /** CEFR level new flashcards are limited to (A1, A2, B1), or null for all levels. */
+    /** CEFR level new flashcards are limited to (A1, A2, B1, B2), or null for all levels. */
     val flashcardLevel: StateFlow<String?>
 
     /** Word type new flashcards are limited to (noun, verb, adjective, adverb), or null for all. */

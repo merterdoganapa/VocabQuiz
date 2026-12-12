@@ -34,6 +34,7 @@ import com.mea.core_ui.components.LocalCelebrationHost
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.collectAsState
+import com.mea.core_data.Analytics
 import com.mea.core_data.notifications.LaunchDestination
 import com.mea.core_data.notifications.LaunchTarget
 import com.mea.core_data.settings.SettingsStore
@@ -48,6 +49,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settings: SettingsStore
+    @Inject lateinit var analytics: Analytics
 
     private var language = ""
 
@@ -79,6 +81,7 @@ class MainActivity : ComponentActivity() {
 
         // Screens hold words in the language they were loaded in, so they start over when it changes.
         language = AppLanguage.current(this)
+        analytics.setLanguage(language)
         val previous = savedInstanceState?.getString(STATE_LANGUAGE)
         if (previous != null && previous != language) viewModelStore.clear()
 
@@ -118,7 +121,7 @@ class MainActivity : ComponentActivity() {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }
                         Box(Modifier.fillMaxSize()) {
                             if (languageChosen) {
-                                AppNavHost(startWithLogout = false)
+                                AppNavHost(startWithLogout = false, analytics = analytics)
                                 // Above the screens, below the full-screen celebrations it waits for.
                                 MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)
                                 CelebrationLayer(celebrations)

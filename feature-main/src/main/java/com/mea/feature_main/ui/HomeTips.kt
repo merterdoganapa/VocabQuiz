@@ -14,7 +14,7 @@ import java.time.LocalTime
 import kotlinx.coroutines.delay
 
 /** How many due words make a review worth interrupting for. */
-private const val REVIEW_NUDGE_FROM = 10
+internal const val REVIEW_NUDGE_FROM = 10
 private const val EVENING_HOUR = 18
 
 enum class HomeTip { Welcome, GoalReached, StreakAtRisk, ReviewWaiting }

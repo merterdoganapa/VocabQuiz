@@ -16,7 +16,7 @@ class PlacementTest {
         assertEquals("A1", placementLevel(answers(1)))
         assertEquals("A2", placementLevel(answers(2, 0)))
         assertEquals("B1", placementLevel(answers(3, 2, 1)))
-        assertEquals("B1", placementLevel(answers(3, 3, 3)))
+        assertEquals("B2", placementLevel(answers(3, 3, 3)))
     }
 
     @Test
@@ -24,7 +24,8 @@ class PlacementTest {
         assertFalse(placementFinished(listOf(false, false)))
         assertTrue(placementFinished(answers(1)))
         assertFalse(placementFinished(answers(2)))
-        assertTrue(placementFinished(answers(3, 3, 3)))
+        assertFalse(placementFinished(answers(3, 3, 3)))
+        assertTrue(placementFinished(answers(3, 3, 3, 3)))
     }
 
     @Test

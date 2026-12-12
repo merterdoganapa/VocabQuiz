@@ -1,6 +1,8 @@
 package com.mea.feature_main.ui
 
 import androidx.lifecycle.ViewModel
+import com.mea.core_data.Analytics
+import com.mea.core_data.NoAnalytics
 import androidx.lifecycle.viewModelScope
 import com.mea.core_data.data.UserManager
 import com.mea.core_data.data.model.Word
@@ -53,6 +55,7 @@ class HomeViewModel @Inject constructor(
     private val getStatsUseCase: GetStatsUseCase,
     private val settings: SettingsStore,
     private val userManager: UserManager,
+    private val analytics: Analytics = NoAnalytics,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState(dailyGoal = settings.dailyGoal.value, flashcardLevel = settings.flashcardLevel.value, flashcardCategory = settings.flashcardCategory.value, flashcardTopic = settings.flashcardTopic.value))
@@ -82,6 +85,7 @@ class HomeViewModel @Inject constructor(
                 val activity = updateUserActivityUseCase(userId = userId, loginDate = Date().today())
                 val words = getRecommendedWordsUseCase(userId).orEmpty()
                 val stats = loadStats()
+                stats?.let { analytics.log("home_loaded", mapOf("review_due" to it.reviewDue, "today" to it.todayStudied)) }
                 _uiState.update {
                     it.copy(
                         isLoading = false, activity = activity, recommendedWords = words,

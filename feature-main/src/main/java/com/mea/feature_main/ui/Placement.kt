@@ -17,6 +17,9 @@ internal val PLACEMENT_QUESTIONS = listOf(
     PlacementQuestion("B1", "reliable", correct = 1),
     PlacementQuestion("B1", "achieve", correct = 1),
     PlacementQuestion("B1", "nevertheless", correct = 0),
+    PlacementQuestion("B2", "capable", correct = 1),
+    PlacementQuestion("B2", "harmful", correct = 0),
+    PlacementQuestion("B2", "distribute", correct = 2),
 )
 
 /** How many of a level's three words must be right to move past it. */
