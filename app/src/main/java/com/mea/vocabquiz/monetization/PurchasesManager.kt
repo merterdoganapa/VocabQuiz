@@ -24,7 +24,7 @@ const val PRO_ENTITLEMENT = "vocabquiz_pro"
 
 /**
  * Subscriptions through RevenueCat. Customers are identified by the signed-in user's id, so Pro follows the
- * account and the server can ask RevenueCat about the same person.
+ * account.
  */
 @Singleton
 class PurchasesManager @Inject constructor(

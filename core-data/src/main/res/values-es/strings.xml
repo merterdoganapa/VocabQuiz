@@ -536,13 +536,11 @@
     <string name="plan_new_words">Aprender palabras nuevas</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Hazte Pro</string>
-    <string name="pro_row_subtitle">Energía ilimitada, sin anuncios, palabras académicas</string>
+    <string name="pro_row_subtitle">Energía ilimitada, sin anuncios, trajes exclusivos</string>
     <string name="pro_manage">Gestionar suscripción</string>
     <string name="pro_active">Tu Pro está activo</string>
     <string name="pro_headline">Aprende sin interrupciones</string>
     <string name="pro_benefit_no_ads">Sin anuncios</string>
-    <string name="pro_benefit_freezes">Guarda hasta 5 protectores de racha</string>
-    <string name="pro_benefit_academic">Lista de palabras académicas</string>
     <string name="pro_yearly">Anual · %1$s</string>
     <string name="pro_monthly">Mensual · %1$s</string>
     <string name="pro_trial_note">Gratis los primeros días, después el precio indicado.</string>

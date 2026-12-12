@@ -535,13 +535,11 @@
     <string name="plan_new_words">Learn new words</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Go Pro</string>
-    <string name="pro_row_subtitle">Unlimited energy, no ads, academic words</string>
+    <string name="pro_row_subtitle">Unlimited energy, no ads, exclusive outfits</string>
     <string name="pro_manage">Manage subscription</string>
     <string name="pro_active">Your Pro is active</string>
     <string name="pro_headline">Learn without interruptions</string>
     <string name="pro_benefit_no_ads">No ads</string>
-    <string name="pro_benefit_freezes">Keep up to 5 streak freezes</string>
-    <string name="pro_benefit_academic">Academic word list</string>
     <string name="pro_yearly">Yearly · %1$s</string>
     <string name="pro_monthly">Monthly · %1$s</string>
     <string name="pro_trial_note">Free for the first days, then the price shown.</string>

@@ -53,8 +53,8 @@ class AppMonetization @Inject constructor(
     fun onHome(activity: Activity) {
         energyStore.refresh()
         scope.launch {
-            purchases.sync()
             pro.refresh()
+            purchases.sync()
             if (!pro.isPro.value) ads.prepare(activity)
         }
     }
@@ -102,11 +102,8 @@ class AppMonetization @Inject constructor(
         _paywallOpen.value = false
     }
 
-    /** A purchase or restore went through: unlock now, then let the server check it for itself. */
-    fun onPurchased(info: CustomerInfo) {
-        purchases.accept(info)
-        scope.launch { pro.refresh() }
-    }
+    /** A purchase or restore went through. */
+    fun onPurchased(info: CustomerInfo) = purchases.accept(info)
 
     override fun openCustomerCenter() {
         _customerCenterOpen.value = true

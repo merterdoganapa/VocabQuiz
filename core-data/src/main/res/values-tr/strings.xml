@@ -534,13 +534,11 @@
     <string name="plan_new_words">Yeni kelime öğren</string>
     <string name="pro_title">VocabQuiz Pro</string>
     <string name="pro_upgrade">Pro’ya geç</string>
-    <string name="pro_row_subtitle">Sınırsız enerji, reklamsız, akademik kelimeler</string>
+    <string name="pro_row_subtitle">Sınırsız enerji, reklamsız, özel kıyafetler</string>
     <string name="pro_manage">Aboneliği yönet</string>
     <string name="pro_active">Pro üyeliğin aktif</string>
     <string name="pro_headline">Kesintisiz öğren</string>
     <string name="pro_benefit_no_ads">Reklam yok</string>
-    <string name="pro_benefit_freezes">5 seri korumasına kadar biriktir</string>
-    <string name="pro_benefit_academic">Akademik kelime listesi</string>
     <string name="pro_yearly">Yıllık · %1$s</string>
     <string name="pro_monthly">Aylık · %1$s</string>
     <string name="pro_trial_note">İlk günler ücretsiz, sonra gösterilen ücret.</string>

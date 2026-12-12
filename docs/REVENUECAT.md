@@ -6,12 +6,12 @@
 
 ```
 Uygulama ── RevenueCat SDK ── Google Play
-   │              │
-   │              └─ yetki: vocabquiz_pro  → Pro arayüzde hemen açılır
-   └─ /api/get-entitlement ── sunucu ── RevenueCat REST → akademik kelimeler, ek seri koruması
+                  │
+                  └─ yetki: vocabquiz_pro  → sınırsız enerji, reklamsız, özel kıyafetler
 ```
 
 RevenueCat'teki kullanıcı kimliği Firebase kullanıcı kimliğidir; Pro hesapla birlikte taşınır.
+Sunucu kimin Pro olduğunu bilmez ve sormaz. Akademik kelimeler herkese açıktır.
 
 ## Kurulum
 
@@ -40,7 +40,6 @@ Bu sürüm için araçlar yükseltildi: Kotlin 2.2.21, Android Gradle eklentisi 
 |---|---|---|
 | `app/build.gradle.kts` | `revenueCatTestKey` (debug) | `test_…` |
 | `app/build.gradle.kts` | `revenueCatPlayKey` (release) | boş |
-| Backend `functions/src/logic/revenuecat.ts` | `REVENUECAT_API_KEY` | `test_…` |
 
 Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanılmaz** (SDK uygulamayı çökertir); `revenueCatPlayKey` boşken release abonelik sunmaz.
 
@@ -57,7 +56,7 @@ Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanı
 1. Play Console'da ödeme profili, imzalı AAB (dahili test), sonra üç abonelik: `weekly`, `monthly`, `yearly`.
 2. RevenueCat'te bir **Play Store uygulaması** ekle (`com.mea.vocabquiz`) ve Google Play hizmet hesabı JSON'unu yükle.
 3. Play ürünlerini içe aktar, yetkiye ve paketlere bağla.
-4. `goog_…` anahtarını uygulamaya **ve** sunucuya yaz, sunucuyu deploy et. Bundan sonra test alımları Pro sayılmaz.
+4. `goog_…` anahtarını `revenueCatPlayKey` alanına yaz.
 
 ## Kod
 
@@ -129,7 +128,7 @@ val restored = Purchases.sharedInstance.awaitRestore()
 - Pro'yu yetkiden oku, ürün kimliğinden değil: yeni plan eklemek kod istemez.
 - Fiyatları koda yazma; paywall mağazadan alır.
 - "Geri yükle" her zaman erişilebilir olmalı (paywall ve Customer Center'da var).
-- Sunucudaki içerik için istemcinin sözüne güvenme; sunucu kendisi sorar.
+- Sunucudan gelen bir içerik ileride Pro yapılırsa sunucu RevenueCat'e kendisi sormalı; istemcinin sözü yetmez.
 - Gizlilik sayfasına ve Play "Veri güvenliği" formuna RevenueCat (satın alma geçmişi, kullanıcı kimliği) eklenmeli.
 - Hesap silme RevenueCat'teki kaydı silmez; bunun için gizli API anahtarı gerekir. Şimdilik panelden elle silinir.
 
