@@ -1,5 +1,9 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.mea.core_ui.components.ConfirmDialog
 import androidx.compose.material.icons.rounded.Diamond
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import com.mea.core_data.session.XpLevel
@@ -63,6 +67,7 @@ fun ProfileRoute(
     onBadgesClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
+    onTourClick: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -70,7 +75,7 @@ fun ProfileRoute(
     // The level and streak come from the same source as the statistics tab.
     val statsViewModel: StatsViewModel = hiltViewModel()
     val stats by statsViewModel.uiState.collectAsStateWithLifecycle()
-    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick, stats = stats.stats)
+    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick, stats = stats.stats, onTourClick = onTourClick)
 }
 
 @Composable
@@ -82,7 +87,19 @@ fun ProfileScreen(
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
     stats: Stats? = null,
+    onTourClick: () -> Unit = {},
 ) {
+    var confirmLogout by remember { mutableStateOf(false) }
+    if (confirmLogout) {
+        ConfirmDialog(
+            title = stringResource(CoreR.string.logout),
+            message = stringResource(CoreR.string.logout_confirmation),
+            confirmText = stringResource(CoreR.string.logout),
+            dismissText = stringResource(CoreR.string.cancel),
+            onConfirm = { confirmLogout = false; onLogoutClick() },
+            onDismiss = { confirmLogout = false },
+        )
+    }
     Column(
         modifier
             .fillMaxSize()
@@ -136,11 +153,19 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(Spacing.sm))
         ProfileAction(
+            modifier = Modifier.staggeredEntrance(4, "profile-tour"),
+            icon = Icons.Rounded.Explore,
+            title = stringResource(CoreR.string.tour_replay),
+            subtitle = stringResource(CoreR.string.tour_replay_subtitle),
+            onClick = onTourClick,
+        )
+        Spacer(Modifier.height(Spacing.sm))
+        ProfileAction(
             modifier = Modifier.staggeredEntrance(4, "profile3"),
             icon = Icons.AutoMirrored.Rounded.Logout,
             title = stringResource(CoreR.string.logout),
             subtitle = stringResource(CoreR.string.sign_out_of_your_account),
-            onClick = onLogoutClick,
+            onClick = { confirmLogout = true },
             iconTint = LexiconTheme.colors.danger,
             danger = true,
         )

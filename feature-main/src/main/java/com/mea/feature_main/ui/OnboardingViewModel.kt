@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import javax.inject.Inject
 
+private const val TOUR_KEY = "app_tour"
+private const val TOUR_VERSION = "1"
+
 /** First-run setup: daily goal, starting level and the reminder. Skipping keeps the defaults. */
 @HiltViewModel
 class OnboardingViewModel @Inject constructor(
@@ -19,6 +22,15 @@ class OnboardingViewModel @Inject constructor(
 
     private val _done = MutableStateFlow(settings.onboardingDone)
     val done: StateFlow<Boolean> = _done.asStateFlow()
+
+    /** The guided tour runs once, on the first visit to the tabs. */
+    val tourSeen: Boolean get() = settings.wasTipShown(TOUR_KEY, TOUR_VERSION)
+
+    fun markTourSeen() {
+        settings.markTipShown(TOUR_KEY, TOUR_VERSION)
+        // The tour already said hello.
+        settings.markTipShown("home_welcome", "once")
+    }
 
     val defaultGoal: Int get() = settings.dailyGoal.value
 

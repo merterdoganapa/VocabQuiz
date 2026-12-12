@@ -1,5 +1,8 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -108,7 +111,8 @@ fun HomeRoute(
         onPauseOrDispose {}
     }
 
-    HomeMascotTips(state, onLearn = onLearnClick, onReview = onReviewClick)
+    // Nothing interrupts while the guided tour is due or running.
+    if (!LocalAppTour.current.pending) HomeMascotTips(state, onLearn = onLearnClick, onReview = onReviewClick)
 
     HomeScreen(
         state, onLearnClick, onQuizClick, onReviewClick,
@@ -132,6 +136,7 @@ fun HomeScreen(
     onSpellClick: () -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
+    var allWords by rememberSaveable { mutableStateOf(false) }
     if (chooseQuiz) {
         QuizModeDialog(onPick = { chooseQuiz = false; onQuizClick(it) }, onDismiss = { chooseQuiz = false })
     }
@@ -146,6 +151,7 @@ fun HomeScreen(
         )
 
         else -> LazyColumn(
+            state = tourScrollState(),
             modifier = modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -153,7 +159,7 @@ fun HomeScreen(
             item { Box(Modifier.staggeredEntrance(0)) { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) } }
             item { Box(Modifier.staggeredEntrance(1)) { MascotGreeting(state.todayStudied, state.dailyGoal, state.activity?.streak ?: 0) } }
             item {
-                Box(Modifier.staggeredEntrance(2)) { PlanHero(
+                Box(Modifier.staggeredEntrance(2).tourTarget(TOUR_HERO)) { PlanHero(
                     studied = state.todayStudied,
                     goal = state.dailyGoal,
                     xp = state.xp,
@@ -164,11 +170,9 @@ fun HomeScreen(
                 ) }
             }
             item {
-                Box(Modifier.staggeredEntrance(2)) { PracticeGrid(
-                    learnSubtitle = learnSubtitle(state),
+                Box(Modifier.staggeredEntrance(2).tourTarget(TOUR_PRACTICE)) { PracticeGrid(
                     quizSubtitle = stringResource(CoreR.string.start_quiz_sub, 10),
                     reviewDue = state.reviewDue,
-                    onLearn = onLearnClick,
                     onQuiz = { chooseQuiz = true },
                     onMatch = onMatchClick,
                     onReview = onReviewClick,
@@ -176,6 +180,8 @@ fun HomeScreen(
                     onSpell = onSpellClick,
                 ) }
             }
+            // Today's goals sit right under the ways to reach them.
+            if (state.quests.isNotEmpty()) item { Box(Modifier.staggeredEntrance(3)) { QuestsCard(state.quests) } }
             state.activity?.let { activity ->
                 item {
                     Box(Modifier.staggeredEntrance(3)) {
@@ -193,7 +199,6 @@ fun HomeScreen(
                     }
                 }
             }
-            if (state.quests.isNotEmpty()) item { Box(Modifier.staggeredEntrance(4)) { QuestsCard(state.quests) } }
             state.nextBadge?.let { badge -> item { Box(Modifier.staggeredEntrance(5)) { NextBadgeCard(badge) } } }
             if (state.recommendedWords.isNotEmpty()) {
                 item {
@@ -204,10 +209,36 @@ fun HomeScreen(
                         modifier = Modifier.padding(top = Spacing.xs),
                     )
                 }
-                items(state.recommendedWords, key = { it.id }) { RecommendedWordCard(it) }
+                // A taste first: the whole list would bury everything above it.
+                val words = if (allWords) state.recommendedWords else state.recommendedWords.take(WORDS_SHOWN)
+                items(words, key = { it.id }) { RecommendedWordCard(it) }
+                if (state.recommendedWords.size > WORDS_SHOWN) item {
+                    LexiconOutlinedButton(
+                        stringResource(if (allWords) CoreR.string.show_less else CoreR.string.show_all_words, state.recommendedWords.size),
+                        onClick = { allWords = !allWords },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
+}
+
+private const val WORDS_SHOWN = 3
+private const val PRACTICE_ITEM = 3
+
+/** The list's scroll position, moved to whatever the guided tour is pointing at. */
+@Composable
+private fun tourScrollState(): LazyListState {
+    val list = rememberLazyListState()
+    val target = LocalAppTour.current.stop?.target
+    LaunchedEffect(target) {
+        when (target) {
+            TOUR_HERO -> list.animateScrollToItem(0)
+            TOUR_PRACTICE -> list.animateScrollToItem(PRACTICE_ITEM)
+        }
+    }
+    return list
 }
 
 /** Sunday-first labels, matching the backend's `weekActivity` order. */

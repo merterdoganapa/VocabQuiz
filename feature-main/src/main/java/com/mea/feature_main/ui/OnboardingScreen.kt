@@ -30,6 +30,7 @@ import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LexiconTimePickerDialog
 import android.Manifest
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -65,7 +66,11 @@ import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.theme.Spacing
 
-private const val STEPS = 4
+// The feature pages come first, then the four choices.
+private const val MASCOT_STEP = INTRO_PAGES
+private const val GOAL_STEP = MASCOT_STEP + 1
+private const val LEVEL_STEP = MASCOT_STEP + 2
+private const val STEPS = MASCOT_STEP + 4
 
 @Composable
 fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
@@ -82,6 +87,13 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { finish() }
     val context = LocalContext.current
     var pickingTime by remember { mutableStateOf(false) }
+    var testing by rememberSaveable { mutableStateOf(false) }
+    var measured by rememberSaveable { mutableStateOf<String?>(null) }
+    if (testing) {
+        PlacementQuiz(onResult = { level = it; measured = it; testing = false }, onClose = { testing = false })
+        return
+    }
+    BackHandler(enabled = step > 0) { step-- }
     if (pickingTime) {
         LexiconTimePickerDialog(
             title = stringResource(CoreR.string.reminder_time),
@@ -114,25 +126,27 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
             label = "onboardingStep",
         ) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                if (page != 0) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (page > MASCOT_STEP) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Mascot(if (page == STEPS - 1) MascotMood.Cheer else MascotMood.Happy, size = 110.dp)
                 }
-                when (page) {
-                    0 -> {
+                if (page < INTRO_PAGES) IntroPage(page)
+                else when (page) {
+                    MASCOT_STEP -> {
                         Title(CoreR.string.onboarding_mascot_title)
                         MascotPicker(
                             MascotKind.fromWire(mascot), viewModel.mascotName,
                             { viewModel.setMascot(it.wire) }, viewModel::setMascotName,
                         )
                     }
-                    1 -> {
+                    GOAL_STEP -> {
                         Title(CoreR.string.onboarding_goal_title)
                         DAILY_GOAL_OPTIONS.forEachIndexed { i, option ->
                             ChoiceCard(stringResource(goalLabel(option)), goalIcon(option), goal == option, i) { goal = option }
                         }
                     }
-                    2 -> {
+                    LEVEL_STEP -> {
                         Title(CoreR.string.onboarding_level_title)
+                        PlacementOffer(measured) { testing = true }
                         ChoiceCard(stringResource(CoreR.string.onboarding_level_all), "🌈", level == null, 0) { level = null }
                         FLASHCARD_LEVELS.forEachIndexed { i, option ->
                             ChoiceCard(option, levelIcon(i), level == option, i + 1) { level = option }
@@ -183,6 +197,21 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
                 },
                 modifier = Modifier.weight(1f),
             )
+        }
+    }
+}
+
+/** The way into the level check, or what it found. */
+@Composable
+private fun PlacementOffer(measured: String?, onStart: () -> Unit) {
+    LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(1, "onb-placement"), containerColor = MaterialTheme.colorScheme.primaryContainer) {
+        Text(
+            if (measured == null) stringResource(CoreR.string.placement_offer) else stringResource(CoreR.string.placement_result, measured),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+        )
+        TextButton(onClick = onStart) {
+            Text(stringResource(if (measured == null) CoreR.string.placement_start else CoreR.string.placement_again))
         }
     }
 }

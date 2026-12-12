@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import com.mea.core_ui.components.staggeredEntrance
 import androidx.compose.foundation.layout.offset
 import com.mea.core_ui.components.floatY
@@ -179,13 +180,11 @@ internal fun PlanHero(
     }
 }
 
-/** Four activities, each with its own identity colour. */
+/** The practice modes, with due reviews first because they are the ones that cannot wait. */
 @Composable
 internal fun PracticeGrid(
-    learnSubtitle: String,
     quizSubtitle: String,
     reviewDue: Int,
-    onLearn: () -> Unit,
     onQuiz: () -> Unit,
     onMatch: () -> Unit,
     onReview: () -> Unit,
@@ -193,30 +192,49 @@ internal fun PracticeGrid(
     onSpell: () -> Unit,
 ) {
     val colors = LexiconTheme.colors
-    val scheme = MaterialTheme.colorScheme
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(stringResource(CoreR.string.practice_title), style = MaterialTheme.typography.headlineSmall, color = scheme.onBackground)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            PracticeTile(stringResource(CoreR.string.learn_today), learnSubtitle, Icons.Rounded.School, colors.accentLearn, Color.White, onLearn, Modifier.weight(1f))
+        Text(stringResource(CoreR.string.practice_title), style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground)
+        ReviewBanner(reviewDue, onReview)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             PracticeTile(stringResource(CoreR.string.start_quiz), quizSubtitle, Icons.Rounded.Quiz, colors.accentQuiz, Color.White, onQuiz, Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             PracticeTile(stringResource(CoreR.string.match_title), stringResource(CoreR.string.match_sub_short), Icons.Rounded.SwapHoriz, colors.accentMatch, Color.White, onMatch, Modifier.weight(1f))
-            val due = reviewDue > 0
-            PracticeTile(
-                stringResource(CoreR.string.review),
-                if (due) stringResource(CoreR.string.review_due_short, reviewDue) else stringResource(CoreR.string.review_none_short),
-                Icons.Rounded.Replay,
-                if (due) colors.accentReview else scheme.surfaceVariant,
-                if (due) Color.White else scheme.onSurfaceVariant,
-                onReview,
-                Modifier.weight(1f),
-                enabled = due,
-            )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             PracticeTile(stringResource(CoreR.string.speed_title), stringResource(CoreR.string.speed_sub), Icons.Rounded.Speed, colors.accentSpeed, Color.White, onSpeed, Modifier.weight(1f))
             PracticeTile(stringResource(CoreR.string.spell_title), stringResource(CoreR.string.spell_sub), Icons.Rounded.SortByAlpha, colors.accentSpell, Color.White, onSpell, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Full width and loud when words are due; a quiet line when there is nothing to do. */
+@Composable
+private fun ReviewBanner(reviewDue: Int, onReview: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    val due = reviewDue > 0
+    val container = if (due) LexiconTheme.colors.accentReview else scheme.surfaceVariant
+    val content = if (due) Color.White else scheme.onSurfaceVariant
+    TactileBox(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        container = container,
+        edgeColor = if (due) container.edge(0.35f) else scheme.outlineVariant,
+        borderColor = null,
+        onClick = onReview,
+        enabled = due,
+    ) {
+        Row(Modifier.fillMaxWidth().padding(Spacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Box(Modifier.size(44.dp).background(content.copy(alpha = 0.18f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.Replay, null, tint = content, modifier = Modifier.size(26.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(CoreR.string.review), style = MaterialTheme.typography.titleMedium, color = content)
+                Text(
+                    if (due) stringResource(CoreR.string.review_due_short, reviewDue) else stringResource(CoreR.string.review_none_short),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = content.copy(alpha = 0.9f),
+                )
+            }
+            if (due) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = content)
         }
     }
 }
@@ -233,7 +251,7 @@ private fun PracticeTile(
     enabled: Boolean = true,
 ) {
     TactileBox(
-        modifier.defaultMinSize(minHeight = 124.dp).staggeredEntrance((title.length % 6) + 2, "tile-$title"),
+        modifier.defaultMinSize(minHeight = 116.dp).staggeredEntrance((title.length % 6) + 2, "tile-$title"),
         shape = MaterialTheme.shapes.large,
         container = container,
         edgeColor = if (enabled) container.edge(0.35f) else MaterialTheme.colorScheme.outlineVariant,
@@ -246,7 +264,7 @@ private fun PracticeTile(
             icon, null, tint = content.copy(alpha = 0.13f),
             modifier = Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-8).dp).size(92.dp).floatY(amplitude = 4f, periodMs = 3400, phase = title.length % 5 / 5f),
         )
-        Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 120.dp).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
+        Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 112.dp).padding(14.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Box(Modifier.floatY(amplitude = 2.5f, phase = title.length % 7 / 7f).size(40.dp).background(content.copy(alpha = 0.18f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = content, modifier = Modifier.size(24.dp))
             }

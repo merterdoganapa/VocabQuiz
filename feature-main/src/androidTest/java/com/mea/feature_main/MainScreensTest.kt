@@ -52,8 +52,8 @@ class HomeScreenTest {
         show(HomeUiState(isLoading = false, activity = streak, recommendedWords = listOf(word("cat", "kedi"))))
 
         rule.onNodeWithText(str(CoreR.string.streak_title, 4)).assertIsDisplayed()
-        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(str(CoreR.string.learn_today)))
-        rule.onNodeWithText(str(CoreR.string.learn_today)).assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(str(CoreR.string.plan_continue)))
+        rule.onNodeWithText(str(CoreR.string.plan_continue)).assertIsDisplayed()
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(str(CoreR.string.start_quiz)))
         rule.onNodeWithText(str(CoreR.string.start_quiz)).assertIsDisplayed()
         // The filters, goal and review cards push the suggestions below the fold; the list scrolls.
@@ -66,7 +66,7 @@ class HomeScreenTest {
     fun actionCardsInvokeTheirCallbacks() {
         show(HomeUiState(isLoading = false, activity = streak))
 
-        rule.onNodeWithText(str(CoreR.string.learn_today)).performClick()
+        rule.onNodeWithText(str(CoreR.string.plan_continue)).performClick()
         rule.onNodeWithText(str(CoreR.string.start_quiz)).performClick()
         rule.onNodeWithText(str(CoreR.string.quiz_mode_cloze)).performClick()
 
@@ -78,7 +78,7 @@ class HomeScreenTest {
     fun loadingHidesTheContent() {
         show(HomeUiState(isLoading = true))
 
-        rule.onNodeWithText(str(CoreR.string.learn_today)).assertDoesNotExist()
+        rule.onNodeWithText(str(CoreR.string.plan_continue)).assertDoesNotExist()
     }
 
     @Test

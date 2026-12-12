@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import kotlinx.coroutines.delay
 import com.mea.core_ui.components.Motion
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
@@ -117,7 +118,10 @@ fun MainScreen(
             }
             LaunchTarget.consume()
         }
-        MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch, onStartSpeed, onStartSpell)
+        val tour = remember { AppTour(onboarding.tourSeen, onboarding::markTourSeen) }
+        CompositionLocalProvider(LocalAppTour provides tour) {
+            MainTabs(onStartFlashcards, onStartQuiz, onStartReview, onStartHardPractice, onLogout, onStartMatch, onStartSpeed, onStartSpell)
+        }
     }
 }
 
@@ -137,6 +141,25 @@ private fun MainTabs(
     val route = currentRoute?.destination?.route
 
     val hazeState = remember { HazeState() }
+    val tour = LocalAppTour.current
+    fun openTab(target: String) = navController.navigate(target) {
+        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+    // The first tour starts once Home has something to point at.
+    val heroReady = tour.bounds.containsKey(TOUR_HERO)
+    LaunchedEffect(heroReady) {
+        if (heroReady && tour.pending && !tour.isRunning) {
+            delay(600)
+            tour.start()
+        }
+    }
+    // Each stop lives on a tab; go there before lighting it up.
+    LaunchedEffect(tour.step) {
+        val tab = tour.stop?.tab ?: return@LaunchedEffect
+        if (navController.currentDestination?.route != tab) openTab(tab)
+    }
     val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS
     val glassTabs = tabs.map { GlassTab(it.route, stringResource(it.labelRes), it.icon) }
 
@@ -175,6 +198,7 @@ private fun MainTabs(
             }
             composable(TAB_PROFILE) {
                 ProfileRoute(
+                    onTourClick = { openTab(TAB_HOME); tour.start() },
                     onMyWordsClick = { navController.navigate(MY_WORDS) },
                     onBadgesClick = { navController.navigate(BADGES) },
                     onSettingsClick = { navController.navigate(SETTINGS) },
@@ -204,16 +228,11 @@ private fun MainTabs(
                 tabs = glassTabs,
                 selectedRoute = route,
                 hazeState = hazeState,
-                onSelect = { target ->
-                    navController.navigate(target) {
-                        popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
+                onSelect = { openTab(it) },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        AppTourOverlay(tour)
       }
     }
 }

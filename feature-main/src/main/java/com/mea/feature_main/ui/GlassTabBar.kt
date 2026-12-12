@@ -138,7 +138,7 @@ fun GlassTabBar(
                     selected = tab.route == selectedRoute,
                     dark = dark,
                     onClick = { onSelect(tab.route) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).tourTarget("tab_${tab.route}"),
                 )
             }
         }
