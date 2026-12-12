@@ -40,11 +40,12 @@ fun LexiconProgressBar(
     color: Color = MaterialTheme.colorScheme.secondary,
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     height: androidx.compose.ui.unit.Dp = 12.dp,
+    animationSpec: androidx.compose.animation.core.AnimationSpec<Float> = tween(800, easing = FastOutSlowInEasing),
 ) {
     // Starts empty and grows to the value, so bars fill in when a screen appears and glide on every later change.
     var target by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(progress) { target = progress.coerceIn(0f, 1f) }
-    val animated by animateFloatAsState(target, tween(800, easing = FastOutSlowInEasing), label = "progress")
+    val animated by animateFloatAsState(target, animationSpec, label = "progress")
     val shine by rememberInfiniteTransition(label = "shine").animateFloat(
         -0.5f, 2.5f, infiniteRepeatable(tween(2600, easing = LinearEasing)), label = "shineX",
     )

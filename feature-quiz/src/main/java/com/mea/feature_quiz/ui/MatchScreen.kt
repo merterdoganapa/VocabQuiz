@@ -1,5 +1,11 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.popOnChange
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -159,8 +165,17 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 HudChip(Icons.Rounded.Timer, "%d:%02d".format(elapsed / 60, elapsed % 60), MaterialTheme.colorScheme.onSurfaceVariant)
-                if (state.combo >= 2) {
-                    HudChip(Icons.Rounded.LocalFireDepartment, stringResource(CoreR.string.match_combo, state.combo), LexiconTheme.colors.streak)
+                // Keeps the last streak number on screen while the chip fades away.
+                val streakShown = remember { intArrayOf(2) }
+                if (state.combo >= 2) streakShown[0] = state.combo
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = state.combo >= 2,
+                    enter = scaleIn(spring(Spring.DampingRatioMediumBouncy)) + fadeIn(),
+                    exit = scaleOut() + fadeOut(),
+                ) {
+                    Box(Modifier.popOnChange(streakShown[0])) {
+                        HudChip(Icons.Rounded.LocalFireDepartment, stringResource(CoreR.string.match_combo, streakShown[0]), LexiconTheme.colors.streak)
+                    }
                 }
             }
         }
@@ -202,9 +217,12 @@ private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Uni
         selected -> scheme.primaryContainer to scheme.primary
         else -> scheme.surface to scheme.outlineVariant
     }
-    val settle by animateFloatAsState(if (matched) 0.93f else if (selected) 1.04f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "tileSettle")
+    val settle by animateFloatAsState(if (matched) 0.92f else if (selected) 1.05f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "tileSettle")
+    // A solved pair steps back after its celebration, leaving the open ones in front.
+    val presence by animateFloatAsState(if (matched) 0.6f else 1f, tween(400, delayMillis = if (matched) 700 else 0), label = "tilePresence")
+    val lifted by animateFloatAsState(if (selected) 1f else 0f, spring(Spring.DampingRatioMediumBouncy), label = "tileLift")
     TactileBox(
-        modifier = modifier.fillMaxWidth().heightIn(max = 110.dp).graphicsLayer { scaleX = settle; scaleY = settle }
+        modifier = modifier.fillMaxWidth().heightIn(max = 110.dp).graphicsLayer { scaleX = settle; scaleY = settle; alpha = presence; translationY = -3.dp.toPx() * lifted }
             .shakeWhen(wrong).popWhen(matched).sparkleWhen(matched, lexicon.success, particles = 8),
         shape = MaterialTheme.shapes.medium,
         container = container,
@@ -238,13 +256,14 @@ private fun MatchResultScreen(result: MatchResult, onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Spacer(Modifier.height(Spacing.lg))
-            ResultMascot(ratio)
+            ResultMascot(ratio, Modifier.staggeredEntrance(0, "match-bird"))
             ScoreRing(ratio)
             Text(
                 stringResource(if (result.mistakes == 0) CoreR.string.match_perfect else CoreR.string.match_done),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
+                modifier = Modifier.staggeredEntrance(3, "match-title"),
             )
             Text(
                 stringResource(CoreR.string.match_summary, result.clean, result.pairs, result.mistakes, result.seconds),

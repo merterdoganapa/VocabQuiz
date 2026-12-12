@@ -61,7 +61,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Spacer(Modifier.height(Spacing.lg))
-                    ResultMascot(ratio)
+                    ResultMascot(ratio, Modifier.staggeredEntrance(0, "qr-bird"))
                     ScoreRing(ratio)
                     Spacer(Modifier.height(Spacing.md))
                     Text(
@@ -69,6 +69,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground,
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.staggeredEntrance(3, "qr-title"),
                     )
                     Text(
                         stringResource(CoreR.string.quiz_score_text, result.correctAnswers, result.totalQuestions),
@@ -96,7 +97,7 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                 }
             }
             result.session?.takeIf { !it.savedOffline }?.let { session ->
-                item { SessionRewardsCard(session) }
+                item { Box(Modifier.staggeredEntrance(6, "qr-rewards")) { SessionRewardsCard(session) } }
                 session.newBadges.takeIf { it.isNotEmpty() }?.let { badges -> item { NewBadgesSection(badges) } }
             }
             if (result.attempts.isNotEmpty()) {

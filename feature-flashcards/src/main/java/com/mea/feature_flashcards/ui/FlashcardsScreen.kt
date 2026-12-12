@@ -1,5 +1,6 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.pressScale
 import com.mea.core_ui.components.floatY
 import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.ambientBackground
@@ -258,12 +259,14 @@ private fun AnswerButton(
     onClick: () -> Unit,
 ) {
     // The label is part of the tap target, not just the circle.
+    val press = remember { MutableInteractionSource() }
     Column(
         // Padding sits inside the clip so the rounded corners do not cut the wider label.
         modifier = Modifier
             .staggeredEntrance(4, "fc-$label")
+            .pressScale(press)
             .clip(MaterialTheme.shapes.medium)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = press, indication = null, role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -292,7 +295,7 @@ private fun FlashcardFace(
     dragRatio: Float,
     onClick: () -> Unit,
 ) {
-    val rotation by animateFloatAsState(if (isFlipped) 180f else 0f, tween(400), label = "flip")
+    val rotation by animateFloatAsState(if (isFlipped) 180f else 0f, tween(520, easing = androidx.compose.animation.core.FastOutSlowInEasing), label = "flip")
     val showBack = rotation > 90f
     val lexicon = LexiconTheme.colors
     // Hint colour grows as the card is dragged toward either side.
@@ -307,7 +310,7 @@ private fun FlashcardFace(
                 rotationY = rotation
                 cameraDistance = 14f * density
                 // The card shrinks a little mid-flip, like lifting off the table.
-                val squash = 1f - 0.07f * kotlin.math.sin(Math.toRadians(rotation.toDouble())).toFloat()
+                val squash = 1f - 0.11f * kotlin.math.sin(Math.toRadians(rotation.toDouble())).toFloat()
                 scaleX = squash; scaleY = squash
             }
             .tactile(MaterialTheme.shapes.extraLarge, tint.compositeOver(MaterialTheme.colorScheme.surface), line, borderColor = line, borderWidth = 2.dp)
@@ -332,7 +335,12 @@ private fun FlashcardFace(
                 modifier = Modifier
                     .align(if (know) Alignment.TopStart else Alignment.TopEnd)
                     .padding(Spacing.lg)
-                    .graphicsLayer { rotationZ = if (know) -12f else 12f; alpha = hintAlpha }
+                    .graphicsLayer {
+                        rotationZ = if (know) -12f else 12f
+                        alpha = hintAlpha
+                        scaleX = 1.6f - 0.65f * hintAlpha
+                        scaleY = scaleX
+                    }
                     .border(3.dp, hintColor, MaterialTheme.shapes.small)
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             )

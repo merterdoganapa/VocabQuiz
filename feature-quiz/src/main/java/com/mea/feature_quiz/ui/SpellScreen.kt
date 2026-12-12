@@ -1,5 +1,19 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
+import com.mea.core_ui.components.Motion
 import com.mea.core_ui.components.ambientBackground
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
@@ -120,6 +134,7 @@ private fun Puzzle(
             onDismiss = { confirmExit = false },
         )
     }
+    val order = remember(state.index, state.meaning) { state.tray + state.placed }
     val slotColor = when (state.status) {
         SpellStatus.Correct -> lexicon.success
         SpellStatus.Wrong -> lexicon.danger
@@ -147,7 +162,17 @@ private fun Puzzle(
         }
         Text(stringResource(CoreR.string.spell_prompt), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         Spacer(Modifier.height(Spacing.xs))
-        Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().popOnChange(state.index))
+        AnimatedContent(
+            targetState = state.meaning,
+            modifier = Modifier.fillMaxWidth(),
+            transitionSpec = {
+                (slideInHorizontally(tween(380, easing = Motion.Arrive)) { it / 2 } + fadeIn(tween(240)))
+                    .togetherWith(slideOutHorizontally(tween(220, easing = Motion.Leave)) { -it / 2 } + fadeOut(tween(160)))
+            },
+            label = "meaning",
+        ) { meaning ->
+            Text(meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        }
         Spacer(Modifier.height(Spacing.xl))
         FlowRow(
             Modifier.fillMaxWidth().shakeWhen(state.status == SpellStatus.Wrong).popWhen(state.status == SpellStatus.Correct).sparkleWhen(state.status == SpellStatus.Correct, lexicon.success),
@@ -165,9 +190,14 @@ private fun Puzzle(
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            state.tray.forEachIndexed { n, tile ->
+            // Every letter keeps its place; a used one leaves a hollow behind so nothing reshuffles.
+            order.forEachIndexed { n, tile ->
                 val c = lexicon.accentSpell
-                TactileBox(Modifier.size(56.dp).staggeredEntrance(n, "tray-${state.index}-${tile.hashCode()}"), shape = MaterialTheme.shapes.medium, container = scheme.surface, edgeColor = c.copy(alpha = 0.5f), borderColor = c.copy(alpha = 0.5f), borderWidth = 2.dp, onClick = { onTapTray(tile) }) {
+                if (tile !in state.tray) {
+                    Box(Modifier.size(56.dp).padding(bottom = 4.dp).background(scheme.outlineVariant.copy(alpha = 0.7f), MaterialTheme.shapes.medium))
+                    return@forEachIndexed
+                }
+                TactileBox(Modifier.size(56.dp).staggeredEntrance(n, "tray-${state.index}-${tile.id}"), shape = MaterialTheme.shapes.medium, container = scheme.surface, edgeColor = c.copy(alpha = 0.5f), borderColor = c.copy(alpha = 0.5f), borderWidth = 2.dp, onClick = { onTapTray(tile) }) {
                     Text(tile.ch.uppercaseChar().toString(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, modifier = Modifier.align(Alignment.Center))
                 }
             }
@@ -191,7 +221,23 @@ private fun Slot(letter: String, filled: Boolean, color: androidx.compose.ui.gra
         onClick = if (filled) onClick else null,
         edge = 3.dp,
     ) {
-        Text(letter.uppercase(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, modifier = Modifier.align(Alignment.Center).popOnChange(letter), textAlign = TextAlign.Center)
+        // The letter arrives from below, where the tray is.
+        val arrive = remember { Animatable(1f) }
+        LaunchedEffect(letter) {
+            if (letter.isNotEmpty()) {
+                arrive.snapTo(0f)
+                arrive.animateTo(1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow))
+            }
+        }
+        Text(
+            letter.uppercase(), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface, textAlign = TextAlign.Center,
+            modifier = Modifier.align(Alignment.Center).graphicsLayer {
+                translationY = (1f - arrive.value) * 46.dp.toPx()
+                alpha = arrive.value.coerceIn(0f, 1f)
+                scaleX = 1.3f - 0.3f * arrive.value
+                scaleY = scaleX
+            },
+        )
     }
 }
 

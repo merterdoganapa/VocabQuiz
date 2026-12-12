@@ -1,5 +1,8 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import com.mea.core_ui.components.Motion
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.infiniteRepeatable
@@ -199,26 +202,29 @@ private fun QuestionContent(
             Spacer(Modifier.height(Spacing.md))
 
             // A new question slides in from the right while the previous one slides out to the left.
+            // Each page is a snapshot, so the one sliding out keeps its own question and colours.
             androidx.compose.animation.AnimatedContent(
-                targetState = state.currentIndex,
+                targetState = QuizPage(state.currentIndex, question, state.selectedIndex, picked),
+                contentKey = { it.index },
                 transitionSpec = {
-                    (androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(320)) { it / 3 } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(320)))
-                        .togetherWith(androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(220)) { -it / 3 } + androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(180)))
+                    (slideInHorizontally(tween(420, easing = Motion.Arrive)) { it / 2 } + fadeIn(tween(260, delayMillis = 60)))
+                        .togetherWith(slideOutHorizontally(tween(240, easing = Motion.Leave)) { -it / 2 } + fadeOut(tween(180)))
                         .using(androidx.compose.animation.SizeTransform(clip = false))
                 },
                 label = "question",
-            ) { _ ->
+            ) { page ->
+            val shown = page.question
             Column {
             LexiconCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        PartOfSpeechChip(question.partOfSpeech)
-                        LevelBadge(question.level)
+                        PartOfSpeechChip(shown.partOfSpeech)
+                        LevelBadge(shown.level)
                     }
                     if (state.mode == QuizMode.Meaning) {
                         val speaker = rememberSpeaker()
                         Box(
-                            Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), CircleShape).clickable { speaker.speak(question.word, Locale.US) },
+                            Modifier.size(40.dp).background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), CircleShape).clickable { speaker.speak(shown.word, Locale.US) },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(22.dp))
@@ -228,17 +234,17 @@ private fun QuestionContent(
                 Spacer(Modifier.height(Spacing.md))
                 when (state.mode) {
                     QuizMode.Cloze -> Text(
-                        question.clozeSentence.orEmpty(),
+                        shown.clozeSentence.orEmpty(),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center,
                     )
 
-                    QuizMode.Listening -> ListenPrompt(question.word)
+                    QuizMode.Listening -> ListenPrompt(shown.word)
 
                     QuizMode.Meaning -> Text(
-                        question.word,
+                        shown.word,
                         style = MaterialTheme.typography.displaySmall.copy(fontFamily = WordFontFamily),
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth(),
@@ -263,13 +269,13 @@ private fun QuestionContent(
 
             Spacer(Modifier.height(Spacing.lg))
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                question.options.forEachIndexed { index, text ->
+                shown.options.forEachIndexed { index, text ->
                     AnswerOption(
-                        modifier = Modifier.staggeredEntrance(index + 1, "opt-${state.currentIndex}-$index"),
+                        modifier = Modifier.staggeredEntrance(index + 1, "opt-${page.index}-$index"),
                         text = text,
                         letter = ('A' + index).toString(),
-                        state = answerState(index, question.correctIndex, state.selectedIndex, picked),
-                        enabled = state.selectedIndex == null,
+                        state = answerState(index, shown.correctIndex, page.selected, page.picked),
+                        enabled = page.selected == null && page.index == state.currentIndex,
                         onClick = { picked = index },
                     )
                 }
@@ -281,17 +287,22 @@ private fun QuestionContent(
 
         Column(Modifier.fillMaxWidth().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             val answered = state.selectedIndex != null
+            // Remembered so the panel keeps its colour and text while it slides away.
+            val memory = remember { FeedbackMemory() }
+            if (answered) {
+                memory.correct = state.selectedIndex == question.correctIndex
+                memory.answer = question.options.getOrNull(question.correctIndex).orEmpty()
+            }
             androidx.compose.animation.AnimatedVisibility(
                 visible = answered,
                 enter = slideInVertically(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) { it } + fadeIn() + expandVertically(),
                 exit = fadeOut(tween(120)) + shrinkVertically(tween(160)),
             ) {
-                val correct = state.selectedIndex == question.correctIndex
+                val correct = memory.correct
                 FeedbackBanner(
                     correct = correct,
                     title = stringResource(if (correct) CoreR.string.quiz_feedback_correct else CoreR.string.quiz_feedback_wrong),
-                    detail = if (correct) question.options.getOrNull(question.correctIndex).orEmpty()
-                    else stringResource(CoreR.string.quiz_feedback_answer, question.options.getOrNull(question.correctIndex).orEmpty()),
+                    detail = if (correct) memory.answer else stringResource(CoreR.string.quiz_feedback_answer, memory.answer),
                 )
             }
             when {
@@ -315,6 +326,13 @@ private fun QuestionContent(
             }
         }
     }
+}
+
+private data class QuizPage<Q>(val index: Int, val question: Q, val selected: Int?, val picked: Int?)
+
+private class FeedbackMemory {
+    var correct = false
+    var answer = ""
 }
 
 /** Right or wrong, with the correct answer, shown above the continue button after checking. */

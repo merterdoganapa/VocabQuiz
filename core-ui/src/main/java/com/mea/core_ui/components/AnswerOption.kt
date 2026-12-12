@@ -1,5 +1,7 @@
 package com.mea.core_ui.components
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -66,7 +68,7 @@ fun AnswerOption(
     }
 
     TactileBox(
-        modifier = modifier.fillMaxWidth().shakeWhen(state == AnswerState.Wrong).popWhen(state == AnswerState.Correct).sparkleWhen(state == AnswerState.Correct, lexicon.success),
+        modifier = modifier.fillMaxWidth().popWhen(state == AnswerState.Selected).shakeWhen(state == AnswerState.Wrong).popWhen(state == AnswerState.Correct).sparkleWhen(state == AnswerState.Correct, lexicon.success),
         shape = MaterialTheme.shapes.medium,
         container = container,
         edgeColor = line,
@@ -82,11 +84,15 @@ fun AnswerOption(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (letter != null) {
+                // The letter badge fills with the state colour, so the choice reads at a glance.
+                val filled = state == AnswerState.Selected || state == AnswerState.Correct || state == AnswerState.Wrong
+                val badge by animateColorAsState(if (filled) line else Color.Transparent, label = "answerBadge")
+                val badgeText by animateColorAsState(if (filled) scheme.surface else scheme.onSurfaceVariant.copy(alpha = alpha), label = "answerBadgeText")
                 Box(
-                    Modifier.size(28.dp).border(1.dp, line, MaterialTheme.shapes.extraSmall),
+                    Modifier.size(28.dp).background(badge, MaterialTheme.shapes.extraSmall).border(1.dp, line, MaterialTheme.shapes.extraSmall),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(letter, style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant.copy(alpha = alpha))
+                    Text(letter, style = MaterialTheme.typography.labelMedium, color = badgeText)
                 }
             }
             Text(
@@ -96,8 +102,8 @@ fun AnswerOption(
                 modifier = Modifier.weight(1f),
             )
             when (state) {
-                AnswerState.Correct -> Icon(Icons.Rounded.Check, null, tint = lexicon.success, modifier = Modifier.size(22.dp))
-                AnswerState.Wrong -> Icon(Icons.Rounded.Close, null, tint = lexicon.danger, modifier = Modifier.size(22.dp))
+                AnswerState.Correct -> Icon(Icons.Rounded.Check, null, tint = lexicon.success, modifier = Modifier.size(22.dp).popOnChange(Unit))
+                AnswerState.Wrong -> Icon(Icons.Rounded.Close, null, tint = lexicon.danger, modifier = Modifier.size(22.dp).popOnChange(Unit))
                 else -> Unit
             }
         }

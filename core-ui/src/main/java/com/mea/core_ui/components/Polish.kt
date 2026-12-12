@@ -1,5 +1,6 @@
 package com.mea.core_ui.components
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.keyframes
@@ -308,4 +309,11 @@ fun Modifier.pulseWhen(active: Boolean): Modifier = composed {
         label = "pulseScale",
     )
     graphicsLayer { scaleX = s; scaleY = s }
+}
+
+/** Sinks a little while [source] is pressed and springs back: for controls that are not a [TactileBox]. */
+fun Modifier.pressScale(source: androidx.compose.foundation.interaction.InteractionSource): Modifier = composed {
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.9f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "pressScale")
+    graphicsLayer { scaleX = scale; scaleY = scale }
 }

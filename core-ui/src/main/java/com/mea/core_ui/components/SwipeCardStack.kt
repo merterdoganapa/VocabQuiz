@@ -43,7 +43,7 @@ class SwipeCardState {
         isAnimating = true
         try {
             val end = if (direction == SwipeDirection.Right) widthPx * 1.5f else -widthPx * 1.5f
-            target.animateTo(end, tween(durationMillis = 250))
+            target.animateTo(end, tween(durationMillis = 300, easing = Motion.Leave))
             onSwiped(direction)
         } finally {
             isAnimating = false
@@ -89,7 +89,7 @@ fun <T> SwipeCardStack(
         for (index in lastVisible downTo currentIndex) {
             key(index) {
                 val depth = index - currentIndex
-                val animatedDepth by animateFloatAsState(depth.toFloat(), label = "cardDepth")
+                val animatedDepth by animateFloatAsState(depth.toFloat(), spring(dampingRatio = 0.65f, stiffness = 300f), label = "cardDepth")
                 val isTop = depth == 0
                 val dragRatio = if (isTop && widthPx > 0f) offset.value / widthPx else 0f
 
@@ -102,7 +102,7 @@ fun <T> SwipeCardStack(
                                     if (abs(x) > widthPx * SWIPE_THRESHOLD) {
                                         state.swipe(if (x > 0) SwipeDirection.Right else SwipeDirection.Left)
                                     } else {
-                                        offset.animateTo(0f, spring())
+                                        offset.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = 420f))
                                     }
                                 }
                             },

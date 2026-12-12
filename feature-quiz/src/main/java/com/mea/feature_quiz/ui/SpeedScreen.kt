@@ -1,5 +1,17 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedContent
+import com.mea.core_ui.components.Motion
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.tween
@@ -117,8 +129,27 @@ private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
     }
     if (countdown > 0) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            TactileBox(Modifier.size(180.dp).popOnChange(countdown), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
-                Text("$countdown", style = MaterialTheme.typography.displayLarge, color = androidx.compose.ui.graphics.Color.White, modifier = Modifier.align(Alignment.Center))
+            // A ring ripples out on every beat while the next digit drops into the tile.
+            val ripple = remember { Animatable(0f) }
+            LaunchedEffect(countdown) {
+                ripple.snapTo(0f)
+                ripple.animateTo(1f, tween(700, easing = Motion.Arrive))
+            }
+            Box(
+                Modifier.size(180.dp).drawBehind {
+                    drawCircle(accent.copy(alpha = 0.35f * (1f - ripple.value)), radius = size.minDimension * (0.5f + 0.55f * ripple.value))
+                },
+            ) {
+                TactileBox(Modifier.fillMaxSize().popOnChange(countdown), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
+                    AnimatedContent(
+                        countdown,
+                        modifier = Modifier.align(Alignment.Center),
+                        transitionSpec = { (scaleIn(tween(300, easing = Motion.Arrive), initialScale = 1.8f) + fadeIn(tween(200))).togetherWith(scaleOut(tween(180), targetScale = 0.5f) + fadeOut(tween(150))) },
+                        label = "countdown",
+                    ) { n ->
+                        Text("$n", style = MaterialTheme.typography.displayLarge, color = androidx.compose.ui.graphics.Color.White)
+                    }
+                }
             }
         }
         return
@@ -154,25 +185,16 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
             onDismiss = { confirmExit = false },
         )
     }
-    val cardColor by animateColorAsState(
-        when (state.feedback) {
-            true -> lexicon.successContainer
-            false -> lexicon.dangerContainer
-            null -> scheme.surface
-        },
-        label = "speedCard",
-    )
-    val cardLine = when (state.feedback) {
-        true -> lexicon.success
-        false -> lexicon.danger
-        null -> scheme.outlineVariant
-    }
+    // Which button was last pressed: the card leaves toward that side.
+    var saidTrue by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {
                 Icon(Icons.Rounded.Close, stringResource(CoreR.string.exit_session), modifier = Modifier.size(28.dp))
             }
-            LexiconProgressBar(state.secondsLeft.toFloat() / SPEED_SECONDS, Modifier.weight(1f), color = if (state.secondsLeft <= 10) lexicon.danger else lexicon.accentSpeed, height = 16.dp)
+            LexiconProgressBar(state.secondsLeft.toFloat() / SPEED_SECONDS, Modifier.weight(1f), color = if (state.secondsLeft <= 10) lexicon.danger else lexicon.accentSpeed, height = 16.dp,
+                // Linear and one second long, so the clock drains without stopping between ticks.
+                animationSpec = tween(1000, easing = LinearEasing))
             Text("${state.secondsLeft}", style = MaterialTheme.typography.titleLarge, color = if (state.secondsLeft <= 10) lexicon.danger else scheme.onBackground, modifier = Modifier.padding(start = Spacing.sm).pulseWhen(state.secondsLeft <= 10))
         }
         Spacer(Modifier.height(Spacing.md))
@@ -187,26 +209,58 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
             AnimatedCounter(state.correct, style = MaterialTheme.typography.titleLarge, color = lexicon.accentSpeed)
         }
         Box(Modifier.fillMaxWidth().weight(0.4f), contentAlignment = Alignment.BottomCenter) { PlusOne(state.correct) }
-        TactileBox(
-            Modifier.fillMaxWidth().shakeWhen(state.feedback == false).popWhen(state.feedback == true).sparkleWhen(state.feedback == true, lexicon.success),
-            shape = MaterialTheme.shapes.extraLarge,
-            container = cardColor,
-            edgeColor = cardLine,
-            borderColor = cardLine,
-            borderWidth = 2.dp,
-        ) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 40.dp).popOnChange(state.word + state.shown), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(state.word, style = MaterialTheme.typography.displaySmall, color = scheme.onSurface, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(Spacing.sm))
-                Text("=", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
-                Spacer(Modifier.height(Spacing.sm))
-                Text(state.shown, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface, textAlign = TextAlign.Center)
-            }
-        }
+        AnimatedContent(
+            targetState = SpeedCardState(state.word, state.shown, state.feedback),
+            contentKey = { it.word + it.shown },
+            transitionSpec = {
+                val side = if (saidTrue) 1 else -1
+                (slideInVertically(tween(300, easing = Motion.Arrive)) { it / 4 } + scaleIn(tween(300, easing = Motion.Arrive), initialScale = 0.88f) + fadeIn(tween(180)))
+                    .togetherWith(slideOutHorizontally(tween(260, easing = Motion.Leave)) { it * side } + fadeOut(tween(260)))
+                    .using(SizeTransform(clip = false))
+            },
+            label = "speedDeck",
+        ) { card -> SpeedCard(card) }
         Spacer(Modifier.weight(0.6f))
         Row(Modifier.fillMaxWidth().padding(bottom = Spacing.lg), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            AnswerButton(Icons.Rounded.Close, stringResource(CoreR.string.speed_false), lexicon.danger, Modifier.weight(1f)) { onAnswer(false) }
-            AnswerButton(Icons.Rounded.Check, stringResource(CoreR.string.speed_true), lexicon.success, Modifier.weight(1f)) { onAnswer(true) }
+            AnswerButton(Icons.Rounded.Close, stringResource(CoreR.string.speed_false), lexicon.danger, Modifier.weight(1f)) { saidTrue = false; onAnswer(false) }
+            AnswerButton(Icons.Rounded.Check, stringResource(CoreR.string.speed_true), lexicon.success, Modifier.weight(1f)) { saidTrue = true; onAnswer(true) }
+        }
+    }
+}
+
+private data class SpeedCardState(val word: String, val shown: String, val feedback: Boolean?)
+
+@Composable
+private fun SpeedCard(card: SpeedCardState) {
+    val lexicon = LexiconTheme.colors
+    val scheme = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        when (card.feedback) {
+            true -> lexicon.successContainer
+            false -> lexicon.dangerContainer
+            null -> scheme.surface
+        },
+        label = "speedCard",
+    )
+    val line = when (card.feedback) {
+        true -> lexicon.success
+        false -> lexicon.danger
+        null -> scheme.outlineVariant
+    }
+    TactileBox(
+        Modifier.fillMaxWidth().shakeWhen(card.feedback == false).popWhen(card.feedback == true).sparkleWhen(card.feedback == true, lexicon.success),
+        shape = MaterialTheme.shapes.extraLarge,
+        container = container,
+        edgeColor = line,
+        borderColor = line,
+        borderWidth = 2.dp,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(card.word, style = MaterialTheme.typography.displaySmall, color = scheme.onSurface, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Spacing.sm))
+            Text("=", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant)
+            Spacer(Modifier.height(Spacing.sm))
+            Text(card.shown, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface, textAlign = TextAlign.Center)
         }
     }
 }
