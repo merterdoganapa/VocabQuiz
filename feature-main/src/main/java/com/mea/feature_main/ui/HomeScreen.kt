@@ -1,5 +1,9 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.LexiconOutlinedButton
+import com.mea.core_ui.components.LexiconDialog
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +24,6 @@ import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -221,28 +224,41 @@ private fun learnSubtitle(state: HomeUiState): String {
 
 @Composable
 private fun QuizModeDialog(onPick: (QuizMode) -> Unit, onDismiss: () -> Unit) {
+    val lexicon = LexiconTheme.colors
     val options = listOf(
-        Triple(QuizMode.Meaning, CoreR.string.quiz_mode_meaning, CoreR.string.quiz_mode_meaning_desc),
-        Triple(QuizMode.Cloze, CoreR.string.quiz_mode_cloze, CoreR.string.quiz_mode_cloze_desc),
-        Triple(QuizMode.Listening, CoreR.string.quiz_mode_listening, CoreR.string.quiz_mode_listening_desc),
+        QuizOption(QuizMode.Meaning, CoreR.string.quiz_mode_meaning, CoreR.string.quiz_mode_meaning_desc, Icons.Rounded.Quiz, lexicon.accentQuiz),
+        QuizOption(QuizMode.Cloze, CoreR.string.quiz_mode_cloze, CoreR.string.quiz_mode_cloze_desc, Icons.Rounded.Edit, lexicon.accentMatch),
+        QuizOption(QuizMode.Listening, CoreR.string.quiz_mode_listening, CoreR.string.quiz_mode_listening_desc, Icons.Rounded.Headphones, lexicon.accentSpeed),
     )
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(CoreR.string.quiz_mode_title)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                options.forEach { (mode, title, description) ->
-                    LexiconCard(Modifier.fillMaxWidth(), onClick = { onPick(mode) }) {
-                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                        Text(stringResource(description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    LexiconDialog(
+        title = stringResource(CoreR.string.quiz_mode_title),
+        onDismiss = onDismiss,
+        buttons = { LexiconOutlinedButton(stringResource(CoreR.string.cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth()) },
+    ) {
+        options.forEachIndexed { i, option ->
+            TactileBox(
+                Modifier.fillMaxWidth().staggeredEntrance(i + 2, "quizmode-$i"),
+                shape = MaterialTheme.shapes.large,
+                container = option.color,
+                edgeColor = option.color.edge(0.35f),
+                borderColor = null,
+                onClick = { onPick(option.mode) },
+            ) {
+                Row(Modifier.fillMaxWidth().padding(Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Box(Modifier.size(44.dp).background(Color.White.copy(alpha = 0.2f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+                        Icon(option.icon, null, tint = Color.White, modifier = Modifier.size(26.dp))
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(option.title), style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(stringResource(option.description), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f))
                     }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(CoreR.string.cancel)) } },
-    )
+        }
+    }
 }
+
+private class QuizOption(val mode: QuizMode, val title: Int, val description: Int, val icon: ImageVector, val color: Color)
 
 /** The day's three quests; each finished one pays bonus XP at the end of the session that completes it. */
 @Composable

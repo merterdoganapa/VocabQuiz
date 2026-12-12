@@ -1,7 +1,7 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.LexiconTimePickerDialog
 import android.Manifest
-import android.app.TimePickerDialog
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -54,6 +54,16 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
     // Android 13+ needs the permission before the first reminder can show; finish either way.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { finish() }
     val context = LocalContext.current
+    var pickingTime by remember { mutableStateOf(false) }
+    if (pickingTime) {
+        LexiconTimePickerDialog(
+            title = stringResource(CoreR.string.reminder_time),
+            hour = hour,
+            minute = minute,
+            onConfirm = { h, m -> hour = h; minute = m; pickingTime = false },
+            onDismiss = { pickingTime = false },
+        )
+    }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(Spacing.lg), verticalArrangement = Arrangement.SpaceBetween) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -107,7 +117,7 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
                             Row(Modifier.fillMaxWidth().padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(stringResource(CoreR.string.reminder_time), style = MaterialTheme.typography.bodyLarge)
                                 TextButton(onClick = {
-                                    TimePickerDialog(context, { _, h, m -> hour = h; minute = m }, hour, minute, true).show()
+                                    pickingTime = true
                                 }) { Text("%02d:%02d".format(hour, minute)) }
                             }
                         }

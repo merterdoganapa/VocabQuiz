@@ -403,4 +403,5 @@
     <string name="mascot_streak">%1$d günlük serin sürüyor, devam!</string>
     <string name="mascot_start">Merhaba! Bugün kelime öğrenelim mi?</string>
     <string name="mascot_left">Hedefe sadece %1$d kelime kaldı</string>
+    <string name="dialog_ok">Tamam</string>
 </resources>

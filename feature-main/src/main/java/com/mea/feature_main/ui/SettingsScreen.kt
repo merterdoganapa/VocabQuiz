@@ -1,8 +1,8 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.LexiconTimePickerDialog
 import com.mea.core_ui.components.staggeredEntrance
 import android.Manifest
-import android.app.TimePickerDialog
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -106,7 +105,16 @@ fun SettingsScreen(
     onCategoryChange: (String?) -> Unit = {},
     onTopicChange: (String?) -> Unit = {},
 ) {
-    val context = LocalContext.current
+    var pickingTime by remember { mutableStateOf(false) }
+    if (pickingTime) {
+        LexiconTimePickerDialog(
+            title = stringResource(CoreR.string.reminder_time),
+            hour = reminder.hour,
+            minute = reminder.minute,
+            onConfirm = { h, m -> pickingTime = false; onReminderTime(h, m) },
+            onDismiss = { pickingTime = false },
+        )
+    }
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
@@ -188,7 +196,7 @@ fun SettingsScreen(
                             modifier = Modifier.weight(1f),
                         )
                         TextButton(onClick = {
-                            TimePickerDialog(context, { _, h, m -> onReminderTime(h, m) }, reminder.hour, reminder.minute, true).show()
+                            pickingTime = true
                         }) {
                             Text("%02d:%02d".format(reminder.hour, reminder.minute))
                         }
