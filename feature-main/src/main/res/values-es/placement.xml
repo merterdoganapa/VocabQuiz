@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="placement_options">
+        <item>mesa|manzana|lluvia</item>
+        <item>lejano|limpio|barato</item>
+        <item>pedir prestado|pintar|vender</item>
+        <item>periódico|vecino|viaje</item>
+        <item>demostrar|mejorar|posponer</item>
+        <item>silencioso|torcido|lleno de gente</item>
+        <item>frágil|confiable|reacio</item>
+        <item>rendirse|lograr|culpar</item>
+        <item>aun así|por lo tanto|mientras tanto</item>
+    </string-array>
+</resources>

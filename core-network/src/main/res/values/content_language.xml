@@ -2,5 +2,5 @@
 <resources>
     <!-- Language of the word meanings asked from the server. Each values-xx folder that ships sets its own.
          Stays "tr" by default until English definitions exist. -->
-    <string name="content_language" translatable="false">tr</string>
+    <string name="content_language">tr</string>
 </resources>

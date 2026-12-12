@@ -20,12 +20,14 @@ Bir dil ancak **çevirisi yüklendikten sonra** `values-xx` klasörüyle uygulam
 4. Arayüz metinlerindeki "Türkçe" ifadelerini o dile uyarla.
 5. Gizlilik sayfası ve Play mağaza açıklaması.
 
+Çeviri dosyaları backend deposunda `translations/{dil}.json`. Yükleme: `firebase database:set /wordTranslations/{dil} translations/{dil}.json`.
+
 ## Fazlar
 
 | Faz | İçerik | Durum |
 |---|---|---|
 | 1 | Altyapı: dil başlığı, sunucuda dile göre çeviri, uygulamada sabit `tr` kaldırıldı | Kod hazır, sunucu deploy edilmedi |
-| 2 | en (İngilizce tanım), es, pt; dil seçimi (uygulama dili ayarı) | |
+| 2 | en (İngilizce tanım), es, pt; dil seçimi (uygulama dili ayarı) | es hazır (veri yüklenmedi, deploy edilmedi); dil ayarı eklendi (Android 13+); en ve pt bekliyor |
 | 3 | de, fr, it, ru, pl | |
 | 4 | id, vi, ja, ko, zh | |
 | 5 | ar (sağdan sola düzen) | |

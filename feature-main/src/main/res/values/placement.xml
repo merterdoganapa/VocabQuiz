@@ -2,7 +2,7 @@
 <resources>
     <!-- Level check: three meanings per question, "|" separated, in the order of PLACEMENT_QUESTIONS.
          Translators keep the position of the right answer. -->
-    <string-array name="placement_options" translatable="false">
+    <string-array name="placement_options">
         <item>masa|elma|yağmur</item>
         <item>uzak|temiz|ucuz</item>
         <item>ödünç almak|boyamak|satmak</item>

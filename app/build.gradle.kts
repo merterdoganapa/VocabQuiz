@@ -11,6 +11,10 @@ plugins {
 }
 
 android {
+    // Lists the app's languages in the system's per-app language setting (Android 13+).
+    androidResources {
+        generateLocaleConfig = true
+    }
     namespace = "com.mea.vocabquiz"
     compileSdk = 36
 
