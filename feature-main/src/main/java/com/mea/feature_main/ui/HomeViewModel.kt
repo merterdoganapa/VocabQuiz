@@ -14,8 +14,6 @@ import com.mea.feature_main.domain.model.Quest
 import com.mea.feature_main.domain.model.Stats
 import com.mea.feature_main.domain.usecase.GetStatsUseCase
 import com.mea.feature_main.data.model.UpdateUserActivityResponse
-import com.mea.feature_main.domain.usecase.GetRecommendedWordsUseCase
-import com.mea.feature_main.domain.usecase.UpdateUserActivityUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,8 +48,6 @@ data class HomeUiState(
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val updateUserActivityUseCase: UpdateUserActivityUseCase,
-    private val getRecommendedWordsUseCase: GetRecommendedWordsUseCase,
     private val getStatsUseCase: GetStatsUseCase,
     private val settings: SettingsStore,
     private val userManager: UserManager,
@@ -77,60 +73,35 @@ class HomeViewModel @Inject constructor(
 
     fun setFlashcardLevel(level: String?) = settings.setFlashcardLevel(level)
 
-    /** Full (re)load: streak first, then recommendations. Shows the loading state. */
+    /** Full (re)load. Shows the loading state. */
     fun load() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, hasError = false) }
-            try {
-                val activity = updateUserActivityUseCase(userId = userId, loginDate = Date().today())
-                val words = getRecommendedWordsUseCase(userId).orEmpty()
-                val stats = loadStats()
-                stats?.let { analytics.log("home_loaded", mapOf("review_due" to it.reviewDue, "today" to it.todayStudied)) }
-                _uiState.update {
-                    it.copy(
-                        isLoading = false, activity = activity, recommendedWords = words,
-                        todayStudied = stats?.todayStudied ?: 0, reviewDue = stats?.reviewDue ?: 0,
-                        xp = stats?.xp ?: 0, freezes = stats?.freezes ?: 0, nextBadge = stats?.nextBadge, quests = stats?.quests.orEmpty(),
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
+            val stats = loadStats()
+            if (stats == null) {
                 _uiState.update { it.copy(isLoading = false, hasError = true) }
+                return@launch
             }
+            analytics.log("home_loaded", mapOf("review_due" to stats.reviewDue, "today" to stats.todayStudied))
+            show(stats)
         }
     }
 
     /** Quiet refresh used when coming back from a session; keeps current content on failure. */
     fun refreshRecommended() {
         if (_uiState.value.isLoading) return
-        viewModelScope.launch {
-            try {
-                val words = getRecommendedWordsUseCase(userId).orEmpty()
-                val stats = loadStats()
-                // Coming back from a session the streak and week may have changed too.
-                val activity = try {
-                    updateUserActivityUseCase(userId = userId, loginDate = Date().today())
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null
-                }
-                _uiState.update {
-                    it.copy(
-                        activity = activity ?: it.activity,
-                        recommendedWords = words,
-                        todayStudied = stats?.todayStudied ?: it.todayStudied,
-                        reviewDue = stats?.reviewDue ?: it.reviewDue,
-                        xp = stats?.xp ?: it.xp, freezes = stats?.freezes ?: it.freezes,
-                        nextBadge = if (stats != null) stats.nextBadge else it.nextBadge,
-                        quests = stats?.quests ?: it.quests,
-                    )
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-            }
+        viewModelScope.launch { loadStats()?.let(::show) }
+    }
+
+    private fun show(stats: Stats) {
+        _uiState.update {
+            it.copy(
+                isLoading = false, hasError = false,
+                activity = UpdateUserActivityResponse(stats.streak, stats.lastLogin, stats.week),
+                recommendedWords = stats.recommended,
+                todayStudied = stats.todayStudied, reviewDue = stats.reviewDue,
+                xp = stats.xp, freezes = stats.freezes, nextBadge = stats.nextBadge, quests = stats.quests,
+            )
         }
     }
 

@@ -539,18 +539,8 @@
     <string name="pro_row_subtitle">Energía ilimitada, sin anuncios, trajes exclusivos</string>
     <string name="pro_manage">Gestionar suscripción</string>
     <string name="pro_active">Tu Pro está activo</string>
-    <string name="pro_headline">Aprende sin interrupciones</string>
-    <string name="pro_benefit_no_ads">Sin anuncios</string>
-    <string name="pro_yearly">Anual · %1$s</string>
-    <string name="pro_monthly">Mensual · %1$s</string>
-    <string name="pro_trial_note">Gratis los primeros días, después el precio indicado.</string>
-    <string name="pro_cancel_note">Se renueva automáticamente. Cancela cuando quieras en Google Play.</string>
-    <string name="pro_continue">Continuar</string>
-    <string name="pro_restore">Restaurar compra</string>
     <string name="pro_close">Cerrar</string>
     <string name="pro_unavailable">Las suscripciones no están disponibles ahora.</string>
-    <string name="pro_failed">No se pudo confirmar la compra. Usa «Restaurar compra» para reintentarlo.</string>
-    <string name="pro_terms">Política de privacidad</string>
     <string name="topic_academic">Académico</string>
     <string name="reward_double_xp">Ver un anuncio: duplica estos XP</string>
     <string name="reward_xp_added">+%1$d XP extra</string>
@@ -569,7 +559,6 @@
     <string name="energy_review">Repasar gratis</string>
     <string name="energy_count">Energía: %1$d de %2$d</string>
     <string name="energy_unlimited">Energía ilimitada</string>
-    <string name="pro_benefit_energy">Energía ilimitada</string>
     <string name="shop_title">Armario</string>
     <string name="shop_row_subtitle">Sube de nivel y consigue trajes para %1$s</string>
     <string name="shop_all">Todo</string>
@@ -594,7 +583,6 @@
     <string name="item_cape">Capa</string>
     <string name="item_crown">Corona</string>
     <string name="shop_unlock_pro">Desbloquear con Pro</string>
-    <string name="pro_benefit_outfits">Trajes exclusivos para la mascota</string>
     <string name="item_tie">Corbata</string>
     <string name="item_beanie">Gorro</string>
     <string name="item_flower_lei">Collar de flores</string>

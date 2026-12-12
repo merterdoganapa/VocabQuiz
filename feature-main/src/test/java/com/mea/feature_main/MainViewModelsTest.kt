@@ -7,12 +7,11 @@ import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.WordTranslation
 import com.mea.core_data.data.model.firstExample
 import com.mea.core_data.data.model.primaryTranslation
-import com.mea.feature_main.data.model.UpdateUserActivityResponse
 import com.mea.feature_main.domain.repository.MainFeatureRepository
 import com.mea.feature_main.domain.usecase.GetMyWordsUseCase
-import com.mea.feature_main.domain.usecase.GetRecommendedWordsUseCase
-import com.mea.feature_main.domain.usecase.UpdateUserActivityUseCase
 import com.mea.feature_main.ui.HomeViewModel
+import com.mea.feature_main.domain.model.Stats
+import com.mea.feature_main.domain.usecase.GetStatsUseCase
 import com.mea.feature_main.ui.MyWordsViewModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -35,13 +34,9 @@ private fun word(en: String, tr: String, example: String? = null) = Word(
 
 private class FakeMainRepository(
     var myWords: () -> List<Word>? = { emptyList() },
-    var recommended: () -> List<Word>? = { emptyList() },
-    var activity: () -> UpdateUserActivityResponse? = { null },
-    var stats: () -> com.mea.feature_main.domain.model.Stats? = { null },
+    var stats: () -> Stats? = { Stats() },
 ) : MainFeatureRepository {
     override suspend fun getMyWords(userId: String) = myWords()
-    override suspend fun updateUserLoginActivity(userId: String, loginDate: String) = activity()
-    override suspend fun getRecommendedWords(userId: String) = recommended()
     override suspend fun getStats(userId: String, localDate: String) = stats()
 }
 
@@ -104,18 +99,14 @@ class MyWordsViewModelTest {
 class HomeViewModelTest {
     @get:Rule val mainRule = MainDispatcherRule()
 
-    private val streak = UpdateUserActivityResponse(streak = 3, lastLogin = "2026-01-01", weekActivity = List(7) { true })
+    private val studied = Stats(streak = 3, lastLogin = "2026-01-01", week = List(7) { true })
 
     private fun viewModel(repo: FakeMainRepository, settings: FakeSettings = FakeSettings()) =
-        HomeViewModel(
-            UpdateUserActivityUseCase(repo), GetRecommendedWordsUseCase(repo),
-            com.mea.feature_main.domain.usecase.GetStatsUseCase(repo), settings, users(),
-        )
+        HomeViewModel(GetStatsUseCase(repo), settings, users())
 
     @Test
     fun `exposes today progress, goal and due reviews from stats`() {
-        val stats = com.mea.feature_main.domain.model.Stats(todayStudied = 4, reviewDue = 7)
-        val vm = viewModel(FakeMainRepository(activity = { streak }, stats = { stats }), FakeSettings(goal = 20))
+        val vm = viewModel(FakeMainRepository(stats = { studied.copy(todayStudied = 4, reviewDue = 7) }), FakeSettings(goal = 20))
 
         assertEquals(4, vm.uiState.value.todayStudied)
         assertEquals(7, vm.uiState.value.reviewDue)
@@ -123,19 +114,17 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `changing the goal updates the state and stats failure does not break home`() {
+    fun `changing the goal updates the state`() {
         val settings = FakeSettings()
-        val vm = viewModel(FakeMainRepository(activity = { streak }, stats = { throw RuntimeException("x") }), settings)
+        val vm = viewModel(FakeMainRepository(), settings)
 
-        assertFalse(vm.uiState.value.hasError)
-        assertEquals(0, vm.uiState.value.reviewDue)
         settings.setDailyGoal(5)
         assertEquals(5, vm.uiState.value.dailyGoal)
     }
 
     @Test
     fun `loads streak and recommended words`() {
-        val vm = viewModel(FakeMainRepository(recommended = { listOf(word("cat", "kedi")) }, activity = { streak }))
+        val vm = viewModel(FakeMainRepository(stats = { studied.copy(recommended = listOf(word("cat", "kedi"))) }))
 
         val state = vm.uiState.value
         assertFalse(state.isLoading)
@@ -146,7 +135,7 @@ class HomeViewModelTest {
 
     @Test
     fun `failure shows error`() {
-        val vm = viewModel(FakeMainRepository(activity = { throw RuntimeException("offline") }))
+        val vm = viewModel(FakeMainRepository(stats = { throw RuntimeException("offline") }))
         assertTrue(vm.uiState.value.hasError)
     }
 
@@ -155,8 +144,7 @@ class HomeViewModelTest {
         var words = listOf(word("cat", "kedi"))
         var fail = false
         val vm = viewModel(FakeMainRepository(
-            recommended = { if (fail) throw RuntimeException("offline") else words },
-            activity = { streak },
+            stats = { if (fail) throw RuntimeException("offline") else studied.copy(recommended = words) },
         ))
 
         words = listOf(word("dog", "köpek"), word("cow", "inek"))

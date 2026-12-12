@@ -3,6 +3,7 @@ package com.mea.core_data.monetization
 import android.content.Context
 import com.google.gson.reflect.TypeToken
 import com.mea.core_data.data.UserManager
+import com.mea.core_data.session.Progress
 import com.mea.core_network.HttpMethod
 import com.mea.core_network.NetworkRequestable
 import com.mea.core_network.Response
@@ -59,7 +60,7 @@ class ProRepository @Inject constructor(
             method = HttpMethod.POST,
             body = mapOf("type" to "double_xp", "sessionId" to sessionId),
             responseType = object : TypeToken<BonusResponse>() {},
-        ).data
+        ).data?.also { Progress.changed() }
     }
 
     /** The new number of streak freezes, or null when none could be added. */
@@ -69,7 +70,7 @@ class ProRepository @Inject constructor(
             method = HttpMethod.POST,
             body = mapOf("type" to "freeze"),
             responseType = object : TypeToken<FreezeResponse>() {},
-        ).data?.freezes
+        ).data?.freezes?.also { Progress.changed() }
     }
 
     private suspend fun <T> quietly(call: suspend () -> T): T? = try {

@@ -16,9 +16,10 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideRepository(
-        remoteDataSource: MainFeatureRemoteDataSource
+        remoteDataSource: MainFeatureRemoteDataSource,
+        statsCache: com.mea.feature_main.data.repository.StatsCache
     ): MainFeatureRepository {
-        return MainFeatureRepositoryImpl(remoteDataSource)
+        return MainFeatureRepositoryImpl(remoteDataSource, statsCache)
     }
 
 

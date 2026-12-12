@@ -26,8 +26,6 @@ import org.junit.Test
 private class StatsRepo(var result: () -> Stats?) : MainFeatureRepository {
     var lastDate: String? = null
     override suspend fun getMyWords(userId: String) = emptyList<com.mea.core_data.data.model.Word>()
-    override suspend fun updateUserLoginActivity(userId: String, loginDate: String) = null
-    override suspend fun getRecommendedWords(userId: String) = emptyList<com.mea.core_data.data.model.Word>()
     override suspend fun getStats(userId: String, localDate: String): Stats? {
         lastDate = localDate
         return result()

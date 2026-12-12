@@ -41,6 +41,8 @@ class WardrobeRepository @Inject constructor(
     private val _wardrobe = MutableStateFlow(read())
     val wardrobe: StateFlow<Wardrobe> = _wardrobe.asStateFlow()
 
+    private var pulledFor: String? = null
+
     /** Call when the signed-in account may have changed. */
     fun refresh() {
         _wardrobe.value = read()
@@ -56,12 +58,17 @@ class WardrobeRepository @Inject constructor(
 
     fun takeOff(slot: AccessorySlot) = save(_wardrobe.value.takeOff(slot))
 
-    /** Brings the device and the account together. Does nothing without a connection; the next call retries. */
+    /**
+     * Brings the device and the account together. Does nothing without a connection; the next call retries.
+     * The account is asked once per app start and again only when the look changed here, so a change made on
+     * another phone arrives the next time the app starts.
+     */
     suspend fun sync() = mutex.withLock {
         refresh()
         if (userId.isEmpty()) return@withLock
-        var server = call("get") ?: return@withLock
         val local = look(_wardrobe.value)
+        if (pulledFor == userId && local == lastSynced()) return@withLock
+        var server = call("get") ?: return@withLock
         if (shouldPushLook(local, lastSynced(), server.hasLook)) {
             server = call(
                 "look", "worn" to local.worn.toList(), "mascot" to local.mascot, "mascotName" to local.mascotName,
@@ -74,6 +81,7 @@ class WardrobeRepository @Inject constructor(
             save(Wardrobe(server.worn.orEmpty().mapNotNull(Accessory::fromWire).associateBy { it.slot }))
             remember(look(_wardrobe.value))
         }
+        pulledFor = userId
     }
 
     private fun look(wardrobe: Wardrobe) =

@@ -195,7 +195,8 @@ internal class RemoteSessionRepository @Inject constructor(
             ),
             responseType = object : TypeToken<SessionApiResponse>() {},
         )
-        return response.data ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
+        return response.data?.also { Progress.changed() }
+            ?: throw IllegalStateException(response.message.ifBlank { "Session was not recorded" })
     }
 
     /** Keeps the on-device numbers the reminder and the widget read in step with what was just studied. */

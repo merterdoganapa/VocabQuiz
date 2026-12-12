@@ -1,5 +1,7 @@
 package com.mea.feature_main.domain.model
 
+import com.mea.core_data.data.mapper.toDomain
+import com.mea.core_data.data.model.Word
 import com.mea.core_data.data.model.learnerEntries
 import com.mea.core_data.badges.BadgeCatalog
 import com.mea.core_data.session.XpLevel
@@ -25,6 +27,9 @@ data class Stats(
     val xp: Int = 0,
     val freezes: Int = 0,
     val quests: List<Quest> = emptyList(),
+    val week: List<Boolean> = emptyList(),
+    val lastLogin: String = "",
+    val recommended: List<Word> = emptyList(),
 ) {
     /** Nothing studied yet: the screen shows guidance instead of empty charts. */
     val isEmpty: Boolean get() = learnedCount == 0 && sessionsCompleted == 0
@@ -98,6 +103,9 @@ fun StatsResponse.toDomain(): Stats = Stats(
         HardWord(id, h.word.orEmpty(), h.level.orEmpty(), h.translations?.learnerEntries()?.firstOrNull()?.translation.orEmpty(), h.wrongCount ?: 0)
     },
     reviewDue = reviewDue ?: 0,
+    week = List(7) { week?.getOrNull(it) == true },
+    lastLogin = lastLogin.orEmpty(),
+    recommended = recommended.orEmpty().map { it.toDomain() },
     badges = badges.orEmpty().mapNotNull { b ->
         b.id?.let { BadgeStatus(it, b.current ?: 0, b.target ?: 0, b.earned == true) }
     },

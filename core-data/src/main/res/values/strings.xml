@@ -538,18 +538,8 @@
     <string name="pro_row_subtitle">Unlimited energy, no ads, exclusive outfits</string>
     <string name="pro_manage">Manage subscription</string>
     <string name="pro_active">Your Pro is active</string>
-    <string name="pro_headline">Learn without interruptions</string>
-    <string name="pro_benefit_no_ads">No ads</string>
-    <string name="pro_yearly">Yearly · %1$s</string>
-    <string name="pro_monthly">Monthly · %1$s</string>
-    <string name="pro_trial_note">Free for the first days, then the price shown.</string>
-    <string name="pro_cancel_note">Renews automatically. Cancel any time in Google Play.</string>
-    <string name="pro_continue">Continue</string>
-    <string name="pro_restore">Restore purchase</string>
     <string name="pro_close">Close</string>
     <string name="pro_unavailable">Subscriptions are not available right now.</string>
-    <string name="pro_failed">The purchase could not be confirmed. Use “Restore purchase” to try again.</string>
-    <string name="pro_terms">Privacy policy</string>
     <string name="topic_academic">Academic</string>
     <string name="reward_double_xp">Watch an ad: double this XP</string>
     <string name="reward_xp_added">+%1$d bonus XP</string>
@@ -568,7 +558,6 @@
     <string name="energy_review">Review for free</string>
     <string name="energy_count">Energy: %1$d of %2$d</string>
     <string name="energy_unlimited">Unlimited energy</string>
-    <string name="pro_benefit_energy">Unlimited energy</string>
     <string name="shop_title">Wardrobe</string>
     <string name="shop_row_subtitle">Outfits for %1$s open as you level up</string>
     <string name="shop_all">All</string>
@@ -593,7 +582,6 @@
     <string name="item_cape">Cape</string>
     <string name="item_crown">Crown</string>
     <string name="shop_unlock_pro">Unlock with Pro</string>
-    <string name="pro_benefit_outfits">Exclusive mascot outfits</string>
     <string name="item_tie">Tie</string>
     <string name="item_beanie">Beanie</string>
     <string name="item_flower_lei">Flower lei</string>

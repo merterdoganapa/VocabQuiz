@@ -16,6 +16,10 @@ data class StatsResponse(
     val reviewDue: Int?,
     val badges: List<BadgeProgressDto>?,
     val quests: List<QuestDto>? = null,
+    /** Which days of this week were studied, Monday first. */
+    val week: List<Boolean>? = null,
+    val lastLogin: String? = null,
+    val recommended: List<com.mea.core_data.domain.WordDto>? = null,
 )
 
 data class QuestDto(val id: String?, val target: Int?, val current: Int?, val done: Boolean?)
