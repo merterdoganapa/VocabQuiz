@@ -21,6 +21,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Psychology
+import androidx.compose.material.icons.rounded.Stairs
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
@@ -55,12 +61,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mea.core_data.R as CoreR
 import com.mea.core_data.session.XpLevel
 import com.mea.core_ui.components.AnimatedCounter
-import com.mea.core_ui.components.LevelBadge
 import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.components.LexiconChip
 import com.mea.core_ui.components.LexiconLoading
-import com.mea.core_ui.components.LexiconProgressBar
 import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.components.Mascot
 import com.mea.core_ui.components.MascotMood
@@ -68,6 +72,7 @@ import com.mea.core_ui.components.MessageState
 import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.theme.Spacing
+import com.mea.feature_main.domain.model.LevelProgress
 import com.mea.feature_main.domain.model.Stats
 import java.time.format.TextStyle
 import java.util.Locale
@@ -234,15 +239,36 @@ private fun InsightCard(stats: Stats, modifier: Modifier = Modifier) {
     }
 }
 
+/** A card with a tinted icon beside its title; [trailing] sits at the end of the header. */
 @Composable
-private fun SectionCard(title: String, hint: String? = null, content: @Composable () -> Unit) {
+private fun SectionCard(
+    icon: ImageVector,
+    tint: Color,
+    title: String,
+    hint: String? = null,
+    trailing: @Composable () -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
-        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-        if (hint != null) {
-            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconBadge(icon, tint)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                if (hint != null) {
+                    Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            trailing()
         }
-        Spacer(Modifier.height(Spacing.sm))
+        Spacer(Modifier.height(Spacing.md))
         content()
+    }
+}
+
+@Composable
+private fun IconBadge(icon: ImageVector, tint: Color) {
+    Box(Modifier.size(40.dp).background(tint.copy(alpha = 0.14f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
 
@@ -257,7 +283,7 @@ private fun LegendItem(color: Color, label: String) {
 /** Names the dashed line, so no label has to sit on top of the bars. */
 @Composable
 private fun GoalLegend(goal: Int) {
-    val line = MaterialTheme.colorScheme.outline
+    val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Canvas(Modifier.width(18.dp).height(2.dp)) {
             drawLine(line, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), size.height,
@@ -305,12 +331,7 @@ private fun ActivityCard(stats: Stats, goal: Int) {
     val days = remember(stats.daily, range) { stats.daily.takeLast(range) }
     val summary = remember(days) { summarize(days) }
     val day = selected?.let { days.getOrNull(it) }
-    LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(stringResource(CoreR.string.stats_work), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            RangeSwitch(range) { range = it }
-        }
-        Spacer(Modifier.height(Spacing.xs))
+    SectionCard(Icons.Rounded.BarChart, LexiconTheme.colors.accentLearn, stringResource(CoreR.string.stats_work), trailing = { RangeSwitch(range) { range = it } }) {
         if (summary.studied == 0) {
             EmptyChartText()
         } else {
@@ -339,30 +360,19 @@ private fun ActivityCard(stats: Stats, goal: Int) {
 private fun AccuracyCard(stats: Stats) {
     val weeks = stats.weeklyAccuracy
     var selected by remember { mutableStateOf<Int?>(null) }
-    SectionCard(stringResource(CoreR.string.stats_accuracy), stringResource(CoreR.string.stats_accuracy_hint)) {
-        val shown = selected?.let { weeks.getOrNull(it) } ?: weeks.lastOrNull { it.total > 0 }
-        val ratio = shown?.ratio
-        if (shown == null || ratio == null) {
+    SectionCard(Icons.Rounded.TrackChanges, LexiconTheme.colors.accentMatch, stringResource(CoreR.string.stats_accuracy), stringResource(CoreR.string.stats_accuracy_hint)) {
+        val index = selected?.takeIf { it in weeks.indices } ?: weeks.indexOfLast { it.total > 0 }
+        val shown = weeks.getOrNull(index)
+        if (shown == null) {
             EmptyChartText()
         } else {
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text("%${Math.round(ratio * 100)}", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.onSurface)
-                Text(
-                    stringResource(CoreR.string.stats_week_readout, shortDate(shown.weekStart), shown.correct, shown.total),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 6.dp),
-                )
-            }
-            Spacer(Modifier.height(Spacing.sm))
-            AccuracyLine(weeks, selected, { selected = it })
-            if (weeks.count { it.total > 0 } < 2) {
-                Text(
-                    stringResource(CoreR.string.stats_accuracy_one_week),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                stringResource(CoreR.string.stats_week_readout, shortDate(shown.weekStart), shown.correct, shown.total),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(Spacing.xs))
+            AccuracyBars(weeks, index, { selected = it })
         }
     }
 }
@@ -372,7 +382,7 @@ private fun AccuracyCard(stats: Stats) {
 private fun MemoryCard(stats: Stats, onReview: () -> Unit) {
     val due = stats.reviewDue.coerceIn(0, stats.learnedCount)
     val fresh = stats.learnedCount - due
-    SectionCard(stringResource(CoreR.string.stats_memory), stringResource(CoreR.string.stats_memory_hint)) {
+    SectionCard(Icons.Rounded.Psychology, LexiconTheme.colors.accentSpell, stringResource(CoreR.string.stats_memory), stringResource(CoreR.string.stats_memory_hint)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Box(contentAlignment = Alignment.Center) {
                 MemoryRing(fresh, due)
@@ -404,27 +414,12 @@ private fun MemoryCard(stats: Stats, onReview: () -> Unit) {
 @Composable
 private fun LevelsCard(stats: Stats) {
     if (stats.levels.isEmpty()) return
-    SectionCard(stringResource(CoreR.string.stats_levels), stringResource(CoreR.string.stats_levels_hint)) {
+    SectionCard(Icons.Rounded.Stairs, LexiconTheme.colors.accentSpeed, stringResource(CoreR.string.stats_levels), stringResource(CoreR.string.stats_levels_hint)) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            stats.levels.forEach { level ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    LevelBadge(level.level)
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        LexiconProgressBar(level.ratio, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary)
-                        Text(
-                            "${level.learned} / ${level.total}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Text(
-                        // Anything started shows at least 1%, so it never reads as untouched.
-                        "%${if (level.learned > 0) Math.round(level.ratio * 100).coerceAtLeast(1) else 0}",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.End,
-                        modifier = Modifier.width(48.dp),
-                    )
+            stats.levels.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    pair.forEach { level -> LevelTile(level, Modifier.weight(1f)) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
                 }
             }
         }
@@ -432,12 +427,37 @@ private fun LevelsCard(stats: Stats) {
 }
 
 @Composable
+private fun LevelTile(level: LevelProgress, modifier: Modifier = Modifier) {
+    // Anything started shows at least 1%, so it never reads as untouched.
+    val percent = if (level.learned > 0) Math.round(level.ratio * 100).coerceAtLeast(1) else 0
+    Row(
+        modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f), MaterialTheme.shapes.large).padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            LevelRing(level.ratio)
+            Text("%$percent", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
+        }
+        Column {
+            Text(level.level, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text("${level.learned} / ${level.total}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
 private fun ConsistencyCard(stats: Stats, today: String) {
     val end = parseDate(today) ?: return
-    SectionCard(stringResource(CoreR.string.stats_consistency), stringResource(CoreR.string.stats_activity)) {
+    SectionCard(Icons.Rounded.CalendarMonth, LexiconTheme.colors.accentReview, stringResource(CoreR.string.stats_consistency), stringResource(CoreR.string.stats_activity)) {
         Heatmap(stats.activeDates, end)
         Spacer(Modifier.height(Spacing.sm))
-        Row(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            LegendItem(MaterialTheme.colorScheme.primary, stringResource(CoreR.string.stats_studied_day))
+            LegendItem(MaterialTheme.colorScheme.surfaceVariant, stringResource(CoreR.string.stats_rest_day))
+        }
+        Spacer(Modifier.height(Spacing.md))
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Figure(pluralStringResource(CoreR.plurals.days_count, stats.streak, stats.streak), stringResource(CoreR.string.stats_streak), Modifier.weight(1f))
             Figure(pluralStringResource(CoreR.plurals.days_count, stats.longestStreak, stats.longestStreak), stringResource(CoreR.string.stats_longest_streak), Modifier.weight(1f))
             Figure(stats.activeDates.size.toString(), stringResource(CoreR.string.stats_study_days), Modifier.weight(1f))
@@ -447,7 +467,10 @@ private fun ConsistencyCard(stats: Stats, today: String) {
 
 @Composable
 private fun Figure(value: String, label: String, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f), MaterialTheme.shapes.large).padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(value, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
@@ -455,7 +478,7 @@ private fun Figure(value: String, label: String, modifier: Modifier = Modifier) 
 
 @Composable
 private fun HardWordsCard(stats: Stats, onPractice: () -> Unit) {
-    SectionCard(stringResource(CoreR.string.stats_hard_words)) {
+    SectionCard(Icons.Rounded.FitnessCenter, LexiconTheme.colors.accentQuiz, stringResource(CoreR.string.stats_hard_words)) {
         if (stats.hardWords.isEmpty()) {
             Text(
                 stringResource(CoreR.string.stats_empty_hard),
@@ -463,22 +486,27 @@ private fun HardWordsCard(stats: Stats, onPractice: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            val worst = stats.hardWords.maxOf { it.wrongCount }.coerceAtLeast(1)
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                stats.hardWords.forEach { w ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(w.word, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
-                                Text(w.translation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            Text(
-                                pluralStringResource(CoreR.plurals.stats_mistakes_count, w.wrongCount, w.wrongCount),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                stats.hardWords.forEachIndexed { i, w ->
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f), MaterialTheme.shapes.large)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Column(Modifier.weight(1f)) {
+                            Text(w.word, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+                            Text(w.translation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        LexiconProgressBar(w.wrongCount.toFloat() / worst, Modifier.fillMaxWidth().height(6.dp), color = wrongColor)
+                        Text(
+                            pluralStringResource(CoreR.plurals.stats_mistakes_count, w.wrongCount, w.wrongCount),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.background(wrongColor.copy(alpha = 0.18f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
                     }
                 }
                 LexiconButton(
@@ -497,12 +525,12 @@ private fun TotalsGrid(stats: Stats) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         Text(stringResource(CoreR.string.stats_totals), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Tile(Icons.Rounded.Schedule, formatDuration(stats.totalStudySec), stringResource(CoreR.string.stats_study_time), Modifier.weight(1f).fillMaxHeight())
-            Tile(Icons.Rounded.Timelapse, formatDuration(average), stringResource(CoreR.string.stats_average_session), Modifier.weight(1f).fillMaxHeight())
+            Tile(Icons.Rounded.Schedule, LexiconTheme.colors.accentSpeed, formatDuration(stats.totalStudySec), stringResource(CoreR.string.stats_study_time), Modifier.weight(1f).fillMaxHeight())
+            Tile(Icons.Rounded.Timelapse, LexiconTheme.colors.accentSpell, formatDuration(average), stringResource(CoreR.string.stats_average_session), Modifier.weight(1f).fillMaxHeight())
         }
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Tile(Icons.Rounded.CheckCircle, stats.sessionsCompleted.toString(), stringResource(CoreR.string.stats_sessions), Modifier.weight(1f).fillMaxHeight())
-            Tile(Icons.Rounded.MenuBook, stats.quizzesCompleted.toString(), stringResource(CoreR.string.stats_quizzes), Modifier.weight(1f).fillMaxHeight())
+            Tile(Icons.Rounded.CheckCircle, LexiconTheme.colors.accentMatch, stats.sessionsCompleted.toString(), stringResource(CoreR.string.stats_sessions), Modifier.weight(1f).fillMaxHeight())
+            Tile(Icons.Rounded.MenuBook, LexiconTheme.colors.accentQuiz, stats.quizzesCompleted.toString(), stringResource(CoreR.string.stats_quizzes), Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
@@ -516,11 +544,11 @@ private fun formatDuration(totalSec: Int): String {
 }
 
 @Composable
-private fun Tile(icon: ImageVector, value: String, label: String, modifier: Modifier = Modifier) {
+private fun Tile(icon: ImageVector, tint: Color, value: String, label: String, modifier: Modifier = Modifier) {
     LexiconCard(modifier) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+        IconBadge(icon, tint)
         Spacer(Modifier.height(Spacing.xs))
         Text(value, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface)
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

@@ -477,5 +477,6 @@
     <string name="stats_average_session">Ortalama oturum</string>
     <string name="stats_sessions">Tamamlanan oturum</string>
     <string name="stats_quizzes">Tamamlanan quiz</string>
-    <string name="stats_accuracy_one_week">İkinci haftanın cevaplarıyla çizgi oluşacak.</string>
+    <string name="stats_studied_day">Çalışıldı</string>
+    <string name="stats_rest_day">Boş gün</string>
 </resources>

@@ -1,6 +1,7 @@
 package com.mea.feature_main
 
 import com.mea.feature_main.domain.model.DailyCount
+import com.mea.feature_main.ui.axisTop
 import com.mea.feature_main.ui.busiestWeekday
 import com.mea.feature_main.ui.weekOverWeek
 import java.time.DayOfWeek
@@ -33,5 +34,12 @@ class StatsInsightsTest {
     fun `the busiest weekday needs three study days`() {
         assertNull(busiestWeekday(days(5, 9)))
         assertEquals(DayOfWeek.TUESDAY, busiestWeekday(days(5, 9, 2)))
+    }
+
+    @Test
+    fun `the chart axis rounds up to a readable number`() {
+        assertEquals(10, axisTop(0))
+        assertEquals(40, axisTop(34))
+        assertEquals(2000, axisTop(1200))
     }
 }
