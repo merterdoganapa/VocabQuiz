@@ -1,5 +1,10 @@
 package com.mea.feature_main.ui
 
+import com.mea.feature_main.domain.model.BadgeStatus
+import com.mea.core_data.badges.BadgeDefinition
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -130,6 +135,8 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             }
         }
     }
+    // Only badges the server reported appear: a level without words has no badge.
+    val visible = BadgeCatalog.all.filter { it.id in byId }
     Column(
         modifier
             .fillMaxSize()
@@ -137,8 +144,6 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             .padding(Spacing.md),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        // Only badges the server reported appear: a level without words has no badge.
-        val visible = BadgeCatalog.all.filter { it.id in byId }
         val ctx = androidx.compose.ui.platform.LocalContext.current
         AnimatedCounter(
             stats.earnedBadges,
@@ -151,40 +156,82 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             color = LexiconTheme.colors.streak,
             height = 12.dp,
         )
-        BadgeGroup.entries.forEach { group ->
-            val items = visible.filter { it.group == group }
-            if (items.isEmpty()) return@forEach
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                stringResource(groupTitle(group)),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
-            items.forEachIndexed { n, def ->
-                val status = byId.getValue(def.id)
-                LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "badge-${def.id}"), onClick = { openId = def.id }) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-                        BadgeMedal(earned = status.earned, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
-                        Column(Modifier.weight(1f)) {
-                            Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                            Text(stringResource(def.descriptionRes), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            if (!status.earned && status.target > 1) {
-                                Spacer(Modifier.height(Spacing.xs))
-                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                                    LexiconProgressBar(status.ratio, Modifier.weight(1f), color = MaterialTheme.colorScheme.primary, height = 10.dp)
-                                    Text(
-                                        stringResource(CoreR.string.badges_progress, status.current, status.target),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            }
-                        }
+        stats.nextBadge?.let { next ->
+            val def = BadgeCatalog.find(next.id) ?: return@let
+            LexiconCard(Modifier.fillMaxWidth(), containerColor = LexiconTheme.colors.streakContainer, onClick = { openId = def.id }) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    BadgeMedal(earned = false, modifier = Modifier.breathe(0.08f))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(CoreR.string.next_badge_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(def.nameRes), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
+                        Text(stringResource(CoreR.string.next_badge_remaining, next.target - next.current), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
         }
+        var index = 0
+        BadgeGroup.entries.forEach { group ->
+            val items = visible.filter { it.group == group }
+            if (items.isEmpty()) return@forEach
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.sm), verticalAlignment = Alignment.Bottom) {
+                Text(
+                    stringResource(groupTitle(group)),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "${items.count { byId.getValue(it.id).earned }} / ${items.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items.chunked(COLUMNS).forEach { row ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    row.forEach { def ->
+                        BadgeTile(
+                            def,
+                            byId.getValue(def.id),
+                            onClick = { openId = def.id },
+                            modifier = Modifier.weight(1f).fillMaxHeight().staggeredEntrance(index++, "badge-${def.id}"),
+                        )
+                    }
+                    // Keeps the last tiles of a group the same width as the rest.
+                    repeat(COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+        }
         Spacer(Modifier.height(Spacing.md))
+    }
+}
+
+private const val COLUMNS = 3
+
+@Composable
+private fun BadgeTile(def: BadgeDefinition, status: BadgeStatus, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    LexiconCard(modifier, contentPadding = 10.dp, onClick = onClick) {
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            BadgeMedal(earned = status.earned, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
+            Text(
+                stringResource(def.nameRes),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (status.earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+            )
+            if (!status.earned && status.target > 1) {
+                LexiconProgressBar(status.ratio, Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary, height = 8.dp)
+                Text(
+                    stringResource(CoreR.string.badges_progress, status.current, status.target),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

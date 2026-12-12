@@ -1,5 +1,10 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_data.data.model.Word
+import com.mea.core_ui.components.TactileChip
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +60,9 @@ import com.mea.core_ui.components.PartOfSpeechChip
 import com.mea.core_ui.theme.Spacing
 import com.mea.core_ui.theme.WordFontFamily
 
+/** A word can belong to several levels, written like "a1, b2". */
+private fun Word.levels(): List<String> = level.split(',').map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+
 @Composable
 fun MyWordsRoute(
     onBack: () -> Unit,
@@ -107,7 +115,19 @@ fun MyWordsScreen(
                 singleLine = true,
                 shape = MaterialTheme.shapes.large,
             )
-            val words = state.visibleWords
+            var level by rememberSaveable { mutableStateOf<String?>(null) }
+            // Only the levels the learner actually has words in are offered.
+            val levels = remember(state.allWords) { state.allWords.flatMap { it.levels() }.distinct().sorted() }
+            if (levels.size > 1) {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Spacing.md, vertical = Spacing.sm),
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+                ) {
+                    TactileChip(stringResource(CoreR.string.level_all), level == null, { level = null })
+                    levels.forEach { option -> TactileChip(option, level == option, { level = option }) }
+                }
+            }
+            val words = state.visibleWords.filter { level == null || level in it.levels() }
             val speaker = rememberSpeaker()
             val wordsLabel = stringResource(CoreR.string.words)
             when {
@@ -137,31 +157,33 @@ fun MyWordsScreen(
                     }
                     itemsIndexed(words, key = { _, w -> w.id }) { n, word ->
                         var open by rememberSaveable(word.id) { mutableStateOf(false) }
-                        LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "my-${word.id}"), onClick = { open = !open }) {
-                            Row2(word.partOfSpeech, word.level)
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                        LexiconCard(
+                            Modifier.fillMaxWidth().staggeredEntrance(n, "my-${word.id}"),
+                            contentPadding = 12.dp,
+                            onClick = { open = !open },
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
                                         word.word,
-                                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = WordFontFamily),
+                                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = WordFontFamily),
                                         color = MaterialTheme.colorScheme.onSurface,
                                     )
                                     Text(
                                         word.primaryTranslation(),
-                                        style = MaterialTheme.typography.bodyLarge,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
                                 }
-                                TactileIconButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), onClick = { speaker.speak(word.word, Locale.US) }, size = 44.dp)
+                                LevelBadge(word.level)
+                                TactileIconButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), onClick = { speaker.speak(word.word, Locale.US) }, size = 40.dp)
                             }
                             AnimatedVisibility(open) {
-                                word.firstExample()?.let {
-                                    Text(
-                                        it.sentence,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = Spacing.xs),
-                                    )
+                                Column(Modifier.padding(top = Spacing.xs), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                                    if (word.partOfSpeech.isNotBlank()) PartOfSpeechChip(word.partOfSpeech)
+                                    word.firstExample()?.let {
+                                        Text(it.sentence, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
                                 }
                             }
                         }
@@ -169,16 +191,5 @@ fun MyWordsScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun Row2(partOfSpeech: String, level: String) {
-    androidx.compose.foundation.layout.Row(
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        modifier = Modifier.padding(bottom = Spacing.xs),
-    ) {
-        PartOfSpeechChip(partOfSpeech)
-        LevelBadge(level)
     }
 }

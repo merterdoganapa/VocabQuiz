@@ -166,6 +166,7 @@ fun SettingsScreen(
                 .padding(Spacing.md),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
+            GroupTitle(stringResource(CoreR.string.profile_group_learning))
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(0, "settings0")) {
                 SectionTitle(Icons.Rounded.Flag, LexiconTheme.colors.accentLearn, stringResource(CoreR.string.daily_goal))
                 Row(
@@ -190,6 +191,7 @@ fun SettingsScreen(
                     TopicFilter(topic, onTopicChange)
                 }
             }
+            GroupTitle(stringResource(CoreR.string.profile_group_app))
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(2, "settings2")) {
                 SectionTitle(Icons.Rounded.Palette, LexiconTheme.colors.accentSpell, stringResource(CoreR.string.theme_setting))
                 Row(
@@ -243,6 +245,16 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun GroupTitle(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = Spacing.xs),
+    )
 }
 
 @Composable

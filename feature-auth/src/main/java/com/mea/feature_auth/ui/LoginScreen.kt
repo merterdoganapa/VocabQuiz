@@ -1,5 +1,8 @@
 package com.mea.feature_auth.ui
 
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import com.mea.core_ui.components.edge
 import com.mea.core_ui.components.staggeredEntrance
@@ -186,11 +189,15 @@ fun LoginScreen(
 
             Spacer(Modifier.height(Spacing.lg))
 
+            val uriHandler = LocalUriHandler.current
+            val privacyUrl = stringResource(CoreR.string.privacy_policy_url)
             Text(
                 text = stringResource(CoreR.string.terms_and_privacy_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
+                textDecoration = TextDecoration.Underline,
+                modifier = Modifier.clickable { uriHandler.openUri(privacyUrl) }.padding(Spacing.xs),
             )
         }
     }

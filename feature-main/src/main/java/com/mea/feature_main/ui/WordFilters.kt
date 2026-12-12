@@ -1,11 +1,10 @@
 package com.mea.feature_main.ui
 
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import com.mea.core_ui.theme.Spacing
 // Pickers for which new words "Learn today" offers; they live in Settings, not on the home screen.
 
 /** Limits the "Learn today" words to one CEFR level (or all). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
     Column {
@@ -29,7 +29,11 @@ internal fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(Modifier.padding(top = Spacing.xs), horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        FlowRow(
+            Modifier.padding(top = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
             TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
             FLASHCARD_LEVELS.forEach { level ->
                 TactileChip(level, selected == level, { onChange(level) })
@@ -39,6 +43,7 @@ internal fun LevelFilter(selected: String?, onChange: (String?) -> Unit) {
 }
 
 /** Limits the "Learn today" words to one word type (noun, verb, ...). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
     Column {
@@ -47,9 +52,10 @@ internal fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+        FlowRow(
+            Modifier.padding(top = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
             FLASHCARD_CATEGORIES.forEach { category ->
@@ -60,6 +66,7 @@ internal fun CategoryFilter(selected: String?, onChange: (String?) -> Unit) {
 }
 
 /** Limits the "Learn today" words to a theme (food, travel, work, ...). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
     Column {
@@ -68,9 +75,10 @@ internal fun TopicFilter(selected: String?, onChange: (String?) -> Unit) {
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Row(
-            Modifier.padding(top = Spacing.xs).horizontalScroll(rememberScrollState()),
+        FlowRow(
+            Modifier.padding(top = Spacing.xs),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             TactileChip(stringResource(CoreR.string.level_all), selected == null, { onChange(null) })
             FLASHCARD_TOPICS.forEach { topic ->

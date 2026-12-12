@@ -70,9 +70,6 @@ import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
 
-/** Where the privacy policy is published (Firebase Hosting). */
-private const val PRIVACY_URL = "https://vocab-quiz-a098c.web.app/privacy.html"
-
 @Composable
 fun ProfileRoute(
     onMyWordsClick: () -> Unit,
@@ -144,6 +141,7 @@ fun ProfileScreen(
         )
     }
     val uriHandler = LocalUriHandler.current
+    val privacyUrl = stringResource(CoreR.string.privacy_policy_url)
     val scheme = MaterialTheme.colorScheme
     val danger = LexiconTheme.colors.danger
     Column(
@@ -178,7 +176,7 @@ fun ProfileScreen(
             MenuDivider()
             MenuRow(Icons.Rounded.Explore, stringResource(CoreR.string.tour_replay), stringResource(CoreR.string.tour_replay_subtitle), onTourClick)
             MenuDivider()
-            MenuRow(Icons.Rounded.Policy, stringResource(CoreR.string.privacy_policy), null, onClick = { uriHandler.openUri(PRIVACY_URL) })
+            MenuRow(Icons.Rounded.Policy, stringResource(CoreR.string.privacy_policy), null, onClick = { uriHandler.openUri(privacyUrl) })
         }
         MenuGroup(stringResource(CoreR.string.profile_group_account), Modifier.staggeredEntrance(4, "profile3")) {
             MenuRow(Icons.AutoMirrored.Rounded.Logout, stringResource(CoreR.string.logout), null, onClick = { confirmLogout = true })
