@@ -139,7 +139,7 @@
     <string name="reminder_title">Time for your words</string>
     <string name="reminder_text">A few minutes today keeps your streak alive.</string>
     <string name="settings">Settings</string>
-    <string name="settings_subtitle">Daily goal and reminder</string>
+    <string name="settings_subtitle">Daily goal, reminder and companion</string>
     <string name="daily_goal">Daily goal</string>
     <string name="daily_goal_option">%1$d words</string>
     <string name="daily_goal_progress">%1$d / %2$d words today</string>
@@ -400,7 +400,16 @@
     <string name="mascot_night">It\'s late! A few words, then sleep</string>
     <string name="mascot_goal">Goal reached! You are amazing</string>
     <string name="mascot_streak">%1$d day streak, keep it going!</string>
-    <string name="mascot_start">Hi! Shall we learn some words today?</string>
+    <string name="mascot_start">Hi! I am %1$s. Shall we learn some words?</string>
     <string name="mascot_left">Only %1$d more words to your goal</string>
     <string name="dialog_ok">OK</string>
+    <string name="mascot_setting">Your companion</string>
+    <string name="mascot_name_label">Name</string>
+    <string name="mascot_kind_bird">Bird</string>
+    <string name="mascot_kind_cat">Cat</string>
+    <string name="mascot_kind_fox">Fox</string>
+    <string name="mascot_kind_frog">Frog</string>
+    <string name="mascot_kind_panda">Panda</string>
+    <string name="mascot_kind_robot">Robot</string>
+    <string name="onboarding_mascot_title">Choose your study buddy</string>
 </resources>

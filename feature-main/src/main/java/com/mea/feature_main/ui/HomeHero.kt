@@ -308,7 +308,7 @@ internal fun MascotGreeting(studied: Int, goal: Int, streak: Int) {
         night -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_night)
         reached -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_goal)
         streak >= 3 -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_streak, streak)
-        studied == 0 -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_start)
+        studied == 0 -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_start, com.mea.core_ui.components.LocalMascotName.current)
         else -> androidx.compose.ui.res.stringResource(CoreR.string.mascot_left, (goal - studied).coerceAtLeast(1))
     }
     val haptics = androidx.compose.ui.platform.LocalHapticFeedback.current
@@ -329,12 +329,14 @@ internal fun MascotGreeting(studied: Int, goal: Int, streak: Int) {
                 }
                 drawPath(tail, tailColor)
             }
-            Box(
+            val name = com.mea.core_ui.components.LocalMascotName.current
+            Column(
                 Modifier
                     .weight(1f)
                     .background(tailColor, androidx.compose.foundation.shape.RoundedCornerShape(18.dp))
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
             ) {
+                Text(name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                 androidx.compose.animation.AnimatedContent(
                     message,
                     transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(300)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(200)) },

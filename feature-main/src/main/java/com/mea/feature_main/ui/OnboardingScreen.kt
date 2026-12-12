@@ -1,5 +1,8 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.runtime.collectAsState
+import com.mea.core_ui.components.MascotPicker
+import com.mea.core_ui.components.MascotKind
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -62,10 +65,11 @@ import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconCard
 import com.mea.core_ui.theme.Spacing
 
-private const val STEPS = 3
+private const val STEPS = 4
 
 @Composable
 fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
+    val mascot by viewModel.mascot.collectAsState()
     var step by rememberSaveable { mutableIntStateOf(0) }
     var goal by rememberSaveable { mutableIntStateOf(viewModel.defaultGoal) }
     var level by rememberSaveable { mutableStateOf<String?>(null) }
@@ -110,17 +114,24 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
             label = "onboardingStep",
         ) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (page != 0) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Mascot(if (page == STEPS - 1) MascotMood.Cheer else MascotMood.Happy, size = 110.dp)
                 }
                 when (page) {
                     0 -> {
+                        Title(CoreR.string.onboarding_mascot_title)
+                        MascotPicker(
+                            MascotKind.fromWire(mascot), viewModel.mascotName,
+                            { viewModel.setMascot(it.wire) }, viewModel::setMascotName,
+                        )
+                    }
+                    1 -> {
                         Title(CoreR.string.onboarding_goal_title)
                         DAILY_GOAL_OPTIONS.forEachIndexed { i, option ->
                             ChoiceCard(stringResource(goalLabel(option)), goalIcon(option), goal == option, i) { goal = option }
                         }
                     }
-                    1 -> {
+                    2 -> {
                         Title(CoreR.string.onboarding_level_title)
                         ChoiceCard(stringResource(CoreR.string.onboarding_level_all), "🌈", level == null, 0) { level = null }
                         FLASHCARD_LEVELS.forEachIndexed { i, option ->

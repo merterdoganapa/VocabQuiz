@@ -17,6 +17,9 @@ import javax.inject.Singleton
 data class Reminder(val enabled: Boolean = false, val hour: Int = 20, val minute: Int = 0)
 
 const val DEFAULT_DAILY_GOAL = 10
+const val DEFAULT_MASCOT = "bird"
+const val DEFAULT_MASCOT_NAME = "Lexi"
+const val MASCOT_NAME_MAX = 12
 val DAILY_GOAL_OPTIONS = listOf(5, 10, 20)
 val FLASHCARD_LEVELS = listOf("A1", "A2", "B1")
 
@@ -50,6 +53,14 @@ interface SettingsStore {
     val flashcardTopic: StateFlow<String?> get() = MutableStateFlow(null)
 
     val themeMode: StateFlow<ThemeMode>
+
+    /** Which creature accompanies the learner (a `MascotKind` wire value). */
+    val mascot: StateFlow<String> get() = MutableStateFlow(DEFAULT_MASCOT)
+
+    /** The name the learner gave it; may be blank while being edited, then [DEFAULT_MASCOT_NAME] is shown. */
+    val mascotName: StateFlow<String> get() = MutableStateFlow(DEFAULT_MASCOT_NAME)
+    fun setMascot(mascot: String) {}
+    fun setMascotName(name: String) {}
 
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
     var lastStudyDate: String?
@@ -130,6 +141,23 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         _themeMode.value = mode
     }
 
+    private val _mascot = MutableStateFlow(prefs.getString(MASCOT, null) ?: DEFAULT_MASCOT)
+    override val mascot: StateFlow<String> = _mascot.asStateFlow()
+
+    override fun setMascot(mascot: String) {
+        prefs.edit().putString(MASCOT, mascot).apply()
+        _mascot.value = mascot
+    }
+
+    private val _mascotName = MutableStateFlow(prefs.getString(MASCOT_NAME, null) ?: DEFAULT_MASCOT_NAME)
+    override val mascotName: StateFlow<String> = _mascotName.asStateFlow()
+
+    override fun setMascotName(name: String) {
+        val value = name.take(MASCOT_NAME_MAX)
+        prefs.edit().putString(MASCOT_NAME, value).apply()
+        _mascotName.value = value
+    }
+
     override fun setFlashcardLevel(level: String?) {
         prefs.edit().putString(LEVEL, level).apply()
         _flashcardLevel.value = level
@@ -187,6 +215,8 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val LEVEL = "flashcard_level"
         private const val CATEGORY = "flashcard_category"
         private const val THEME = "theme_mode"
+        private const val MASCOT = "mascot"
+        private const val MASCOT_NAME = "mascot_name"
         private const val LAST_STUDY = "last_study_date"
         private const val KNOWN_STREAK = "known_streak"
         private const val KNOWN_REVIEW = "known_review_due"

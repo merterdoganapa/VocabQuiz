@@ -1,5 +1,9 @@
 package com.mea.vocabquiz
 
+import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
+import com.mea.core_ui.components.MascotKind
+import com.mea.core_ui.components.LocalMascotName
+import com.mea.core_ui.components.LocalMascot
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -61,6 +65,8 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.Dark -> true
             }
 
+            val mascot by settings.mascot.collectAsState()
+            val mascotName by settings.mascotName.collectAsState()
             val celebrations = remember { CelebrationHost() }
             // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
             val darkBars = dark || celebrations.isShowing
@@ -77,7 +83,11 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    CompositionLocalProvider(LocalCelebrationHost provides celebrations) {
+                    CompositionLocalProvider(
+                        LocalCelebrationHost provides celebrations,
+                        LocalMascot provides MascotKind.fromWire(mascot),
+                        LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
+                    ) {
                         Box(Modifier.fillMaxSize()) {
                             AppNavHost(startWithLogout = false)
                             CelebrationLayer(celebrations)

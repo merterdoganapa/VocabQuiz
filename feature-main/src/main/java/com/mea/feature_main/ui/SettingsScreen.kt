@@ -1,5 +1,9 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.Pets
+import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
+import com.mea.core_ui.components.MascotPicker
+import com.mea.core_ui.components.MascotKind
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.background
@@ -64,6 +68,8 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
     val level by viewModel.flashcardLevel.collectAsStateWithLifecycle()
     val category by viewModel.flashcardCategory.collectAsStateWithLifecycle()
     val topic by viewModel.flashcardTopic.collectAsStateWithLifecycle()
+    val mascot by viewModel.mascot.collectAsStateWithLifecycle()
+    val mascotName by viewModel.mascotName.collectAsStateWithLifecycle()
     var permissionDenied by remember { mutableStateOf(false) }
 
     // Android 13+ needs the notification permission before the first reminder can show.
@@ -78,6 +84,10 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
         permissionDenied = permissionDenied,
         onBack = onBack,
         onGoalChange = viewModel::setDailyGoal,
+        mascot = MascotKind.fromWire(mascot),
+        mascotName = mascotName,
+        onMascotChange = { viewModel.setMascot(it.wire) },
+        onMascotNameChange = viewModel::setMascotName,
         themeMode = themeMode,
         onThemeChange = viewModel::setThemeMode,
         level = level, category = category, topic = topic,
@@ -115,6 +125,10 @@ fun SettingsScreen(
     onLevelChange: (String?) -> Unit = {},
     onCategoryChange: (String?) -> Unit = {},
     onTopicChange: (String?) -> Unit = {},
+    mascot: MascotKind = MascotKind.Bird,
+    mascotName: String = DEFAULT_MASCOT_NAME,
+    onMascotChange: (MascotKind) -> Unit = {},
+    onMascotNameChange: (String) -> Unit = {},
 ) {
     var pickingTime by remember { mutableStateOf(false) }
     if (pickingTime) {
@@ -221,6 +235,10 @@ fun SettingsScreen(
                         modifier = Modifier.padding(top = Spacing.xs),
                     )
                 }
+            }
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(4, "settings4")) {
+                SectionTitle(Icons.Rounded.Pets, LexiconTheme.colors.accentQuiz, stringResource(CoreR.string.mascot_setting))
+                MascotPicker(mascot, mascotName, onMascotChange, onMascotNameChange, Modifier.padding(top = Spacing.sm))
             }
         }
     }

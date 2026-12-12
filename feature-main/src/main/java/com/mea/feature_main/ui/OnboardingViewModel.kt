@@ -22,6 +22,12 @@ class OnboardingViewModel @Inject constructor(
 
     val defaultGoal: Int get() = settings.dailyGoal.value
 
+    /** The companion is saved as it is picked, so skipping the rest keeps it. */
+    val mascot: StateFlow<String> = settings.mascot
+    val mascotName: String get() = settings.mascotName.value
+    fun setMascot(mascot: String) = settings.setMascot(mascot)
+    fun setMascotName(name: String) = settings.setMascotName(name)
+
     /** Saves the choices that were made (null goal means "leave it") and ends onboarding. */
     fun finish(goal: Int?, level: String?, reminderOn: Boolean, hour: Int, minute: Int) {
         if (goal != null) {

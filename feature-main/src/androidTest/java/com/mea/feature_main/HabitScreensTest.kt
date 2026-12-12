@@ -1,5 +1,12 @@
 package com.mea.feature_main
 
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasScrollToNodeAction
+import com.mea.core_ui.components.MascotKind
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +40,7 @@ class HomeHabitCardsTest {
     fun showsGoalProgressAndDueReviewsAndOpensReview() {
         show(HomeUiState(isLoading = false, todayStudied = 3, dailyGoal = 10, reviewDue = 6))
         rule.onNodeWithText(ctx.getString(CoreR.string.daily_goal_progress, 3, 10)).assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(ctx.getString(CoreR.string.review_due, 6)))
         rule.onNodeWithText(ctx.getString(CoreR.string.review_due, 6)).performClick()
         assertEquals(1, review)
     }
@@ -42,13 +50,13 @@ class HomeHabitCardsTest {
         var chosen: String? = "unset"
         rule.setContent {
             LexiconTheme {
-                HomeScreen(
-                    HomeUiState(isLoading = false), onLearnClick = {}, onQuizClick = {}, onReviewClick = {}, onRetry = {},
-                    onCategoryChange = { chosen = it },
+                SettingsScreen(
+                    goal = 10, reminder = Reminder(), permissionDenied = false, onBack = {}, onGoalChange = {},
+                    onReminderToggle = {}, onReminderTime = { _, _ -> }, onCategoryChange = { chosen = it },
                 )
             }
         }
-        rule.onNodeWithText(ctx.getString(CoreR.string.category_verb)).performClick()
+        rule.onNodeWithText(ctx.getString(CoreR.string.category_verb)).performScrollTo().performClick()
         assertEquals("verb", chosen)
     }
 
@@ -56,6 +64,7 @@ class HomeHabitCardsTest {
     fun goalReachedAndNothingDue() {
         show(HomeUiState(isLoading = false, todayStudied = 12, dailyGoal = 10, reviewDue = 0))
         rule.onNodeWithText(ctx.getString(CoreR.string.daily_goal_reached)).assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(ctx.getString(CoreR.string.review_nothing_due)))
         rule.onNodeWithText(ctx.getString(CoreR.string.review_nothing_due)).performClick()
         assertEquals(0, review)
     }
@@ -78,7 +87,7 @@ class SettingsScreenTest {
         }
         rule.onNodeWithText(ctx.getString(CoreR.string.daily_goal_option, 20)).performClick()
         assertEquals(20, goal)
-        rule.onNodeWithText(ctx.getString(CoreR.string.reminder_setting)).assertIsDisplayed()
+        rule.onNodeWithText(ctx.getString(CoreR.string.reminder_setting)).performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -93,7 +102,7 @@ class SettingsScreenTest {
                 )
             }
         }
-        rule.onNodeWithText(ctx.getString(CoreR.string.theme_dark)).performClick()
+        rule.onNodeWithText(ctx.getString(CoreR.string.theme_dark)).performScrollTo().performClick()
         assertEquals(ThemeMode.Dark, chosen)
     }
 
@@ -107,7 +116,26 @@ class SettingsScreenTest {
                 )
             }
         }
-        rule.onNodeWithText("07:05").assertIsDisplayed()
-        rule.onNodeWithText(ctx.getString(CoreR.string.reminder_permission_denied)).assertIsDisplayed()
+        rule.onNodeWithText("07:05").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(ctx.getString(CoreR.string.reminder_permission_denied)).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun mascotPickerReportsKindAndName() {
+        var kind: MascotKind? = null
+        var name = ""
+        rule.setContent {
+            LexiconTheme {
+                SettingsScreen(
+                    goal = 10, reminder = Reminder(), permissionDenied = false, onBack = {}, onGoalChange = {},
+                    onReminderToggle = {}, onReminderTime = { _, _ -> },
+                    mascotName = "", onMascotChange = { kind = it }, onMascotNameChange = { name = it },
+                )
+            }
+        }
+        rule.onNodeWithTag("mascot_fox").performScrollTo().performClick()
+        rule.onNodeWithTag("mascot_name").performScrollTo().performTextInput("Pamuk")
+        assertEquals(MascotKind.Fox, kind)
+        assertEquals("Pamuk", name)
     }
 }

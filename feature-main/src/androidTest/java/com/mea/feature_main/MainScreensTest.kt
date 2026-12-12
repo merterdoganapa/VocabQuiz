@@ -52,7 +52,9 @@ class HomeScreenTest {
         show(HomeUiState(isLoading = false, activity = streak, recommendedWords = listOf(word("cat", "kedi"))))
 
         rule.onNodeWithText(str(CoreR.string.streak_title, 4)).assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(str(CoreR.string.learn_today)))
         rule.onNodeWithText(str(CoreR.string.learn_today)).assertIsDisplayed()
+        rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(str(CoreR.string.start_quiz)))
         rule.onNodeWithText(str(CoreR.string.start_quiz)).assertIsDisplayed()
         // The filters, goal and review cards push the suggestions below the fold; the list scrolls.
         rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("cat"))

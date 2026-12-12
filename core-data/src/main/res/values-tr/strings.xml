@@ -139,7 +139,7 @@
     <string name="reminder_title">Kelimelerin seni bekliyor</string>
     <string name="reminder_text">Bugün birkaç dakika, serini canlı tutar.</string>
     <string name="settings">Ayarlar</string>
-    <string name="settings_subtitle">Günlük hedef ve hatırlatıcı</string>
+    <string name="settings_subtitle">Günlük hedef, hatırlatıcı ve maskot</string>
     <string name="daily_goal">Günlük hedef</string>
     <string name="daily_goal_option">%1$d kelime</string>
     <string name="daily_goal_progress">Bugün %1$d / %2$d kelime</string>
@@ -400,7 +400,16 @@
     <string name="mascot_night">Geç oldu! Birkaç kelime, sonra uyku</string>
     <string name="mascot_goal">Hedefe ulaştın! Harikasın</string>
     <string name="mascot_streak">%1$d günlük serin sürüyor, devam!</string>
-    <string name="mascot_start">Merhaba! Bugün kelime öğrenelim mi?</string>
+    <string name="mascot_start">Merhaba, ben %1$s! Bugün kelime öğrenelim mi?</string>
     <string name="mascot_left">Hedefe sadece %1$d kelime kaldı</string>
     <string name="dialog_ok">Tamam</string>
+    <string name="mascot_setting">Yol arkadaşın</string>
+    <string name="mascot_name_label">İsmi</string>
+    <string name="mascot_kind_bird">Kuş</string>
+    <string name="mascot_kind_cat">Kedi</string>
+    <string name="mascot_kind_fox">Tilki</string>
+    <string name="mascot_kind_frog">Kurbağa</string>
+    <string name="mascot_kind_panda">Panda</string>
+    <string name="mascot_kind_robot">Robot</string>
+    <string name="onboarding_mascot_title">Çalışma arkadaşını seç</string>
 </resources>

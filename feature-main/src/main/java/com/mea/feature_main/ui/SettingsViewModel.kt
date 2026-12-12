@@ -22,6 +22,12 @@ class SettingsViewModel @Inject constructor(
     val flashcardCategory: StateFlow<String?> = settings.flashcardCategory
     val flashcardTopic: StateFlow<String?> = settings.flashcardTopic
 
+    val mascot: StateFlow<String> = settings.mascot
+    val mascotName: StateFlow<String> = settings.mascotName
+
+    fun setMascot(mascot: String) = settings.setMascot(mascot)
+    fun setMascotName(name: String) = settings.setMascotName(name)
+
     fun setFlashcardLevel(level: String?) = settings.setFlashcardLevel(level)
     fun setFlashcardCategory(category: String?) = settings.setFlashcardCategory(category)
     fun setFlashcardTopic(topic: String?) = settings.setFlashcardTopic(topic)
