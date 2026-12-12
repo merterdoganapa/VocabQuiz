@@ -1,5 +1,20 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import com.mea.core_ui.components.breathe
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.ambientBackground
 import androidx.compose.animation.togetherWith
 import com.mea.core_ui.components.LexiconLoading
@@ -250,6 +265,7 @@ private fun QuestionContent(
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 question.options.forEachIndexed { index, text ->
                     AnswerOption(
+                        modifier = Modifier.staggeredEntrance(index + 1, "opt-${state.currentIndex}-$index"),
                         text = text,
                         letter = ('A' + index).toString(),
                         state = answerState(index, question.correctIndex, state.selectedIndex, picked),
@@ -265,7 +281,11 @@ private fun QuestionContent(
 
         Column(Modifier.fillMaxWidth().padding(Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             val answered = state.selectedIndex != null
-            if (answered) {
+            androidx.compose.animation.AnimatedVisibility(
+                visible = answered,
+                enter = slideInVertically(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) { it } + fadeIn() + expandVertically(),
+                exit = fadeOut(tween(120)) + shrinkVertically(tween(160)),
+            ) {
                 val correct = state.selectedIndex == question.correctIndex
                 FeedbackBanner(
                     correct = correct,
@@ -333,8 +353,20 @@ private fun ListenPrompt(word: String) {
         kotlinx.coroutines.delay(600)
         speaker.speak(word, Locale.US)
     }
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        IconButton(onClick = { speaker.speak(word, Locale.US) }, modifier = Modifier.size(72.dp)) {
+    val ripple by rememberInfiniteTransition(label = "listen").animateFloat(
+        0f, 1f, infiniteRepeatable(tween(1600, easing = LinearEasing)), label = "ripple",
+    )
+    val ringColor = MaterialTheme.colorScheme.primary
+    Box(
+        Modifier.fillMaxWidth().height(112.dp).drawBehind {
+            for (i in 0..1) {
+                val p = (ripple + i * 0.5f) % 1f
+                drawCircle(ringColor.copy(alpha = 0.25f * (1f - p)), radius = 30.dp.toPx() + 30.dp.toPx() * p)
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) {
+        IconButton(onClick = { speaker.speak(word, Locale.US) }, modifier = Modifier.size(72.dp).breathe(0.08f)) {
             Icon(
                 Icons.Rounded.VolumeUp,
                 contentDescription = stringResource(CoreR.string.speak_word),

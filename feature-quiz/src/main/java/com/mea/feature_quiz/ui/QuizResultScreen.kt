@@ -1,5 +1,7 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.confettiRain
 import com.mea.core_ui.components.ResultMascot
 import androidx.compose.foundation.layout.Arrangement
@@ -105,7 +107,9 @@ fun QuizResultScreen(result: QuizResult, onDone: () -> Unit, modifier: Modifier 
                         color = MaterialTheme.colorScheme.onBackground,
                     )
                 }
-                items(result.attempts, key = { it.questionId }) { AttemptCard(it) }
+                itemsIndexed(result.attempts, key = { _, a -> a.questionId }) { n, attempt ->
+                    Box(Modifier.staggeredEntrance(n + 4, "attempt-${attempt.questionId}")) { AttemptCard(attempt) }
+                }
             }
         }
         Box(Modifier.fillMaxWidth().padding(Spacing.md)) {

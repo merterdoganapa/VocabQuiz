@@ -1,5 +1,8 @@
 package com.mea.feature_main.ui
 
+import com.mea.core_ui.components.staggeredEntrance
+import androidx.compose.foundation.layout.offset
+import com.mea.core_ui.components.floatY
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -230,7 +233,7 @@ private fun PracticeTile(
     enabled: Boolean = true,
 ) {
     TactileBox(
-        modifier.defaultMinSize(minHeight = 124.dp),
+        modifier.defaultMinSize(minHeight = 124.dp).staggeredEntrance((title.length % 6) + 2, "tile-$title"),
         shape = MaterialTheme.shapes.large,
         container = container,
         edgeColor = if (enabled) container.edge(0.35f) else MaterialTheme.colorScheme.outlineVariant,
@@ -238,8 +241,13 @@ private fun PracticeTile(
         onClick = onClick,
         enabled = enabled,
     ) {
+        // A large faded copy of the icon bleeding off the corner gives each tile its own picture.
+        Icon(
+            icon, null, tint = content.copy(alpha = 0.13f),
+            modifier = Modifier.align(Alignment.TopEnd).offset(x = 14.dp, y = (-8).dp).size(92.dp).floatY(amplitude = 4f, periodMs = 3400, phase = title.length % 5 / 5f),
+        )
         Column(Modifier.fillMaxWidth().defaultMinSize(minHeight = 120.dp).padding(16.dp), verticalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(40.dp).background(content.copy(alpha = 0.18f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+            Box(Modifier.floatY(amplitude = 2.5f, phase = title.length % 7 / 7f).size(40.dp).background(content.copy(alpha = 0.18f), MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
                 Icon(icon, null, tint = content, modifier = Modifier.size(24.dp))
             }
             Column {

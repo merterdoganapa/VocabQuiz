@@ -1,5 +1,11 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
+import com.mea.core_ui.components.sparkleWhen
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.ambientBackground
 import com.mea.core_ui.components.ResultMascot
 import com.mea.core_ui.components.LexiconLoading
@@ -164,10 +170,10 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                state.english.forEach { Tile(it, state, onTap, Modifier.weight(1f)) }
+                state.english.forEachIndexed { i, tile -> Tile(tile, state, onTap, Modifier.weight(1f).staggeredEntrance(i * 2, "match-${tile.key}")) }
             }
             Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                state.turkish.forEach { Tile(it, state, onTap, Modifier.weight(1f)) }
+                state.turkish.forEachIndexed { i, tile -> Tile(tile, state, onTap, Modifier.weight(1f).staggeredEntrance(i * 2 + 1, "match-${tile.key}")) }
             }
         }
     }
@@ -196,8 +202,10 @@ private fun Tile(tile: MatchTile, state: MatchUiState, onTap: (MatchTile) -> Uni
         selected -> scheme.primaryContainer to scheme.primary
         else -> scheme.surface to scheme.outlineVariant
     }
+    val settle by animateFloatAsState(if (matched) 0.93f else if (selected) 1.04f else 1f, spring(Spring.DampingRatioMediumBouncy), label = "tileSettle")
     TactileBox(
-        modifier = modifier.fillMaxWidth().heightIn(max = 110.dp).shakeWhen(wrong).popWhen(matched),
+        modifier = modifier.fillMaxWidth().heightIn(max = 110.dp).graphicsLayer { scaleX = settle; scaleY = settle }
+            .shakeWhen(wrong).popWhen(matched).sparkleWhen(matched, lexicon.success, particles = 8),
         shape = MaterialTheme.shapes.medium,
         container = container,
         edgeColor = line,

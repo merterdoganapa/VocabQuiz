@@ -132,7 +132,19 @@ private fun Puzzle(
             }
             LexiconProgressBar(state.index.toFloat() / state.total, Modifier.weight(1f), color = lexicon.accentSpell, height = 16.dp)
         }
-        Spacer(Modifier.height(Spacing.lg))
+        Spacer(Modifier.height(Spacing.xs))
+        Text("${state.index + 1} / ${state.total}", style = MaterialTheme.typography.labelLarge, color = lexicon.accentSpell, modifier = Modifier.popOnChange(state.index))
+        Spacer(Modifier.height(Spacing.md))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            com.mea.core_ui.components.Mascot(
+                when (state.status) {
+                    SpellStatus.Correct -> com.mea.core_ui.components.MascotMood.Cheer
+                    SpellStatus.Wrong -> com.mea.core_ui.components.MascotMood.Sad
+                    SpellStatus.Typing -> com.mea.core_ui.components.MascotMood.Idle
+                },
+                size = 88.dp,
+            )
+        }
         Text(stringResource(CoreR.string.spell_prompt), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         Spacer(Modifier.height(Spacing.xs))
         Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, modifier = Modifier.popOnChange(state.index))

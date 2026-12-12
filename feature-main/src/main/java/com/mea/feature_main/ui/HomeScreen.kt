@@ -1,5 +1,14 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.ui.draw.rotate
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.AnimatedVisibility
+import com.mea.core_ui.components.rememberSpeaker
+import com.mea.core_ui.components.TactileIconButton
+import com.mea.core_ui.components.breathe
 import com.mea.core_ui.components.LexiconOutlinedButton
 import com.mea.core_ui.components.LexiconDialog
 import androidx.compose.material.icons.rounded.Headphones
@@ -321,7 +330,7 @@ private fun NextBadgeCard(badge: BadgeStatus) {
     val lexicon = LexiconTheme.colors
     LexiconCard(Modifier.fillMaxWidth(), contentPadding = 20.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Box(Modifier.size(48.dp).background(lexicon.streakContainer, CircleShape), contentAlignment = Alignment.Center) {
+            Box(Modifier.breathe(0.08f).size(48.dp).background(lexicon.streakContainer, CircleShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.WorkspacePremium, null, tint = lexicon.streak, modifier = Modifier.size(28.dp))
             }
             Column(Modifier.weight(1f)) {
@@ -389,28 +398,36 @@ private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: 
 
 @Composable
 private fun RecommendedWordCard(word: Word) {
-    LexiconCard(modifier = Modifier.fillMaxWidth()) {
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            PartOfSpeechChip(word.partOfSpeech)
-            LevelBadge(word.level)
+    var open by rememberSaveable(word.id) { mutableStateOf(false) }
+    val speaker = rememberSpeaker()
+    val scheme = MaterialTheme.colorScheme
+    val lexicon = LexiconTheme.colors
+    val accents = listOf(lexicon.accentLearn, lexicon.accentQuiz, lexicon.accentMatch, lexicon.accentReview, lexicon.accentSpeed, lexicon.accentSpell)
+    val accent = accents[Math.floorMod(word.id.hashCode(), accents.size)]
+    val arrow by animateFloatAsState(if (open) 180f else 0f, label = "arrow")
+    LexiconCard(modifier = Modifier.fillMaxWidth().staggeredEntrance(1, "word-${word.id}"), onClick = { open = !open }) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Box(Modifier.size(width = 6.dp, height = 48.dp).background(accent, CircleShape))
+            Column(Modifier.weight(1f)) {
+                Text(word.word, style = MaterialTheme.typography.headlineSmall.copy(fontFamily = WordFontFamily), color = scheme.onSurface)
+                val translation = word.primaryTranslation()
+                if (translation.isNotEmpty()) {
+                    Text(translation, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+                }
+            }
+            TactileIconButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), onClick = { speaker.speak(word.word, java.util.Locale.US) }, size = 44.dp)
+            Icon(Icons.Rounded.ExpandMore, null, tint = scheme.onSurfaceVariant, modifier = Modifier.rotate(arrow))
         }
-        Spacer(Modifier.height(Spacing.xs))
-        Text(
-            word.word,
-            style = MaterialTheme.typography.headlineMedium.copy(fontFamily = WordFontFamily),
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        val translation = word.primaryTranslation()
-        if (translation.isNotEmpty()) {
-            Text(translation, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        word.firstExample()?.let {
-            Spacer(Modifier.height(Spacing.xs))
-            Text(
-                it.sentence,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        AnimatedVisibility(open) {
+            Column(Modifier.padding(top = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    PartOfSpeechChip(word.partOfSpeech)
+                    LevelBadge(word.level)
+                }
+                word.firstExample()?.let {
+                    Text(it.sentence, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                }
+            }
         }
     }
 }

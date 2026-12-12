@@ -1,5 +1,11 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.Diamond
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import com.mea.core_data.session.XpLevel
+import com.mea.feature_main.domain.model.Stats
+import com.mea.core_ui.components.AnimatedCounter
+import com.mea.core_ui.components.ProgressRing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -61,7 +67,10 @@ fun ProfileRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
-    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick)
+    // The level and streak come from the same source as the statistics tab.
+    val statsViewModel: StatsViewModel = hiltViewModel()
+    val stats by statsViewModel.uiState.collectAsStateWithLifecycle()
+    ProfileScreen(state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick, stats = stats.stats)
 }
 
 @Composable
@@ -72,6 +81,7 @@ fun ProfileScreen(
     onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
+    stats: Stats? = null,
 ) {
     Column(
         modifier
@@ -94,7 +104,11 @@ fun ProfileScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(Spacing.xl))
+        if (stats != null) {
+            Spacer(Modifier.height(Spacing.md))
+            LevelCard(stats, Modifier.staggeredEntrance(0, "profile-level"))
+        }
+        Spacer(Modifier.height(Spacing.md))
 
         ProfileAction(
             modifier = Modifier.staggeredEntrance(1, "profile0"),
@@ -198,5 +212,37 @@ private fun ProfileAction(
             }
             Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+@Composable
+private fun LevelCard(stats: Stats, modifier: Modifier = Modifier) {
+    val lexicon = LexiconTheme.colors
+    val scheme = MaterialTheme.colorScheme
+    val level = XpLevel.forXp(stats.xp)
+    LexiconCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            ProgressRing(level.ratio, size = 84.dp) {
+                Text(level.level.toString(), style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(CoreR.string.level_label, level.level), style = MaterialTheme.typography.titleLarge, color = scheme.onSurface)
+                Text("${level.xpIntoLevel} / ${level.xpForNext} XP", style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                Spacer(Modifier.height(Spacing.xs))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                    MiniStat(Icons.Rounded.LocalFireDepartment, lexicon.streak, stats.streak, Modifier)
+                    MiniStat(Icons.Rounded.Diamond, scheme.primary, stats.xp, Modifier)
+                    MiniStat(Icons.Rounded.MenuBook, lexicon.success, stats.learnedCount, Modifier)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MiniStat(icon: ImageVector, tint: Color, value: Int, modifier: Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Icon(icon, null, tint = tint, modifier = Modifier.size(18.dp))
+        AnimatedCounter(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }

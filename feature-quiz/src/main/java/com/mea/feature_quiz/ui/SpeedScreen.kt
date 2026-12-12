@@ -1,5 +1,9 @@
 package com.mea.feature_quiz.ui
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import com.mea.core_ui.components.ambientBackground
 import com.mea.core_ui.components.LexiconLoading
 import androidx.activity.compose.BackHandler
@@ -102,6 +106,23 @@ fun SpeedScreen(
 private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
     val accent = LexiconTheme.colors.accentSpeed
     BackHandler(onBack = onExit)
+    // 0 = waiting for the button; 3, 2, 1 = counting down before the clock starts.
+    var countdown by remember { mutableStateOf(0) }
+    LaunchedEffect(countdown) {
+        if (countdown > 0) {
+            kotlinx.coroutines.delay(750)
+            if (countdown == 1) onStart()
+            countdown--
+        }
+    }
+    if (countdown > 0) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            TactileBox(Modifier.size(180.dp).popOnChange(countdown), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
+                Text("$countdown", style = MaterialTheme.typography.displayLarge, color = androidx.compose.ui.graphics.Color.White, modifier = Modifier.align(Alignment.Center))
+            }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().padding(Spacing.lg), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(96.dp), contentAlignment = Alignment.Center) {
             TactileBox(Modifier.size(96.dp).breathe(0.06f), shape = MaterialTheme.shapes.extraLarge, container = accent, edgeColor = accent.edge(0.35f), borderColor = null) {
@@ -113,7 +134,7 @@ private fun Intro(onStart: () -> Unit, onExit: () -> Unit) {
         Spacer(Modifier.height(Spacing.xs))
         Text(stringResource(CoreR.string.speed_intro), modifier = Modifier.staggeredEntrance(2, "speed-intro"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Spacer(Modifier.height(Spacing.xl))
-        LexiconButton(stringResource(CoreR.string.speed_start), onClick = onStart, modifier = Modifier.fillMaxWidth().staggeredEntrance(3, "speed-start").breathe())
+        LexiconButton(stringResource(CoreR.string.speed_start), onClick = { countdown = 3 }, modifier = Modifier.fillMaxWidth().staggeredEntrance(3, "speed-start").breathe())
     }
 }
 
@@ -165,7 +186,7 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
             }
             AnimatedCounter(state.correct, style = MaterialTheme.typography.titleLarge, color = lexicon.accentSpeed)
         }
-        Spacer(Modifier.weight(0.4f))
+        Box(Modifier.fillMaxWidth().weight(0.4f), contentAlignment = Alignment.BottomCenter) { PlusOne(state.correct) }
         TactileBox(
             Modifier.fillMaxWidth().shakeWhen(state.feedback == false).popWhen(state.feedback == true).sparkleWhen(state.feedback == true, lexicon.success),
             shape = MaterialTheme.shapes.extraLarge,
@@ -188,6 +209,27 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
             AnswerButton(Icons.Rounded.Check, stringResource(CoreR.string.speed_true), lexicon.success, Modifier.weight(1f)) { onAnswer(true) }
         }
     }
+}
+
+/** "+1" floating up and fading each time the score rises. */
+@Composable
+private fun PlusOne(score: Int) {
+    val rise = remember { Animatable(1f) }
+    LaunchedEffect(score) {
+        if (score > 0) {
+            rise.snapTo(0f)
+            rise.animateTo(1f, tween(700))
+        }
+    }
+    Text(
+        "+1",
+        style = MaterialTheme.typography.displaySmall,
+        color = LexiconTheme.colors.success,
+        modifier = Modifier.graphicsLayer {
+            alpha = 1f - rise.value
+            translationY = -60.dp.toPx() * rise.value
+        },
+    )
 }
 
 @Composable

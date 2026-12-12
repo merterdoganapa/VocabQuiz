@@ -1,5 +1,10 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.runtime.remember
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 import com.mea.core_ui.components.AnimatedCounter
 import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.LexiconLoading
@@ -219,6 +224,8 @@ private fun ActivityCard(stats: Stats, today: String) {
     val first = currentWeekStart.minusWeeks((weeks - 1).toLong())
     val active = MaterialTheme.colorScheme.primary
     val idle = MaterialTheme.colorScheme.surfaceVariant
+    val reveal = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { reveal.animateTo(1f, tween(1400, delayMillis = 200, easing = LinearEasing)) }
     SectionCard(stringResource(CoreR.string.stats_activity)) {
         Canvas(
             Modifier
@@ -231,10 +238,14 @@ private fun ActivityCard(stats: Stats, today: String) {
                 val date = first.plusDays((w * 7 + d).toLong())
                 if (date.isAfter(end)) continue
                 val color = if (date.toString() in stats.activeDates) active else idle
+                // A diagonal wave: cells pop in from the oldest corner to today.
+                val s = ((reveal.value * 2f) - (w + d) / (weeks + 7f)).coerceIn(0f, 1f)
+                if (s <= 0f) continue
+                val side = cell * s
                 drawRoundRect(
                     color,
-                    topLeft = Offset(w * (cell + gap), d * (cell + gap)),
-                    size = Size(cell, cell),
+                    topLeft = Offset(w * (cell + gap) + (cell - side) / 2, d * (cell + gap) + (cell - side) / 2),
+                    size = Size(side, side),
                     cornerRadius = CornerRadius(4.dp.toPx()),
                 )
             }
@@ -276,6 +287,8 @@ private fun EmptyChartText() {
 @Composable
 private fun BarChart(values: List<Float>, color: Color, max: Float = (values.maxOrNull() ?: 1f).coerceAtLeast(1f)) {
     val track = MaterialTheme.colorScheme.surfaceVariant
+    val grow = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { grow.animateTo(1f, tween(1100, delayMillis = 300, easing = FastOutSlowInEasing)) }
     Canvas(Modifier.fillMaxWidth().height(96.dp)) {
         if (values.isEmpty()) return@Canvas
         val gap = 3.dp.toPx()
@@ -283,7 +296,9 @@ private fun BarChart(values: List<Float>, color: Color, max: Float = (values.max
         values.forEachIndexed { i, v ->
             val x = i * (barWidth + gap)
             drawRoundRect(track, Offset(x, size.height - 3.dp.toPx()), Size(barWidth, 3.dp.toPx()), CornerRadius(2.dp.toPx()))
-            val h = (v / max).coerceIn(0f, 1f) * size.height
+            // Each bar starts a little after the one to its left.
+            val local = (grow.value * 1.6f - 0.6f * i / values.size).coerceIn(0f, 1f)
+            val h = (v / max).coerceIn(0f, 1f) * size.height * local
             if (h > 0f) {
                 drawRoundRect(color, Offset(x, size.height - h), Size(barWidth, h), CornerRadius(2.dp.toPx()))
             }
