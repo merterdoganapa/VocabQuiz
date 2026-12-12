@@ -34,6 +34,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Diamond
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,6 +76,7 @@ import com.mea.core_ui.components.AccessoryIcon
 import com.mea.core_ui.components.AnimatedCounter
 import com.mea.core_ui.components.LexiconButton
 import com.mea.core_ui.components.LexiconOutlinedButton
+import com.mea.core_ui.components.LocalMonetization
 import com.mea.core_ui.components.Mascot
 import com.mea.core_ui.components.MascotMood
 import com.mea.core_ui.components.TactileBox
@@ -104,6 +106,21 @@ private fun nameOf(item: Accessory): Int = when (item) {
     Accessory.GraduationCap -> CoreR.string.item_graduation_cap
     Accessory.Cape -> CoreR.string.item_cape
     Accessory.Crown -> CoreR.string.item_crown
+    Accessory.Tie -> CoreR.string.item_tie
+    Accessory.Beanie -> CoreR.string.item_beanie
+    Accessory.FlowerLei -> CoreR.string.item_flower_lei
+    Accessory.HeartGlasses -> CoreR.string.item_heart_glasses
+    Accessory.FlowerCrown -> CoreR.string.item_flower_crown
+    Accessory.Monocle -> CoreR.string.item_monocle
+    Accessory.Backpack -> CoreR.string.item_backpack
+    Accessory.CowboyHat -> CoreR.string.item_cowboy_hat
+    Accessory.PirateHat -> CoreR.string.item_pirate_hat
+    Accessory.NeonVisor -> CoreR.string.item_neon_visor
+    Accessory.GoldChain -> CoreR.string.item_gold_chain
+    Accessory.Halo -> CoreR.string.item_halo
+    Accessory.WizardHat -> CoreR.string.item_wizard_hat
+    Accessory.AngelWings -> CoreR.string.item_angel_wings
+    Accessory.DiamondCrown -> CoreR.string.item_diamond_crown
 }
 
 @StringRes
@@ -122,23 +139,28 @@ fun ShopScreen(
     wardrobe: Wardrobe,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    onBuy: (Accessory) -> Boolean,
+    onBuy: (Accessory) -> Unit,
     onWear: (Accessory) -> Unit,
     onTakeOff: (AccessorySlot) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var picked by rememberSaveable { mutableStateOf<Accessory?>(null) }
     var filter by rememberSaveable { mutableStateOf<AccessorySlot?>(null) }
-    var purchases by remember { mutableIntStateOf(0) }
     var celebrating by remember { mutableStateOf(false) }
-    LaunchedEffect(purchases) {
-        if (purchases > 0) {
+    // Purchases already celebrated, so coming back to the screen does not replay the last one.
+    var seen by rememberSaveable { mutableIntStateOf(state.purchases) }
+    val haptics = LocalHapticFeedback.current
+    LaunchedEffect(state.purchases) {
+        if (state.purchases > seen) {
+            seen = state.purchases
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
             celebrating = true
             delay(1800)
             celebrating = false
         }
     }
-    val haptics = LocalHapticFeedback.current
+    val money = LocalMonetization.current
+    val isPro = money?.isPro?.collectAsStateWithLifecycle()?.value == true
     val scheme = MaterialTheme.colorScheme
     val balance = state.xp?.let(wardrobe::balance)
     val preview = picked?.let { wardrobe.worn + (it.slot to it) } ?: wardrobe.worn
@@ -165,13 +187,12 @@ fun ShopScreen(
                 wardrobe = wardrobe,
                 balance = balance,
                 failed = state.failed,
+                buying = state.buying,
+                buyFailed = state.buyFailed,
+                isPro = isPro,
                 onRetry = onRetry,
-                onBuy = { item ->
-                    if (onBuy(item)) {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                        purchases++
-                    }
-                },
+                onBuy = onBuy,
+                onUnlockPro = { money?.openPaywall() },
                 onWear = onWear,
                 onTakeOff = { onTakeOff(it); picked = null },
             )
@@ -215,7 +236,7 @@ fun ShopScreen(
                         item = item,
                         owned = item in wardrobe.owned,
                         worn = wardrobe.worn[item.slot] == item,
-                        affordable = balance != null && balance >= item.price,
+                        affordable = balance != null && balance >= item.price && (!item.pro || isPro),
                         selected = picked == item,
                         onClick = { picked = if (picked == item) null else item },
                         modifier = Modifier.animateItem().staggeredEntrance(index, "shop-${item.wire}"),
@@ -280,6 +301,15 @@ private fun ShelfItem(
                 }
             }
         }
+        if (item.pro) {
+            Text(
+                "PRO",
+                style = MaterialTheme.typography.labelSmall,
+                color = scheme.onPrimary,
+                modifier = Modifier.align(Alignment.TopStart).padding(6.dp)
+                    .background(scheme.primary, CircleShape).padding(horizontal = 6.dp, vertical = 1.dp),
+            )
+        }
         if (worn) {
             Icon(Icons.Rounded.CheckCircle, null, tint = scheme.primary, modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).size(18.dp))
         }
@@ -293,8 +323,12 @@ private fun ActionBar(
     wardrobe: Wardrobe,
     balance: Int?,
     failed: Boolean,
+    buying: Boolean,
+    buyFailed: Boolean,
+    isPro: Boolean,
     onRetry: () -> Unit,
     onBuy: (Accessory) -> Unit,
+    onUnlockPro: () -> Unit,
     onWear: (Accessory) -> Unit,
     onTakeOff: (AccessorySlot) -> Unit,
 ) {
@@ -305,6 +339,7 @@ private fun ActionBar(
             item == null -> "hint"
             wardrobe.worn[item.slot] == item -> "worn"
             item in wardrobe.owned -> "owned"
+            item.pro && !isPro -> "pro"
             balance != null && balance >= item.price -> "buy"
             else -> "short"
         }
@@ -324,7 +359,15 @@ private fun ActionBar(
                 )
                 state == "worn" -> LexiconOutlinedButton(stringResource(CoreR.string.shop_take_off), { onTakeOff(target.slot) }, full)
                 state == "owned" -> LexiconButton(stringResource(CoreR.string.shop_wear), { onWear(target) }, full)
-                state == "buy" -> LexiconButton(stringResource(CoreR.string.shop_buy, target.price), { onBuy(target) }, full)
+                state == "pro" -> LexiconButton(
+                    stringResource(CoreR.string.shop_unlock_pro), onUnlockPro, full, icon = Icons.Rounded.WorkspacePremium,
+                )
+                state == "buy" -> Column(full, horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (buyFailed) {
+                        Text(stringResource(CoreR.string.shop_buy_failed), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.error)
+                    }
+                    LexiconButton(stringResource(CoreR.string.shop_buy, target.price), { if (!buying) onBuy(target) }, full, enabled = !buying)
+                }
                 else -> LexiconButton(
                     stringResource(CoreR.string.shop_short, (target.price - (balance ?: 0)).coerceAtLeast(0)),
                     {},

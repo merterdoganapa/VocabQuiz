@@ -68,7 +68,7 @@ fun PaywallScreen(money: AppMonetization) {
             Text(stringResource(CoreR.string.pro_title), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
             Text(stringResource(CoreR.string.pro_headline), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Column(Modifier.fillMaxWidth().padding(vertical = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                listOf(CoreR.string.pro_benefit_energy, CoreR.string.pro_benefit_no_ads, CoreR.string.pro_benefit_academic, CoreR.string.pro_benefit_freezes).forEach {
+                listOf(CoreR.string.pro_benefit_energy, CoreR.string.pro_benefit_outfits, CoreR.string.pro_benefit_no_ads, CoreR.string.pro_benefit_academic, CoreR.string.pro_benefit_freezes).forEach {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.CheckCircle, null, tint = LexiconTheme.colors.success)
                         Text(stringResource(it), style = MaterialTheme.typography.bodyLarge)

@@ -2,8 +2,12 @@ package com.mea.core_data
 
 import com.mea.core_data.avatar.Accessory
 import com.mea.core_data.avatar.AccessorySlot
+import com.mea.core_data.avatar.Look
 import com.mea.core_data.avatar.Wardrobe
+import com.mea.core_data.avatar.shouldPushLook
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -40,5 +44,26 @@ class WardrobeTest {
     @Test
     fun `only owned items can be worn`() {
         assertEquals(Wardrobe(), Wardrobe().wear(Accessory.Crown))
+    }
+
+    @Test
+    fun `Pro items need Pro to buy and stay wearable afterwards`() {
+        assertEquals(Wardrobe(), Wardrobe().buy(Accessory.Halo, totalXp = 5000))
+        val bought = Wardrobe().buy(Accessory.Halo, totalXp = 5000, isPro = true)
+        assertEquals(Accessory.Halo, bought.takeOff(AccessorySlot.Head).wear(Accessory.Halo).worn[AccessorySlot.Head])
+    }
+
+    @Test
+    fun `a fresh device takes the account's look instead of overwriting it`() {
+        val local = Look(emptySet(), "fox", "Lexi")
+        assertFalse(shouldPushLook(local, lastSynced = null, serverHasLook = true))
+        assertTrue(shouldPushLook(local, lastSynced = null, serverHasLook = false))
+    }
+
+    @Test
+    fun `a change made here goes up, an untouched device follows the account`() {
+        val synced = Look(emptySet(), "fox", "Lexi")
+        assertTrue(shouldPushLook(synced.copy(mascot = "cat"), synced, serverHasLook = true))
+        assertFalse(shouldPushLook(synced, synced, serverHasLook = true))
     }
 }

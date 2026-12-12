@@ -18,10 +18,19 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** [xp] is all the XP ever earned; null while it is loading or could not be read. */
-data class ShopUiState(val xp: Int? = null, val failed: Boolean = false)
+data class ShopUiState(
+    val xp: Int? = null,
+    val failed: Boolean = false,
+    val buying: Boolean = false,
+    /** The last purchase did not go through. */
+    val buyFailed: Boolean = false,
+    /** Counts purchases, so the screen can celebrate each one. */
+    val purchases: Int = 0,
+)
 
 @HiltViewModel
 class ShopViewModel @Inject constructor(
@@ -36,8 +45,8 @@ class ShopViewModel @Inject constructor(
     val wardrobe: StateFlow<Wardrobe> = wardrobes.wardrobe
 
     init {
-        wardrobes.refresh()
         load()
+        viewModelScope.launch { wardrobes.sync() }
     }
 
     fun load() {
@@ -54,11 +63,16 @@ class ShopViewModel @Inject constructor(
         }
     }
 
-    fun buy(item: Accessory): Boolean {
-        val xp = _uiState.value.xp ?: return false
-        val bought = wardrobes.buy(item, xp)
-        if (bought) analytics.log("shop_buy", mapOf("item" to item.wire, "price" to item.price))
-        return bought
+    fun buy(item: Accessory) {
+        if (_uiState.value.buying) return
+        _uiState.update { it.copy(buying = true, buyFailed = false) }
+        viewModelScope.launch {
+            val bought = wardrobes.buy(item)
+            if (bought) analytics.log("shop_buy", mapOf("item" to item.wire, "price" to item.price))
+            _uiState.update {
+                it.copy(buying = false, buyFailed = !bought, purchases = it.purchases + if (bought) 1 else 0)
+            }
+        }
     }
 
     fun wear(item: Accessory) = wardrobes.wear(item)
