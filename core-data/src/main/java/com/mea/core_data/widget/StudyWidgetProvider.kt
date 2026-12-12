@@ -1,5 +1,6 @@
 package com.mea.core_data.widget
 
+import com.mea.core_network.AppLanguage
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -17,7 +18,8 @@ class StudyWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        internal fun build(context: Context): RemoteViews {
+        internal fun build(base: Context): RemoteViews {
+            val context = AppLanguage.wrap(base)
             val settings = SharedPrefsSettingsStore(
                 context.getSharedPreferences(SharedPrefsSettingsStore.FILE, Context.MODE_PRIVATE),
             )

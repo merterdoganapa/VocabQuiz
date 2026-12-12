@@ -7,7 +7,13 @@ import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
 import com.mea.core_ui.components.MascotKind
 import com.mea.core_ui.components.LocalMascotName
 import com.mea.core_ui.components.LocalMascot
+import android.content.Context
 import android.content.Intent
+import android.os.Build
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.mea.core_network.AppLanguage
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -43,6 +49,17 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var settings: SettingsStore
 
+    private var language = ""
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.wrap(newBase))
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(STATE_LANGUAGE, language)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -59,6 +76,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         readLaunchTarget(intent)
+
+        // Screens hold words in the language they were loaded in, so they start over when it changes.
+        language = AppLanguage.current(this)
+        val previous = savedInstanceState?.getString(STATE_LANGUAGE)
+        if (previous != null && previous != language) viewModelStore.clear()
 
         setContent {
             val mode by settings.themeMode.collectAsState()
@@ -93,15 +115,29 @@ class MainActivity : ComponentActivity() {
                         LocalMascotHost provides mascotHost,
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
+                        var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }
                         Box(Modifier.fillMaxSize()) {
-                            AppNavHost(startWithLogout = false)
-                            // Above the screens, below the full-screen celebrations it waits for.
-                            MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)
-                            CelebrationLayer(celebrations)
+                            if (languageChosen) {
+                                AppNavHost(startWithLogout = false)
+                                // Above the screens, below the full-screen celebrations it waits for.
+                                MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)
+                                CelebrationLayer(celebrations)
+                            } else {
+                                LanguageScreen(current = language, onContinue = { code ->
+                                    val changed = code != language
+                                    AppLanguage.choose(this@MainActivity, code)
+                                    languageChosen = true
+                                    if (changed && Build.VERSION.SDK_INT < 33) recreate()
+                                })
+                            }
                         }
                     }
                 }
             }
         }
+    }
+
+    private companion object {
+        const val STATE_LANGUAGE = "language"
     }
 }

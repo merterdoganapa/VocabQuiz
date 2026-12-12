@@ -528,4 +528,7 @@
     <string name="pos_number">number</string>
     <string name="keep_going">Keep going</string>
     <string name="no_google_account">Add a Google account to this device, then try again.</string>
+    <string name="language_title">Which language do you speak?</string>
+    <string name="language_hint">Word meanings and the app will be in this language. You can change it later in Settings.</string>
+    <string name="language_setting">Language</string>
 </resources>

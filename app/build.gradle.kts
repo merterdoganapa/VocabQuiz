@@ -15,6 +15,12 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    // Every language ships in every install, so the in-app choice works.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     namespace = "com.mea.vocabquiz"
     compileSdk = 36
 

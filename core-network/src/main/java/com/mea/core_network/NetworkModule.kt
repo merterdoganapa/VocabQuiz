@@ -31,7 +31,7 @@ object NetworkModule {
             defaultRequest {
                 url("https://vocab-quiz-a098c.web.app")
                 // Read per request, so a language change applies without a restart.
-                header("X-Learner-Language", context.getString(R.string.content_language))
+                header("X-Learner-Language", AppLanguage.current(context))
             }
         }
     }

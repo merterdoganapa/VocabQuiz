@@ -529,4 +529,7 @@
     <string name="pos_number">número</string>
     <string name="keep_going">Seguir</string>
     <string name="no_google_account">Agrega una cuenta de Google a este dispositivo e inténtalo de nuevo.</string>
+    <string name="language_title">¿Qué idioma hablas?</string>
+    <string name="language_hint">Los significados y la aplicación estarán en este idioma. Puedes cambiarlo en Ajustes.</string>
+    <string name="language_setting">Idioma</string>
 </resources>

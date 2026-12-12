@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import com.mea.core_network.AppLanguage
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -25,10 +26,16 @@ class InMemoryOfflineCache : OfflineCache {
 }
 
 @Singleton
-class SharedPrefsOfflineCache @Inject constructor(@ApplicationContext context: Context) : OfflineCache {
+class SharedPrefsOfflineCache @Inject constructor(@ApplicationContext private val context: Context) : OfflineCache {
     private val prefs: SharedPreferences = context.getSharedPreferences("offline_cache", Context.MODE_PRIVATE)
-    override fun putJson(key: String, json: String) { prefs.edit().putString(key, json).apply() }
-    override fun getJson(key: String): String? = prefs.getString(key, null)
+    override fun putJson(key: String, json: String) { prefs.edit().putString(scoped(key), json).apply() }
+    override fun getJson(key: String): String? = prefs.getString(scoped(key), null)
+
+    /** Word lists carry meanings in one language, so each language keeps its own copy. */
+    private fun scoped(key: String): String {
+        val language = AppLanguage.current(context)
+        return if (language == "tr") key else "$language:$key"
+    }
 }
 
 @Module

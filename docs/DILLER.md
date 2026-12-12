@@ -33,3 +33,7 @@ Sunucu kodu istenen dili ayıkladığı için yeni bir dil yüklemek deploy gere
 | 5 | ar (sağdan sola düzen) | |
 
 `en` hazır olunca `content_language` varsayılanı `en` yapılır (şimdi `tr`), böylece desteklenmeyen dildeki telefonlar İngilizce tanım görür.
+
+## Dil seçimi
+
+İlk açılışta ve Ayarlar'da seçilir; cihazın dili önceden işaretlidir (desteklenmiyorsa Türkçe). Yeni bir dil hazır olunca `core-network/.../AppLanguage.kt` içindeki `supported` listesine eklenir. AAB dil bölmesi kapalıdır, yoksa Play yalnızca cihazın dilini kurar.

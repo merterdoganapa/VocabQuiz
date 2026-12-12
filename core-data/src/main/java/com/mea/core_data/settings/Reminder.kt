@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.mea.core_network.AppLanguage
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
@@ -67,7 +68,7 @@ class ReminderWorker(context: Context, params: WorkerParameters) : CoroutineWork
         if (NotificationPlanner.isQuietHour(LocalTime.now().hour)) return Result.success()
         val snapshot = settings.studySnapshot()
         val kind = NotificationPlanner.choose(snapshot) ?: return Result.success()
-        if (notify(applicationContext, kind, snapshot)) settings.lastNotifiedDate = today
+        if (notify(AppLanguage.wrap(applicationContext), kind, snapshot)) settings.lastNotifiedDate = today
         return Result.success()
     }
 

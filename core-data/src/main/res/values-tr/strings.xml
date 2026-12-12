@@ -527,4 +527,7 @@
     <string name="pos_number">sayı</string>
     <string name="keep_going">Devam et</string>
     <string name="no_google_account">Bu cihaza bir Google hesabı ekleyip tekrar dene.</string>
+    <string name="language_title">Hangi dili konuşuyorsun?</string>
+    <string name="language_hint">Kelime anlamları ve uygulama bu dilde olacak. Sonradan Ayarlar’dan değiştirebilirsin.</string>
+    <string name="language_setting">Dil</string>
 </resources>

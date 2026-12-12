@@ -19,6 +19,12 @@ import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.LexiconTimePickerDialog
 import com.mea.core_ui.components.staggeredEntrance
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.compose.material.icons.rounded.Language
+import androidx.compose.ui.platform.LocalContext
+import com.mea.core_network.AppLanguage
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -192,6 +198,7 @@ fun SettingsScreen(
                 }
             }
             GroupTitle(stringResource(CoreR.string.profile_group_app))
+            LanguageCard(Modifier.fillMaxWidth().staggeredEntrance(2, "settings-language"))
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(2, "settings2")) {
                 SectionTitle(Icons.Rounded.Palette, LexiconTheme.colors.accentSpell, stringResource(CoreR.string.theme_setting))
                 Row(
@@ -245,6 +252,34 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun LanguageCard(modifier: Modifier) {
+    val context = LocalContext.current
+    val current = AppLanguage.current(context)
+    LexiconCard(modifier) {
+        SectionTitle(Icons.Rounded.Language, LexiconTheme.colors.accentLearn, stringResource(CoreR.string.language_setting))
+        Row(
+            Modifier.padding(top = Spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
+            AppLanguage.supported.forEach { (code, name) ->
+                TactileChip(name, current == code, {
+                    if (code != current) {
+                        AppLanguage.choose(context, code)
+                        if (Build.VERSION.SDK_INT < 33) context.findActivity()?.recreate()
+                    }
+                })
+            }
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
