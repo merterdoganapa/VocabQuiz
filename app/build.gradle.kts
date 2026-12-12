@@ -18,10 +18,10 @@ val admobInterstitialId = "ca-app-pub-8148037787730261/3780799929"
 // Full-screen ads between lessons; AdPolicy limits how often one appears.
 val interstitialAdsInRelease = true
 // RevenueCat public SDK keys (subscriptions).
-// Debug uses the Test Store. Release needs the Google Play key (goog_...): the SDK crashes a release build
-// that is configured with a test key, so while this is empty the release build offers no subscription.
+// Debug uses the Test Store. Release uses the Google Play key (goog_...): the SDK crashes a release build
+// that is configured with a test key.
 val revenueCatTestKey = "test_bBstphlgAYSaqQWUKCoWATWsyhE"
-val revenueCatPlayKey = ""
+val revenueCatPlayKey = "goog_JAbGlZgwUPcLMrqnyYZTdVpyJoz"
 
 val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
 val testRewardedId = "ca-app-pub-3940256099942544/5224354917"

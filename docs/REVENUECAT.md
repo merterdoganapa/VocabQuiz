@@ -39,9 +39,9 @@ Bu sürüm için araçlar yükseltildi: Kotlin 2.2.21, Android Gradle eklentisi 
 | Yer | Alan | Şu an |
 |---|---|---|
 | `app/build.gradle.kts` | `revenueCatTestKey` (debug) | `test_…` |
-| `app/build.gradle.kts` | `revenueCatPlayKey` (release) | boş |
+| `app/build.gradle.kts` | `revenueCatPlayKey` (release) | `goog_…` |
 
-Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanılmaz** (SDK uygulamayı çökertir); `revenueCatPlayKey` boşken release abonelik sunmaz.
+Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanılmaz** (SDK uygulamayı çökertir).
 
 ### 3. RevenueCat paneli
 
@@ -56,7 +56,7 @@ Bunlar herkese açık SDK anahtarlarıdır. **Release'de test anahtarı kullanı
 1. Play Console'da ödeme profili, imzalı AAB (dahili test), sonra üç abonelik: `weekly`, `monthly`, `yearly`.
 2. RevenueCat'te bir **Play Store uygulaması** ekle (`com.mea.vocabquiz`) ve Google Play hizmet hesabı JSON'unu yükle.
 3. Play ürünlerini içe aktar, yetkiye ve paketlere bağla.
-4. `goog_…` anahtarını `revenueCatPlayKey` alanına yaz.
+4. `goog_…` anahtarı `revenueCatPlayKey` alanında (eklendi).
 
 ## Kod
 
