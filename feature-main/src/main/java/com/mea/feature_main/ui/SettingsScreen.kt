@@ -1,5 +1,6 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Pets
 import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
@@ -72,6 +73,7 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
     val goal by viewModel.dailyGoal.collectAsStateWithLifecycle()
     val reminder by viewModel.reminder.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val soundEffects by viewModel.soundEffects.collectAsStateWithLifecycle()
     val level by viewModel.flashcardLevel.collectAsStateWithLifecycle()
     val category by viewModel.flashcardCategory.collectAsStateWithLifecycle()
     val topic by viewModel.flashcardTopic.collectAsStateWithLifecycle()
@@ -97,6 +99,8 @@ fun SettingsRoute(onBack: () -> Unit, viewModel: SettingsViewModel = hiltViewMod
         onMascotNameChange = viewModel::setMascotName,
         themeMode = themeMode,
         onThemeChange = viewModel::setThemeMode,
+        soundEffects = soundEffects,
+        onSoundEffectsChange = viewModel::setSoundEffects,
         level = level, category = category, topic = topic,
         onLevelChange = viewModel::setFlashcardLevel,
         onCategoryChange = viewModel::setFlashcardCategory,
@@ -126,6 +130,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     themeMode: ThemeMode = ThemeMode.System,
     onThemeChange: (ThemeMode) -> Unit = {},
+    soundEffects: Boolean = true,
+    onSoundEffectsChange: (Boolean) -> Unit = {},
     level: String? = null,
     category: String? = null,
     topic: String? = null,
@@ -244,6 +250,19 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.error,
                         modifier = Modifier.padding(top = Spacing.xs),
                     )
+                }
+            }
+            LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(4, "settings-sound")) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        SectionTitle(Icons.Rounded.VolumeUp, LexiconTheme.colors.accentMatch, stringResource(CoreR.string.sound_setting))
+                        Text(
+                            stringResource(CoreR.string.sound_setting_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = soundEffects, onCheckedChange = onSoundEffectsChange)
                 }
             }
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(4, "settings4")) {

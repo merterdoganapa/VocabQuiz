@@ -109,6 +109,8 @@ class MainActivity : ComponentActivity() {
             val mascotName by settings.mascotName.collectAsState()
             val wardrobe by wardrobes.wardrobe.collectAsState()
             val pro by money.isPro.collectAsState()
+            val soundsOn by settings.soundEffects.collectAsState()
+            val answerSounds = com.mea.core_ui.components.rememberAnswerSounds(soundsOn)
             // A change to the look goes to the account once it settles, so other phones get it without a restart.
             LaunchedEffect(wardrobe, mascot, mascotName) {
                 delay(1_500)
@@ -137,6 +139,7 @@ class MainActivity : ComponentActivity() {
                         LocalMascot provides MascotKind.fromWire(mascot),
                         LocalMascotHost provides mascotHost,
                         LocalOutfit provides wardrobe.visible(pro),
+                        com.mea.core_ui.components.LocalAnswerSounds provides answerSounds,
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }

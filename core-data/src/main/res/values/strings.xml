@@ -615,4 +615,6 @@
     <string name="shop_locked">Level %1$d · %2$d XP</string>
     <string name="shop_more">%1$d XP to go</string>
     <string name="celebrate_outfit_title">New outfit unlocked</string>
+    <string name="sound_setting">Sound effects</string>
+    <string name="sound_setting_hint">A sound for right and wrong answers</string>
 </resources>

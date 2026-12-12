@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.AnswerSound
 import com.mea.core_ui.components.MascotSessionMoment
 import com.mea.core_ui.components.MascotGuide
 import androidx.compose.runtime.LaunchedEffect
@@ -152,6 +153,13 @@ private fun Puzzle(
         SpellStatus.Wrong -> lexicon.danger
         SpellStatus.Typing -> lexicon.accentSpell
     }
+    AnswerSound(
+        when (state.status) {
+            SpellStatus.Correct -> true
+            SpellStatus.Wrong -> false
+            SpellStatus.Typing -> null
+        },
+    )
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {

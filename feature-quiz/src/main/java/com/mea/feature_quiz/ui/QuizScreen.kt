@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.AnswerSound
 import com.mea.core_ui.components.MascotSessionMoment
 import com.mea.core_ui.components.MascotGuide
 import androidx.compose.animation.slideOutHorizontally
@@ -305,6 +306,7 @@ private fun QuestionContent(
                 memory.correct = state.selectedIndex == question.correctIndex
                 memory.answer = question.options.getOrNull(question.correctIndex).orEmpty()
             }
+            AnswerSound(if (answered) state.selectedIndex == question.correctIndex else null)
             androidx.compose.animation.AnimatedVisibility(
                 visible = answered,
                 enter = slideInVertically(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMediumLow)) { it } + fadeIn() + expandVertically(),

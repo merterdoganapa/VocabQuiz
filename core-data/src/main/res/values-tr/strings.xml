@@ -614,4 +614,6 @@
     <string name="shop_locked">Seviye %1$d · %2$d XP</string>
     <string name="shop_more">%1$d XP kaldı</string>
     <string name="celebrate_outfit_title">Yeni kıyafet açıldı</string>
+    <string name="sound_setting">Ses efektleri</string>
+    <string name="sound_setting_hint">Doğru ve yanlış cevaplarda ses çalar</string>
 </resources>

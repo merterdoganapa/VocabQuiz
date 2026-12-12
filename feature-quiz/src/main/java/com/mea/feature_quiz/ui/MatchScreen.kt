@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.LocalAnswerSounds
 import com.mea.core_ui.components.MascotSessionMoment
 import com.mea.core_ui.components.LocalMascotHost
 import com.mea.core_ui.components.MascotGuide
@@ -153,6 +154,10 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
             elapsed++
         }
     }
+    // A found pair and a missed one each sound once; the count tells pairs apart.
+    val sounds = LocalAnswerSounds.current
+    LaunchedEffect(state.matched.size) { if (state.matched.isNotEmpty()) sounds.play(true) }
+    LaunchedEffect(state.wrong) { if (state.wrong.isNotEmpty()) sounds.play(false) }
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {

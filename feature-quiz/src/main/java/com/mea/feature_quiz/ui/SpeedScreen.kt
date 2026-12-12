@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.AnswerSound
 import com.mea.core_ui.components.MascotSessionMoment
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.LinearEasing
@@ -202,6 +203,7 @@ private fun Round(state: SpeedUiState, onAnswer: (Boolean) -> Unit, onExit: () -
     }
     // Which button was last pressed: the card leaves toward that side.
     var saidTrue by remember { mutableStateOf(true) }
+    AnswerSound(state.feedback)
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.md)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { confirmExit = true }) {

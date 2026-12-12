@@ -54,6 +54,10 @@ interface SettingsStore {
 
     val themeMode: StateFlow<ThemeMode>
 
+    /** Whether games answer a right or wrong choice with a sound. */
+    val soundEffects: StateFlow<Boolean> get() = MutableStateFlow(true)
+    fun setSoundEffects(enabled: Boolean) {}
+
     /** Which creature accompanies the learner (a `MascotKind` wire value). */
     val mascot: StateFlow<String> get() = MutableStateFlow(DEFAULT_MASCOT)
 
@@ -150,6 +154,14 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         _themeMode.value = mode
     }
 
+    private val _soundEffects = MutableStateFlow(prefs.getBoolean(SOUNDS, true))
+    override val soundEffects: StateFlow<Boolean> = _soundEffects.asStateFlow()
+
+    override fun setSoundEffects(enabled: Boolean) {
+        prefs.edit().putBoolean(SOUNDS, enabled).apply()
+        _soundEffects.value = enabled
+    }
+
     private val _mascot = MutableStateFlow(prefs.getString(MASCOT, null) ?: DEFAULT_MASCOT)
     override val mascot: StateFlow<String> = _mascot.asStateFlow()
 
@@ -234,6 +246,7 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         private const val LEVEL = "flashcard_level"
         private const val CATEGORY = "flashcard_category"
         private const val THEME = "theme_mode"
+        private const val SOUNDS = "sound_effects"
         private const val MASCOT = "mascot"
         private const val MASCOT_NAME = "mascot_name"
         private const val LAST_STUDY = "last_study_date"

@@ -616,4 +616,6 @@
     <string name="shop_locked">Nivel %1$d · %2$d XP</string>
     <string name="shop_more">Faltan %1$d XP</string>
     <string name="celebrate_outfit_title">Nuevo traje desbloqueado</string>
+    <string name="sound_setting">Efectos de sonido</string>
+    <string name="sound_setting_hint">Un sonido para respuestas correctas e incorrectas</string>
 </resources>
