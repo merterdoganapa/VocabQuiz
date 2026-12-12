@@ -72,6 +72,8 @@ import androidx.compose.ui.platform.LocalContext
 import com.mea.core_ui.components.LocalMonetization
 import com.mea.core_ui.components.findActivity
 import com.mea.core_ui.components.LexiconCard
+import com.mea.core_ui.components.LocalMascotName
+import androidx.compose.material.icons.rounded.Storefront
 import com.mea.core_ui.theme.LexiconTheme
 import com.mea.core_ui.components.LocalBottomBarInset
 import com.mea.core_ui.theme.Spacing
@@ -83,6 +85,7 @@ fun ProfileRoute(
     onSettingsClick: () -> Unit,
     onLogoutClick: () -> Unit,
     onTourClick: () -> Unit = {},
+    onShopClick: () -> Unit = {},
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -96,6 +99,7 @@ fun ProfileRoute(
         state, onMyWordsClick, onBadgesClick, onSettingsClick, onLogoutClick,
         stats = stats.stats,
         onTourClick = onTourClick,
+        onShopClick = onShopClick,
         onDeleteAccount = viewModel::deleteAccount,
         onDismissDeletionError = viewModel::dismissDeletionError,
     )
@@ -113,6 +117,7 @@ fun ProfileScreen(
     onTourClick: () -> Unit = {},
     onDeleteAccount: () -> Unit = {},
     onDismissDeletionError: () -> Unit = {},
+    onShopClick: () -> Unit = {},
 ) {
     var confirmLogout by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -175,6 +180,13 @@ fun ProfileScreen(
                 stats?.takeIf { it.badges.isNotEmpty() }?.let { stringResource(CoreR.string.badges_earned_count, it.earnedBadges, it.badges.size) }
                     ?: stringResource(CoreR.string.badges_your_collection),
                 onBadgesClick,
+            )
+            MenuDivider()
+            MenuRow(
+                Icons.Rounded.Storefront,
+                stringResource(CoreR.string.shop_title),
+                stringResource(CoreR.string.shop_row_subtitle, LocalMascotName.current),
+                onShopClick,
             )
         }
         val money = LocalMonetization.current

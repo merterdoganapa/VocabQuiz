@@ -39,6 +39,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.collectAsState
 import com.mea.core_data.Analytics
+import com.mea.core_data.avatar.WardrobeRepository
+import com.mea.core_ui.components.LocalOutfit
 import com.mea.core_data.notifications.LaunchDestination
 import com.mea.core_data.notifications.LaunchTarget
 import com.mea.core_data.settings.SettingsStore
@@ -55,6 +57,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var analytics: Analytics
     @Inject lateinit var money: AppMonetization
+    @Inject lateinit var wardrobes: WardrobeRepository
 
     private var language = ""
 
@@ -100,6 +103,7 @@ class MainActivity : ComponentActivity() {
 
             val mascot by settings.mascot.collectAsState()
             val mascotName by settings.mascotName.collectAsState()
+            val wardrobe by wardrobes.wardrobe.collectAsState()
             val mascotHost = remember { MascotHost(settings::wasTipShown, settings::markTipShown) }
             val celebrations = remember { CelebrationHost() }
             // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
@@ -122,6 +126,7 @@ class MainActivity : ComponentActivity() {
                         LocalMonetization provides money,
                         LocalMascot provides MascotKind.fromWire(mascot),
                         LocalMascotHost provides mascotHost,
+                        LocalOutfit provides wardrobe.worn,
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }
@@ -130,7 +135,10 @@ class MainActivity : ComponentActivity() {
                                 AppNavHost(
                                     startWithLogout = false,
                                     analytics = analytics,
-                                    onHome = { money.onHome(this@MainActivity) },
+                                    onHome = {
+                                        wardrobes.refresh()
+                                        money.onHome(this@MainActivity)
+                                    },
                                     onLessonClosed = { money.onLessonClosed(this@MainActivity) },
                                     lessonsFinished = { settings.lessonsFinished },
                                     startLesson = money::startLesson,

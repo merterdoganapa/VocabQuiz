@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.mea.core_data.avatar.Accessory
+import com.mea.core_data.avatar.AccessorySlot
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.abs
@@ -70,7 +72,13 @@ val LocalMascotName = staticCompositionLocalOf { "Lexi" }
  * and its face and limbs follow [mood] (happy squint, droopy brows, sleepy eyes with floating Zs, cheering jumps).
  */
 @Composable
-fun Mascot(mood: MascotMood, modifier: Modifier = Modifier, size: Dp = 96.dp, kind: MascotKind = LocalMascot.current) {
+fun Mascot(
+    mood: MascotMood,
+    modifier: Modifier = Modifier,
+    size: Dp = 96.dp,
+    kind: MascotKind = LocalMascot.current,
+    outfit: Map<AccessorySlot, Accessory> = LocalOutfit.current,
+) {
     // One ever-growing clock, so no motion snaps back when a loop restarts.
     var seconds by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(Unit) {
@@ -112,7 +120,7 @@ fun Mascot(mood: MascotMood, modifier: Modifier = Modifier, size: Dp = 96.dp, ki
     }
     // A soft landing squash whenever the mood or the creature changes.
     val squash = remember { Animatable(0f) }
-    LaunchedEffect(mood, kind) {
+    LaunchedEffect(mood, kind, outfit) {
         squash.animateTo(0.14f, tween(90))
         squash.animateTo(0f, spring(0.35f, Spring.StiffnessMediumLow))
     }
@@ -137,7 +145,13 @@ fun Mascot(mood: MascotMood, modifier: Modifier = Modifier, size: Dp = 96.dp, ki
         val feet = Offset(50f * u, 90f * u)
         scale(1f + flat * 0.8f, 1f - flat, feet) {
             rotate(tilt, feet) {
+                val at = anchorsOf(kind)
+                val sway = sin(t * 2f * PI.toFloat() / 2.6f) * 2f + twitch * 0.3f
+                outfit[AccessorySlot.Back]?.let { drawAccessory(it, at, u, hop * u, sway) }
                 drawCreature(kind, u, hop, t, flap, twitch, gaze.value, mood, blink.value)
+                listOf(AccessorySlot.Neck, AccessorySlot.Face, AccessorySlot.Head).forEach { slot ->
+                    outfit[slot]?.let { drawAccessory(it, at, u, hop * u, sway) }
+                }
             }
         }
     }

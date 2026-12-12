@@ -66,6 +66,7 @@ private const val TAB_PROFILE = "profile"
 private const val MY_WORDS = "my_words"
 private const val BADGES = "badges"
 private const val SETTINGS = "settings"
+private const val SHOP = "shop"
 
 private data class Tab(val route: String, val labelRes: Int, val icon: ImageVector)
 
@@ -160,7 +161,7 @@ private fun MainTabs(
         val tab = tour.stop?.tab ?: return@LaunchedEffect
         if (navController.currentDestination?.route != tab) openTab(tab)
     }
-    val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS
+    val showBar = route != MY_WORDS && route != BADGES && route != SETTINGS && route != SHOP
     val glassTabs = tabs.map { GlassTab(it.route, stringResource(it.labelRes), it.icon) }
 
     Scaffold(
@@ -191,7 +192,7 @@ private fun MainTabs(
             popExitTransition = { slideOutHorizontally(tween(260, easing = Motion.Leave)) { it / 6 } + fadeOut(tween(160)) },
         ) {
             composable(TAB_HOME) {
-                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell)
+                HomeRoute(onLearnClick = onStartFlashcards, onQuizClick = onStartQuiz, onReviewClick = onStartReview, onMatchClick = onStartMatch, onSpeedClick = onStartSpeed, onSpellClick = onStartSpell, onShopClick = { navController.navigate(SHOP) })
             }
             composable(TAB_STATS) {
                 StatsRoute(onPracticeHard = onStartHardPractice, onReview = onStartReview)
@@ -202,11 +203,15 @@ private fun MainTabs(
                     onMyWordsClick = { navController.navigate(MY_WORDS) },
                     onBadgesClick = { navController.navigate(BADGES) },
                     onSettingsClick = { navController.navigate(SETTINGS) },
+                    onShopClick = { navController.navigate(SHOP) },
                     onLogoutClick = onLogout,
                 )
             }
             composable(SETTINGS) {
                 SettingsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(SHOP) {
+                ShopRoute(onBack = { navController.popBackStack() })
             }
             composable(BADGES) {
                 BadgesRoute(onBack = { navController.popBackStack() })

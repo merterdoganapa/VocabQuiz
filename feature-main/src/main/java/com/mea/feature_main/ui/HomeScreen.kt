@@ -1,5 +1,7 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.LaunchedEffect
@@ -104,6 +106,7 @@ fun HomeRoute(
     onMatchClick: () -> Unit = {},
     onSpeedClick: () -> Unit = {},
     onSpellClick: () -> Unit = {},
+    onShopClick: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -120,6 +123,7 @@ fun HomeRoute(
     HomeScreen(
         state, onLearnClick, onQuizClick, onReviewClick,
         onRetry = viewModel::load,
+        onShopClick = onShopClick,
         onMatchClick = onMatchClick,
         onSpeedClick = onSpeedClick,
         onSpellClick = onSpellClick,
@@ -137,6 +141,7 @@ fun HomeScreen(
     onMatchClick: () -> Unit = {},
     onSpeedClick: () -> Unit = {},
     onSpellClick: () -> Unit = {},
+    onShopClick: () -> Unit = {},
 ) {
     var chooseQuiz by remember { mutableStateOf(false) }
     var allWords by rememberSaveable { mutableStateOf(false) }
@@ -159,7 +164,7 @@ fun HomeScreen(
             contentPadding = PaddingValues(start = Spacing.md, top = Spacing.md, end = Spacing.md, bottom = Spacing.md + LocalBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            item { Box(Modifier.staggeredEntrance(0)) { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp) } }
+            item { Box(Modifier.staggeredEntrance(0)) { TopBar(streak = state.activity?.streak ?: 0, xp = state.xp, onShopClick = onShopClick) } }
             item { Box(Modifier.staggeredEntrance(1).padding(top = 10.dp)) { MascotGreeting(state.todayStudied, state.dailyGoal, state.activity?.streak ?: 0) } }
             item {
                 Box(Modifier.staggeredEntrance(2).tourTarget(TOUR_HERO)) { PlanHero(
@@ -394,7 +399,7 @@ private fun NextBadgeCard(badge: BadgeStatus) {
 
 /** Logo plus the two numbers that matter most: streak and XP. */
 @Composable
-private fun TopBar(streak: Int, xp: Int) {
+private fun TopBar(streak: Int, xp: Int, onShopClick: () -> Unit) {
     val lexicon = LexiconTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
@@ -409,18 +414,22 @@ private fun TopBar(streak: Int, xp: Int) {
                 EnergyPill(energy, money::openEnergy)
             }
             StatPill(Icons.Rounded.LocalFireDepartment, lexicon.streak, streak, MaterialTheme.colorScheme.onSurface, animateIcon = streak > 0) { it.toString() }
-            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary) { n -> n.toString() }
+            StatPill(Icons.Rounded.Diamond, MaterialTheme.colorScheme.primary, xp, MaterialTheme.colorScheme.primary,
+                onClick = onShopClick, label = stringResource(CoreR.string.shop_title),
+            ) { n -> n.toString() }
         }
     }
 }
 
 @Composable
-private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: Color, animateIcon: Boolean = false, format: (Int) -> String) {
+private fun StatPill(icon: ImageVector, iconTint: Color, value: Int, textColor: Color, animateIcon: Boolean = false, onClick: (() -> Unit)? = null, label: String? = null, format: (Int) -> String) {
     TactileBox(
         shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
         container = MaterialTheme.colorScheme.surface,
         edgeColor = MaterialTheme.colorScheme.outlineVariant,
         edge = 2.dp,
+        onClick = onClick,
+        modifier = if (label == null) Modifier else Modifier.semantics { contentDescription = label },
     ) {
         Row(
             Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
