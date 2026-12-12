@@ -1,5 +1,8 @@
 package com.mea.vocabquiz
 
+import com.mea.core_ui.components.MascotSheetLayer
+import com.mea.core_ui.components.LocalMascotHost
+import com.mea.core_ui.components.MascotHost
 import com.mea.core_data.settings.DEFAULT_MASCOT_NAME
 import com.mea.core_ui.components.MascotKind
 import com.mea.core_ui.components.LocalMascotName
@@ -67,6 +70,7 @@ class MainActivity : ComponentActivity() {
 
             val mascot by settings.mascot.collectAsState()
             val mascotName by settings.mascotName.collectAsState()
+            val mascotHost = remember { MascotHost(settings::wasTipShown, settings::markTipShown) }
             val celebrations = remember { CelebrationHost() }
             // Over a celebration's dark scrim the bar icons must be light whatever the theme is.
             val darkBars = dark || celebrations.isShowing
@@ -86,10 +90,13 @@ class MainActivity : ComponentActivity() {
                     CompositionLocalProvider(
                         LocalCelebrationHost provides celebrations,
                         LocalMascot provides MascotKind.fromWire(mascot),
+                        LocalMascotHost provides mascotHost,
                         LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
                         Box(Modifier.fillMaxSize()) {
                             AppNavHost(startWithLogout = false)
+                            // Above the screens, below the full-screen celebrations it waits for.
+                            MascotSheetLayer(mascotHost, blocked = celebrations.isShowing)
                             CelebrationLayer(celebrations)
                         }
                     }

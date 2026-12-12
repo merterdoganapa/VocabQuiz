@@ -108,6 +108,8 @@ fun HomeRoute(
         onPauseOrDispose {}
     }
 
+    HomeMascotTips(state, onLearn = onLearnClick, onReview = onReviewClick)
+
     HomeScreen(
         state, onLearnClick, onQuizClick, onReviewClick,
         onRetry = viewModel::load,

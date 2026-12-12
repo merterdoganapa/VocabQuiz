@@ -1,5 +1,6 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.MascotSessionMoment
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.togetherWith
@@ -74,14 +75,23 @@ import com.mea.core_ui.theme.Spacing
 
 const val SPEED_ROUTE = "speed"
 
-fun NavGraphBuilder.speedScreen(onExit: () -> Unit) {
-    composable(SPEED_ROUTE) { SpeedRoute(onExit = onExit) }
+fun NavGraphBuilder.speedScreen(onExit: () -> Unit, onReview: () -> Unit = {}) {
+    composable(SPEED_ROUTE) { SpeedRoute(onExit = onExit, onReview = onReview) }
 }
 
 @Composable
-fun SpeedRoute(onExit: () -> Unit, viewModel: SpeedViewModel = hiltViewModel()) {
+fun SpeedRoute(onExit: () -> Unit, onReview: () -> Unit = {}, viewModel: SpeedViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SpeedScreen(state, onStart = viewModel::start, onAnswer = viewModel::answer, onRetry = viewModel::load, onExit = onExit)
+    state.result?.let { result ->
+        MascotSessionMoment(
+            ratio = if (result.total > 0) result.correct.toFloat() / result.total else 0f,
+            savedOffline = result.session?.savedOffline == true,
+            progressSaved = result.progressSaved,
+            xpGained = result.session?.xpGained ?: 0,
+            onReview = onReview,
+        )
+    }
 }
 
 @Composable

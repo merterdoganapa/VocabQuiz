@@ -1,5 +1,7 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.MascotSessionMoment
+import com.mea.core_ui.components.MascotGuide
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInHorizontally
 import com.mea.core_ui.components.Motion
@@ -85,15 +87,15 @@ const val QUIZ_ROUTE = "quiz?$MODE_ARG=meaning"
 
 fun quizRoute(mode: QuizMode) = "quiz?$MODE_ARG=${mode.wire}"
 
-fun NavGraphBuilder.quizScreen(onExit: () -> Unit) {
+fun NavGraphBuilder.quizScreen(onExit: () -> Unit, onReview: () -> Unit = {}) {
     composable(
         route = "quiz?$MODE_ARG={$MODE_ARG}",
         arguments = listOf(navArgument(MODE_ARG) { type = NavType.StringType; defaultValue = QuizMode.Meaning.wire }),
-    ) { QuizRoute(onExit = onExit) }
+    ) { QuizRoute(onExit = onExit, onReview = onReview) }
 }
 
 @Composable
-fun QuizRoute(onExit: () -> Unit, viewModel: QuizViewModel = hiltViewModel()) {
+fun QuizRoute(onExit: () -> Unit, onReview: () -> Unit = {}, viewModel: QuizViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     QuizScreen(
         state = state,
@@ -103,6 +105,16 @@ fun QuizRoute(onExit: () -> Unit, viewModel: QuizViewModel = hiltViewModel()) {
         onRetry = viewModel::load,
         onExit = onExit,
     )
+    MascotGuide("quiz", CoreR.string.guide_quiz_title, CoreR.string.guide_quiz_text, ready = state.current != null && state.result == null)
+    state.result?.let { result ->
+        MascotSessionMoment(
+            ratio = if (result.totalQuestions > 0) result.correctAnswers.toFloat() / result.totalQuestions else 0f,
+            savedOffline = result.session?.savedOffline == true,
+            progressSaved = result.progressSaved,
+            xpGained = result.session?.xpGained ?: 0,
+            onReview = onReview,
+        )
+    }
 }
 
 @Composable

@@ -1,5 +1,7 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.MascotSessionMoment
+import com.mea.core_ui.components.MascotGuide
 import com.mea.core_ui.components.popOnChange
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
@@ -77,14 +79,24 @@ import com.mea.core_ui.theme.Spacing
 
 const val MATCH_ROUTE = "match"
 
-fun NavGraphBuilder.matchScreen(onExit: () -> Unit) {
-    composable(MATCH_ROUTE) { MatchRoute(onExit = onExit) }
+fun NavGraphBuilder.matchScreen(onExit: () -> Unit, onReview: () -> Unit = {}) {
+    composable(MATCH_ROUTE) { MatchRoute(onExit = onExit, onReview = onReview) }
 }
 
 @Composable
-fun MatchRoute(onExit: () -> Unit, viewModel: MatchViewModel = hiltViewModel()) {
+fun MatchRoute(onExit: () -> Unit, onReview: () -> Unit = {}, viewModel: MatchViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     MatchScreen(state, onTap = viewModel::tap, onRetry = viewModel::load, onExit = onExit)
+    MascotGuide("match", CoreR.string.guide_match_title, CoreR.string.guide_match_text, ready = state.english.isNotEmpty() && state.result == null)
+    state.result?.let { result ->
+        MascotSessionMoment(
+            ratio = if (result.pairs > 0) result.clean.toFloat() / result.pairs else 0f,
+            savedOffline = result.session?.savedOffline == true,
+            progressSaved = result.progressSaved,
+            xpGained = result.session?.xpGained ?: 0,
+            onReview = onReview,
+        )
+    }
 }
 
 @Composable

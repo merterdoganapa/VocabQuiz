@@ -42,6 +42,12 @@ fun AppNavHost(
 ) {
     val navController = rememberNavController()
 
+    // The mascot's "review now" after a weak result: the finished session is swapped for a review.
+    val reviewInstead: () -> Unit = {
+        navController.popBackStack()
+        navController.navigate(REVIEW_ROUTE)
+    }
+
     NavHost(
         navController = navController,
         startDestination = if (startWithLogout) loginRoute(isLogout = true) else SPLASH_ROUTE,
@@ -78,10 +84,10 @@ fun AppNavHost(
                 }
             },
         )
-        quizScreen(onExit = { navController.popBackStack() })
-        matchScreen(onExit = { navController.popBackStack() })
-        speedScreen(onExit = { navController.popBackStack() })
-        spellScreen(onExit = { navController.popBackStack() })
+        quizScreen(onExit = { navController.popBackStack() }, onReview = reviewInstead)
+        matchScreen(onExit = { navController.popBackStack() }, onReview = reviewInstead)
+        speedScreen(onExit = { navController.popBackStack() }, onReview = reviewInstead)
+        spellScreen(onExit = { navController.popBackStack() }, onReview = reviewInstead)
         flashcardsScreen(onExit = { navController.popBackStack() })
         mainScreen(
             onStartFlashcards = { navController.navigate(FLASHCARDS_ROUTE) },

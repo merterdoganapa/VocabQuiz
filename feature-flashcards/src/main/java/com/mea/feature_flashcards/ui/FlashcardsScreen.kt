@@ -1,5 +1,7 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.MascotSessionMoment
+import com.mea.core_ui.components.MascotGuide
 import com.mea.core_ui.components.pressScale
 import com.mea.core_ui.components.floatY
 import com.mea.core_ui.components.staggeredEntrance
@@ -104,6 +106,16 @@ fun FlashcardsRoute(onExit: () -> Unit, viewModel: FlashcardsViewModel = hiltVie
         onRetry = viewModel::load,
         onExit = onExit,
     )
+    MascotGuide("cards", CoreR.string.guide_cards_title, CoreR.string.guide_cards_text, ready = state.current != null && !state.isFinished)
+    if (state.isFinished) {
+        val total = state.responses.size
+        MascotSessionMoment(
+            ratio = if (total > 0) state.responses.count { it.answer == FlashcardAnswer.Know }.toFloat() / total else 0f,
+            savedOffline = state.session?.savedOffline == true,
+            progressSaved = state.progressSaved,
+            xpGained = state.session?.xpGained ?: 0,
+        )
+    }
 }
 
 @Composable

@@ -1,5 +1,7 @@
 package com.mea.feature_quiz.ui
 
+import com.mea.core_ui.components.MascotSessionMoment
+import com.mea.core_ui.components.MascotGuide
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
@@ -71,14 +73,24 @@ import com.mea.core_ui.theme.Spacing
 
 const val SPELL_ROUTE = "spell"
 
-fun NavGraphBuilder.spellScreen(onExit: () -> Unit) {
-    composable(SPELL_ROUTE) { SpellRoute(onExit = onExit) }
+fun NavGraphBuilder.spellScreen(onExit: () -> Unit, onReview: () -> Unit = {}) {
+    composable(SPELL_ROUTE) { SpellRoute(onExit = onExit, onReview = onReview) }
 }
 
 @Composable
-fun SpellRoute(onExit: () -> Unit, viewModel: SpellViewModel = hiltViewModel()) {
+fun SpellRoute(onExit: () -> Unit, onReview: () -> Unit = {}, viewModel: SpellViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     SpellScreen(state, viewModel::tapTray, viewModel::tapPlaced, viewModel::hint, viewModel::load, onExit)
+    MascotGuide("spell", CoreR.string.guide_spell_title, CoreR.string.guide_spell_text, ready = state.length > 0 && state.result == null)
+    state.result?.let { result ->
+        MascotSessionMoment(
+            ratio = if (result.total > 0) result.clean.toFloat() / result.total else 0f,
+            savedOffline = result.session?.savedOffline == true,
+            progressSaved = result.progressSaved,
+            xpGained = result.session?.xpGained ?: 0,
+            onReview = onReview,
+        )
+    }
 }
 
 @Composable

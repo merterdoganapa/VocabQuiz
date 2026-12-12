@@ -60,6 +60,10 @@ interface SettingsStore {
     /** The name the learner gave it; may be blank while being edited, then [DEFAULT_MASCOT_NAME] is shown. */
     val mascotName: StateFlow<String> get() = MutableStateFlow(DEFAULT_MASCOT_NAME)
     fun setMascot(mascot: String) {}
+
+    /** Whether the mascot already gave tip [key] for [stamp] (a date for daily tips). Fakes and tests say yes. */
+    fun wasTipShown(key: String, stamp: String): Boolean = true
+    fun markTipShown(key: String, stamp: String) {}
     fun setMascotName(name: String) {}
 
     /** yyyy-MM-dd of the last finished session on this device; lets the reminder skip a day already studied. */
@@ -156,6 +160,12 @@ class SharedPrefsSettingsStore(private val prefs: SharedPreferences) : SettingsS
         val value = name.take(MASCOT_NAME_MAX)
         prefs.edit().putString(MASCOT_NAME, value).apply()
         _mascotName.value = value
+    }
+
+    override fun wasTipShown(key: String, stamp: String): Boolean = prefs.getString("tip_$key", null) == stamp
+
+    override fun markTipShown(key: String, stamp: String) {
+        prefs.edit().putString("tip_$key", stamp).apply()
     }
 
     override fun setFlashcardLevel(level: String?) {
