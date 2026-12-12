@@ -96,7 +96,8 @@ fun ProfileScreen(
         state.user?.username?.let {
             Text(it, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
         }
-        state.learnedWordsCount?.let {
+        // The level card below carries the count; this line only stands in while it is unavailable.
+        state.learnedWordsCount?.takeIf { stats == null }?.let {
             Spacer(Modifier.height(Spacing.xxs))
             Text(
                 stringResource(CoreR.string.learned_words_count, it),

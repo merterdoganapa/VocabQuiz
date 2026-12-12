@@ -145,9 +145,9 @@ private fun Puzzle(
                 size = 88.dp,
             )
         }
-        Text(stringResource(CoreR.string.spell_prompt), style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
+        Text(stringResource(CoreR.string.spell_prompt), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         Spacer(Modifier.height(Spacing.xs))
-        Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, modifier = Modifier.popOnChange(state.index))
+        Text(state.meaning, style = MaterialTheme.typography.displaySmall, color = scheme.onBackground, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().popOnChange(state.index))
         Spacer(Modifier.height(Spacing.xl))
         FlowRow(
             Modifier.fillMaxWidth().shakeWhen(state.status == SpellStatus.Wrong).popWhen(state.status == SpellStatus.Correct).sparkleWhen(state.status == SpellStatus.Correct, lexicon.success),

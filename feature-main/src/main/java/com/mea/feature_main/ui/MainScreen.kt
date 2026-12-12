@@ -1,5 +1,14 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import com.mea.core_ui.components.ambientBackground
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideInHorizontally
@@ -134,13 +143,18 @@ private fun MainTabs(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
-      Box(Modifier.fillMaxSize()) {
+      Box(Modifier.fillMaxSize().ambientBackground()) {
         // Only the top inset is applied: content runs under the floating bar so the glass has something to blur.
         CompositionLocalProvider(LocalBottomBarInset provides if (showBar) GlassTabBarInset + androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() else 0.dp) {
         NavHost(
             navController,
             startDestination = TAB_HOME,
-            modifier = Modifier.padding(top = padding.calculateTopPadding()).haze(hazeState).ambientBackground(),
+            modifier = Modifier.padding(top = padding.calculateTopPadding()).graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+                .drawWithContent {
+                    drawContent()
+                    drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black), 0f, 16.dp.toPx()), blendMode = BlendMode.DstIn)
+                }
+                .haze(hazeState),
             // Moving between tabs slides in the direction of the tab order; pushing a sub-page slides in from the right.
             enterTransition = {
                 val dir = tabDirection(initialState.destination.route, targetState.destination.route)
@@ -178,6 +192,13 @@ private fun MainTabs(
             }
         }
         }
+        val background = MaterialTheme.colorScheme.background
+        // A scrim keeps the system navigation keys readable over whatever scrolls behind them.
+        val navHeight = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        Box(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(navHeight + 20.dp)
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to background.copy(alpha = 0.92f), 1f to background)),
+        )
         if (showBar) {
             GlassTabBar(
                 tabs = glassTabs,

@@ -1,5 +1,7 @@
 package com.mea.core_ui.components
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
@@ -57,7 +59,12 @@ fun LexiconProgressBar(
         Box(
             Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(animated)
+                .layout { measurable, constraints ->
+                    val filled = (constraints.maxWidth * animated).roundToInt()
+                    val width = if (animated > 0f) filled.coerceAtLeast(constraints.maxHeight).coerceAtMost(constraints.maxWidth) else 0
+                    val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+                    layout(width, placeable.height) { placeable.place(0, 0) }
+                }
                 .clip(shape)
                 .background(color)
                 .drawWithContent {
