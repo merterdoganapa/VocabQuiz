@@ -8,15 +8,15 @@ internal data class PlacementQuestion(val level: String, val word: String, val o
  * before anything has been loaded and costs no request.
  */
 internal val PLACEMENT_QUESTIONS = listOf(
-    PlacementQuestion("A1", "apple", listOf("elma", "masa", "yağmur"), 0),
-    PlacementQuestion("A1", "cheap", listOf("uzak", "ucuz", "temiz"), 1),
-    PlacementQuestion("A1", "borrow", listOf("satmak", "boyamak", "ödünç almak"), 2),
-    PlacementQuestion("A2", "journey", listOf("yolculuk", "gazete", "komşu"), 0),
+    PlacementQuestion("A1", "apple", listOf("masa", "elma", "yağmur"), 1),
+    PlacementQuestion("A1", "cheap", listOf("uzak", "temiz", "ucuz"), 2),
+    PlacementQuestion("A1", "borrow", listOf("ödünç almak", "boyamak", "satmak"), 0),
+    PlacementQuestion("A2", "journey", listOf("gazete", "komşu", "yolculuk"), 2),
     PlacementQuestion("A2", "improve", listOf("ispatlamak", "geliştirmek", "ertelemek"), 1),
     PlacementQuestion("A2", "crowded", listOf("sessiz", "eğri", "kalabalık"), 2),
-    PlacementQuestion("B1", "reliable", listOf("güvenilir", "kırılgan", "isteksiz"), 0),
+    PlacementQuestion("B1", "reliable", listOf("kırılgan", "güvenilir", "isteksiz"), 1),
     PlacementQuestion("B1", "achieve", listOf("vazgeçmek", "başarmak", "suçlamak"), 1),
-    PlacementQuestion("B1", "nevertheless", listOf("bu nedenle", "bu arada", "yine de"), 2),
+    PlacementQuestion("B1", "nevertheless", listOf("yine de", "bu nedenle", "bu arada"), 0),
 )
 
 /** How many of a level's three words must be right to move past it. */

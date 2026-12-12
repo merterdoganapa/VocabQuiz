@@ -126,7 +126,7 @@ fun OnboardingRoute(viewModel: OnboardingViewModel = hiltViewModel()) {
             label = "onboardingStep",
         ) { page ->
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                if (page > MASCOT_STEP) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (page == GOAL_STEP || page == STEPS - 1) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Mascot(if (page == STEPS - 1) MascotMood.Cheer else MascotMood.Happy, size = 110.dp)
                 }
                 if (page < INTRO_PAGES) IntroPage(page)
@@ -210,9 +210,11 @@ private fun PlacementOffer(measured: String?, onStart: () -> Unit) {
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
-        TextButton(onClick = onStart) {
-            Text(stringResource(if (measured == null) CoreR.string.placement_start else CoreR.string.placement_again))
-        }
+        LexiconButton(
+            stringResource(if (measured == null) CoreR.string.placement_start else CoreR.string.placement_again),
+            onClick = onStart,
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.sm),
+        )
     }
 }
 
