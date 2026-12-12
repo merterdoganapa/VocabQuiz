@@ -82,4 +82,22 @@ class MatchViewModelTest {
         assertNull(vm.uiState.value.selected)
         assertEquals(2, vm.uiState.value.wrong.size)
     }
+
+    @Test
+    fun `time spent paused is left out of the duration`() {
+        var now = 0L
+        val (vm, _) = vm(words(10))
+        vm.clock = { now }
+        vm.load()
+        vm.setPaused(true)
+        now = 8_000
+        vm.setPaused(false)
+        now = 20_000
+        val state = vm.uiState.value
+        state.english.forEach { tile ->
+            vm.tap(tile)
+            vm.tap(state.turkish.first { it.wordId == tile.wordId })
+        }
+        assertEquals(12, vm.uiState.value.result?.seconds)
+    }
 }

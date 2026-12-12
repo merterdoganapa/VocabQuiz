@@ -82,6 +82,8 @@ class MatchViewModel @Inject constructor(
     private val mistakes = mutableMapOf<String, Int>()
     private val sessionId = UUID.randomUUID().toString()
     private var startedAt = 0L
+    private var pausedAt: Long? = null
+    private var pausedMs = 0L
     internal var clock: () -> Long = { System.currentTimeMillis() }
 
     init {
@@ -95,6 +97,8 @@ class MatchViewModel @Inject constructor(
                 val picked = pickPairs(words.knownWords(userId), MATCH_PAIRS)
                 mistakes.clear()
                 startedAt = clock()
+                pausedAt = null
+                pausedMs = 0L
                 _uiState.value = if (picked.size < MATCH_PAIRS) {
                     MatchUiState(isLoading = false, notEnoughWords = true)
                 } else {
@@ -109,6 +113,17 @@ class MatchViewModel @Inject constructor(
             } catch (e: Exception) {
                 _uiState.value = MatchUiState(isLoading = false, hasError = true)
             }
+        }
+    }
+
+    /** Time spent paused (the mascot is talking) does not count towards the game's duration. */
+    fun setPaused(paused: Boolean) {
+        val since = pausedAt
+        if (paused) {
+            if (since == null) pausedAt = clock()
+        } else if (since != null) {
+            pausedMs += clock() - since
+            pausedAt = null
         }
     }
 
@@ -143,7 +158,7 @@ class MatchViewModel @Inject constructor(
         val state = _uiState.value
         val ids = state.english.map { it.wordId }
         val answers = ids.map { SessionAnswer(it, (mistakes[it] ?: 0) == 0) }
-        val seconds = ((clock() - startedAt) / 1000).toInt().coerceAtLeast(0)
+        val seconds = ((clock() - startedAt - pausedMs) / 1000).toInt().coerceAtLeast(0)
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true) }
             val session = try {

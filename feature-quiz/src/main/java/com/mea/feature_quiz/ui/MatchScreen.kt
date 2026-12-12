@@ -1,6 +1,7 @@
 package com.mea.feature_quiz.ui
 
 import com.mea.core_ui.components.MascotSessionMoment
+import com.mea.core_ui.components.LocalMascotHost
 import com.mea.core_ui.components.MascotGuide
 import com.mea.core_ui.components.popOnChange
 import androidx.compose.animation.core.tween
@@ -86,6 +87,8 @@ fun NavGraphBuilder.matchScreen(onExit: () -> Unit, onReview: () -> Unit = {}) {
 @Composable
 fun MatchRoute(onExit: () -> Unit, onReview: () -> Unit = {}, viewModel: MatchViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val paused = LocalMascotHost.current.current != null
+    LaunchedEffect(paused) { viewModel.setPaused(paused) }
     MatchScreen(state, onTap = viewModel::tap, onRetry = viewModel::load, onExit = onExit)
     MascotGuide("match", CoreR.string.guide_match_title, CoreR.string.guide_match_text, ready = state.english.isNotEmpty() && state.result == null)
     state.result?.let { result ->
@@ -143,8 +146,9 @@ private fun Board(state: MatchUiState, onTap: (MatchTile) -> Unit, onExit: () ->
         )
     }
     var elapsed by remember { mutableStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
+    val paused = LocalMascotHost.current.current != null
+    LaunchedEffect(paused) {
+        while (!paused) {
             delay(1000)
             elapsed++
         }
