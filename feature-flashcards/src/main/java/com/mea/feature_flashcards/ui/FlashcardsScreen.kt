@@ -1,5 +1,7 @@
 package com.mea.feature_flashcards.ui
 
+import com.mea.core_ui.components.floatY
+import com.mea.core_ui.components.staggeredEntrance
 import com.mea.core_ui.components.ambientBackground
 import androidx.compose.foundation.border
 import com.mea.core_ui.components.LexiconLoading
@@ -202,7 +204,8 @@ private fun CardsContent(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth()
-                .padding(horizontal = Spacing.md, vertical = Spacing.md),
+                .padding(horizontal = Spacing.md, vertical = Spacing.md)
+                .staggeredEntrance(1, "fc-deck"),
         ) { card, index, dragRatio ->
             FlashcardFace(
                 card = card,
@@ -258,6 +261,7 @@ private fun AnswerButton(
     Column(
         // Padding sits inside the clip so the rounded corners do not cut the wider label.
         modifier = Modifier
+            .staggeredEntrance(4, "fc-$label")
             .clip(MaterialTheme.shapes.medium)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 4.dp),
@@ -350,6 +354,7 @@ private fun CardFront(card: Flashcard) {
         ) {
             Text(
                 card.word,
+                modifier = Modifier.floatY(amplitude = 4f, periodMs = 3200),
                 style = MaterialTheme.typography.displayMedium.copy(fontFamily = WordFontFamily),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,

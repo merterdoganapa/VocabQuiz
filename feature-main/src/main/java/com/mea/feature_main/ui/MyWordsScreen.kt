@@ -1,5 +1,18 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import java.util.Locale
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.foundation.layout.Row
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.lazy.itemsIndexed
+import com.mea.core_ui.components.staggeredEntrance
+import com.mea.core_ui.components.rememberSpeaker
+import com.mea.core_ui.components.TactileIconButton
+import com.mea.core_ui.components.AnimatedCounter
 import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.LexiconLoading
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
@@ -96,6 +108,8 @@ fun MyWordsScreen(
                 shape = MaterialTheme.shapes.large,
             )
             val words = state.visibleWords
+            val speaker = rememberSpeaker()
+            val wordsLabel = stringResource(CoreR.string.words)
             when {
                 state.isLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     LexiconLoading(color = MaterialTheme.colorScheme.secondary, mascot = true)
@@ -118,26 +132,37 @@ fun MyWordsScreen(
                     contentPadding = PaddingValues(Spacing.md),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
-                    items(words, key = { it.id }) { word ->
-                        LexiconCard(Modifier.fillMaxWidth()) {
+                    item {
+                        AnimatedCounter(words.size, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary) { "$it ${wordsLabel}" }
+                    }
+                    itemsIndexed(words, key = { _, w -> w.id }) { n, word ->
+                        var open by rememberSaveable(word.id) { mutableStateOf(false) }
+                        LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "my-${word.id}"), onClick = { open = !open }) {
                             Row2(word.partOfSpeech, word.level)
-                            Text(
-                                word.word,
-                                style = MaterialTheme.typography.headlineSmall.copy(fontFamily = WordFontFamily),
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                word.primaryTranslation(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            word.firstExample()?.let {
-                                Text(
-                                    it.sentence,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(top = Spacing.xxs),
-                                )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        word.word,
+                                        style = MaterialTheme.typography.headlineSmall.copy(fontFamily = WordFontFamily),
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        word.primaryTranslation(),
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                TactileIconButton(Icons.Rounded.VolumeUp, stringResource(CoreR.string.speak_word), onClick = { speaker.speak(word.word, Locale.US) }, size = 44.dp)
+                            }
+                            AnimatedVisibility(open) {
+                                word.firstExample()?.let {
+                                    Text(
+                                        it.sentence,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(top = Spacing.xs),
+                                    )
+                                }
                             }
                         }
                     }

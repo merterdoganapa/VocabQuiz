@@ -1,5 +1,12 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import com.mea.core_ui.components.sparkleWhen
+import com.mea.core_ui.components.MascotMood
+import com.mea.core_ui.components.LexiconButton
+import com.mea.core_ui.components.LexiconDialog
 import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.AnimatedCounter
 import com.mea.core_ui.components.breathe
@@ -106,6 +113,23 @@ fun BadgesScreen(
 @Composable
 private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
     val byId = stats.badges.associateBy { it.id }
+    var openId by remember { mutableStateOf<String?>(null) }
+    BadgeCatalog.all.firstOrNull { it.id == openId }?.let { def ->
+        val status = byId.getValue(def.id)
+        LexiconDialog(
+            title = stringResource(def.nameRes),
+            message = stringResource(def.descriptionRes),
+            mood = if (status.earned) MascotMood.Cheer else MascotMood.Happy,
+            onDismiss = { openId = null },
+            buttons = { LexiconButton(stringResource(CoreR.string.dialog_ok), onClick = { openId = null }, modifier = Modifier.fillMaxWidth()) },
+        ) {
+            BadgeMedal(earned = status.earned, modifier = Modifier.breathe(0.1f).sparkleWhen(status.earned, LexiconTheme.colors.streak))
+            if (!status.earned && status.target > 1) {
+                LexiconProgressBar(status.ratio, color = MaterialTheme.colorScheme.primary, height = 12.dp)
+                Text(stringResource(CoreR.string.badges_progress, status.current, status.target), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
     Column(
         modifier
             .fillMaxSize()
@@ -138,7 +162,7 @@ private fun BadgesContent(stats: Stats, modifier: Modifier = Modifier) {
             )
             items.forEachIndexed { n, def ->
                 val status = byId.getValue(def.id)
-                LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "badge-${def.id}")) {
+                LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(n, "badge-${def.id}"), onClick = { openId = def.id }) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
                         BadgeMedal(earned = status.earned, modifier = if (status.earned) Modifier.breathe(0.05f) else Modifier)
                         Column(Modifier.weight(1f)) {

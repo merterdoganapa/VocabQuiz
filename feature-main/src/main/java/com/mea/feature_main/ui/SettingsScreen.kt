@@ -1,5 +1,15 @@
 package com.mea.feature_main.ui
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.vector.ImageVector
+import com.mea.core_ui.theme.LexiconTheme
+import com.mea.core_ui.components.floatY
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.ui.graphics.Color
 import com.mea.core_ui.components.LexiconTimePickerDialog
 import com.mea.core_ui.components.staggeredEntrance
@@ -142,7 +152,7 @@ fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(0, "settings0")) {
-                Text(stringResource(CoreR.string.daily_goal), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                SectionTitle(Icons.Rounded.Flag, LexiconTheme.colors.accentLearn, stringResource(CoreR.string.daily_goal))
                 Row(
                     Modifier.padding(top = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -153,7 +163,7 @@ fun SettingsScreen(
                 }
             }
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(1, "settings1")) {
-                Text(stringResource(CoreR.string.new_words_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                SectionTitle(Icons.Rounded.Tune, LexiconTheme.colors.accentMatch, stringResource(CoreR.string.new_words_setting))
                 Text(
                     stringResource(CoreR.string.new_words_setting_hint),
                     style = MaterialTheme.typography.bodyMedium,
@@ -166,7 +176,7 @@ fun SettingsScreen(
                 }
             }
             LexiconCard(Modifier.fillMaxWidth().staggeredEntrance(2, "settings2")) {
-                Text(stringResource(CoreR.string.theme_setting), style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
+                SectionTitle(Icons.Rounded.Palette, LexiconTheme.colors.accentSpell, stringResource(CoreR.string.theme_setting))
                 Row(
                     Modifier.padding(top = Spacing.sm),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -213,6 +223,16 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun SectionTitle(icon: ImageVector, tint: Color, title: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Box(Modifier.floatY(amplitude = 2f).size(36.dp).background(tint, MaterialTheme.shapes.medium), contentAlignment = Alignment.Center) {
+            Icon(icon, null, tint = Color.White, modifier = Modifier.size(22.dp))
+        }
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
