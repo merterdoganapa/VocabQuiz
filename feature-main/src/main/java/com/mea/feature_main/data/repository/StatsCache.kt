@@ -18,9 +18,15 @@ import javax.inject.Singleton
 class StatsCache internal constructor(
     private val language: () -> String,
     private val clock: () -> Long,
+    /** Made-up statistics for store screenshots; always null outside a debuggable build that asks for them. */
+    private val demo: (() -> Stats?)? = null,
 ) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this({ AppLanguage.current(context) }, System::currentTimeMillis)
+    constructor(@ApplicationContext context: Context) : this(
+        { AppLanguage.current(context) },
+        System::currentTimeMillis,
+        { if (DemoStats.enabled(context)) DemoStats.stats(AppLanguage.current(context)) else null },
+    )
 
     private data class Key(val userId: String, val date: String, val language: String, val version: Int)
 
@@ -31,6 +37,7 @@ class StatsCache internal constructor(
 
     /** Screens asking at the same time share one request. A failed one is not kept. */
     suspend fun get(userId: String, date: String, fetch: suspend () -> Stats?): Stats? = mutex.withLock {
+        demo?.invoke()?.let { return@withLock it }
         val wanted = Key(userId, date, language(), Progress.version)
         val kept = stats
         if (kept != null && key == wanted && clock() - at < MAX_AGE_MS) return@withLock kept

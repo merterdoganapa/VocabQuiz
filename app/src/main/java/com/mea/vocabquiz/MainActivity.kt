@@ -108,6 +108,8 @@ class MainActivity : ComponentActivity() {
 
             val mascot by settings.mascot.collectAsState()
             val mascotName by settings.mascotName.collectAsState()
+            // Store screenshots: a debuggable build with the demo file shows made-up data and the default mascot name.
+            val demoShots = remember { com.mea.feature_main.data.repository.DemoStats.enabled(this@MainActivity) }
             val wardrobe by wardrobes.wardrobe.collectAsState()
             val pro by money.isPro.collectAsState()
             val soundsOn by settings.soundEffects.collectAsState()
@@ -141,7 +143,7 @@ class MainActivity : ComponentActivity() {
                         LocalMascotHost provides mascotHost,
                         LocalOutfit provides wardrobe.visible(pro),
                         com.mea.core_ui.components.LocalAnswerSounds provides answerSounds,
-                        LocalMascotName provides mascotName.ifBlank { DEFAULT_MASCOT_NAME },
+                        LocalMascotName provides if (demoShots) DEFAULT_MASCOT_NAME else mascotName.ifBlank { DEFAULT_MASCOT_NAME },
                     ) {
                         var languageChosen by rememberSaveable { mutableStateOf(AppLanguage.isChosen(this@MainActivity)) }
                         Box(Modifier.fillMaxSize()) {

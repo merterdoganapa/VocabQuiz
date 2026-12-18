@@ -29,11 +29,12 @@ enum class Deletion { Idle, Running, Failed, Done }
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userManager: UserManager,
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val getStats: GetStatsUseCase,
     private val repository: MainFeatureRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ProfileUiState(user = userManager.getUserData()))
+    private val _uiState = MutableStateFlow(ProfileUiState(user = if (com.mea.feature_main.data.repository.DemoStats.enabled(context)) com.mea.feature_main.data.repository.DemoStats.user() else userManager.getUserData()))
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     fun deleteAccount() {
