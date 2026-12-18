@@ -526,6 +526,8 @@
     <string name="pos_article">article</string>
     <string name="pos_exclamation">exclamation</string>
     <string name="pos_number">number</string>
+    <string name="pos_modal_verb">modal verb</string>
+    <string name="pos_infinitive_marker">infinitive marker</string>
     <string name="keep_going">Keep going</string>
     <string name="no_google_account">Add a Google account to this device, then try again.</string>
     <string name="language_title">Which language do you speak?</string>

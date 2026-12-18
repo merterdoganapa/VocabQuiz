@@ -215,15 +215,15 @@ private fun HeroBird() {
         Box(Modifier.size(230.dp).breathe(0.05f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f), CircleShape))
         Box(Modifier.size(170.dp).breathe(0.08f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), CircleShape))
         Mascot(MascotMood.Cheer, Modifier.staggeredEntrance(0, "login-bird"), size = 170.dp)
-        WordBubble("hello", "merhaba", lexicon.accentQuiz, Modifier.align(Alignment.TopStart).padding(top = 18.dp), 0f)
-        WordBubble("book", "kitap", lexicon.accentMatch, Modifier.align(Alignment.TopEnd).padding(top = 44.dp), 0.3f)
-        WordBubble("dream", "hayal", lexicon.accentSpell, Modifier.align(Alignment.BottomStart).padding(bottom = 30.dp), 0.6f)
-        WordBubble("sun", "güneş", lexicon.accentReview, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp), 0.85f)
+        WordBubble("hello", lexicon.accentQuiz, Modifier.align(Alignment.TopStart).padding(top = 18.dp), 0f)
+        WordBubble("book", lexicon.accentMatch, Modifier.align(Alignment.TopEnd).padding(top = 44.dp), 0.3f)
+        WordBubble("dream", lexicon.accentSpell, Modifier.align(Alignment.BottomStart).padding(bottom = 30.dp), 0.6f)
+        WordBubble("sun", lexicon.accentReview, Modifier.align(Alignment.BottomEnd).padding(bottom = 12.dp), 0.85f)
     }
 }
 
 @Composable
-private fun WordBubble(word: String, meaning: String, color: Color, modifier: Modifier, phase: Float) {
+private fun WordBubble(word: String, color: Color, modifier: Modifier, phase: Float) {
     TactileBox(
         modifier = modifier.floatY(amplitude = 8f, phase = phase),
         shape = MaterialTheme.shapes.medium,
@@ -231,9 +231,8 @@ private fun WordBubble(word: String, meaning: String, color: Color, modifier: Mo
         edgeColor = color.edge(0.35f),
         borderColor = null,
     ) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.padding(horizontal = 18.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(word, style = MaterialTheme.typography.titleMedium, color = Color.White)
-            Text(meaning, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.85f))
         }
     }
 }

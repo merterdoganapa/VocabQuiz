@@ -45,7 +45,7 @@ fun LevelBadge(level: String, modifier: Modifier = Modifier) {
 fun PartOfSpeechChip(partOfSpeech: String, modifier: Modifier = Modifier) {
     if (partOfSpeech.isBlank()) return
     // The word list writes these in several ways ("v", "verb", "adj"); show one readable name each.
-    val labels = partOfSpeech.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+    val labels = partOfSpeech.split(',', '/').map { it.trim() }.filter { it.isNotEmpty() }
         .map { raw -> partOfSpeechRes(raw)?.let { stringResource(it) } ?: raw }
     LexiconChip(text = labels.distinct().joinToString(", "), modifier = modifier)
 }
@@ -53,6 +53,9 @@ fun PartOfSpeechChip(partOfSpeech: String, modifier: Modifier = Modifier) {
 private fun partOfSpeechRes(raw: String): Int? {
     val pos = raw.lowercase().removeSuffix(".")
     return when {
+        // Before verb: "modal v" and "modal verb" are a kind of their own.
+        pos.startsWith("modal") -> CoreR.string.pos_modal_verb
+        pos.startsWith("infinitive") -> CoreR.string.pos_infinitive_marker
         pos == "n" || pos.startsWith("noun") -> CoreR.string.pos_noun
         // Before verb: "adverb" also ends with "verb".
         pos.startsWith("adv") -> CoreR.string.pos_adverb

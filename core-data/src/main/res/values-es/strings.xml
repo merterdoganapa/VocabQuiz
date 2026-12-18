@@ -527,6 +527,8 @@
     <string name="pos_article">artículo</string>
     <string name="pos_exclamation">exclamación</string>
     <string name="pos_number">número</string>
+    <string name="pos_modal_verb">verbo modal</string>
+    <string name="pos_infinitive_marker">marca de infinitivo</string>
     <string name="keep_going">Seguir</string>
     <string name="no_google_account">Agrega una cuenta de Google a este dispositivo e inténtalo de nuevo.</string>
     <string name="language_title">¿Qué idioma hablas?</string>

@@ -73,12 +73,12 @@ private val SplashBottom = Color(0xFF28247A)
 /** Words drifting in the background: (text, x fraction, y fraction, delay ms, float distance dp). */
 private val FloatingWords = listOf(
     Triple("hello", 0.08f, 0.14f) to 0,
-    Triple("kelime", 0.62f, 0.10f) to 180,
+    Triple("book", 0.62f, 0.10f) to 180,
     Triple("learn", 0.70f, 0.30f) to 360,
-    Triple("öğren", 0.05f, 0.36f) to 240,
+    Triple("smile", 0.05f, 0.36f) to 240,
     Triple("word", 0.12f, 0.70f) to 420,
     Triple("quiz", 0.66f, 0.66f) to 120,
-    Triple("dil", 0.40f, 0.80f) to 300,
+    Triple("speak", 0.40f, 0.80f) to 300,
 )
 
 fun NavGraphBuilder.splashScreen(onFinished: () -> Unit) {
