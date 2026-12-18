@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sign_in_with_google">Acceder con Google</string>
-    <string name="welcome_to_vocabquiz">Te damos la bienvenida a VocabQuiz</string>
+    <string name="welcome_to_vocabquiz">Te damos la bienvenida a Vocapile</string>
     <string name="turn_words_into_knowledge_let_s_get_started">Convierte palabras en conocimiento. ¡Empecemos!</string>
     <string name="terms_and_privacy_desc">Al continuar, aceptas nuestra %1$s</string>
 
@@ -534,7 +534,7 @@
     <string name="language_setting">Idioma</string>
     <string name="plan_review">Repasar ahora</string>
     <string name="plan_new_words">Aprender palabras nuevas</string>
-    <string name="pro_title">VocabQuiz Pro</string>
+    <string name="pro_title">Vocapile Pro</string>
     <string name="pro_upgrade">Hazte Pro</string>
     <string name="pro_row_subtitle">Energía ilimitada, sin anuncios, trajes exclusivos</string>
     <string name="pro_manage">Gestionar suscripción</string>

@@ -185,7 +185,7 @@ private fun Titles() {
     }
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            "VocabQuiz",
+            "Vocapile",
             style = MaterialTheme.typography.displayMedium.copy(fontSize = 42.sp),
             color = Color.White,
             modifier = Modifier.graphicsLayer {

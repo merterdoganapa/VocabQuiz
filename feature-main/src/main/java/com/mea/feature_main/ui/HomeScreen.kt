@@ -404,7 +404,7 @@ private fun NextBadgeCard(badge: BadgeStatus) {
 private fun TopBar(streak: Int, xp: Int, onShopClick: () -> Unit) {
     val lexicon = LexiconTheme.colors
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Text("VocabQuiz", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        Text("Vocapile", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
             LocalMonetization.current?.let { money ->
                 val energy by money.energy.collectAsStateWithLifecycle()

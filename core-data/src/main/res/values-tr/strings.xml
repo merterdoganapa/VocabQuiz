@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="sign_in_with_google">Google ile giriş yap</string>
-    <string name="welcome_to_vocabquiz">VocabQuiz’e Hoş Geldin</string>
+    <string name="welcome_to_vocabquiz">Vocapile’e Hoş Geldin</string>
     <string name="turn_words_into_knowledge_let_s_get_started">Kelimeleri bilgiye dönüştür — şimdi başlayalım!</string>
     <string name="terms_and_privacy_desc">Devam ederek %1$s kabul etmiş olursun</string>
 
@@ -532,7 +532,7 @@
     <string name="language_setting">Dil</string>
     <string name="plan_review">Şimdi tekrar et</string>
     <string name="plan_new_words">Yeni kelime öğren</string>
-    <string name="pro_title">VocabQuiz Pro</string>
+    <string name="pro_title">Vocapile Pro</string>
     <string name="pro_upgrade">Pro’ya geç</string>
     <string name="pro_row_subtitle">Sınırsız enerji, reklamsız, özel kıyafetler</string>
     <string name="pro_manage">Aboneliği yönet</string>
